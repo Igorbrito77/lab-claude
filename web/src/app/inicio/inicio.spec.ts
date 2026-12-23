@@ -13,7 +13,14 @@ describe('Inicio', () => {
     api = TestBed.inject(ApolloTestingController);
   });
 
-  afterEach(() => api.verify());
+  afterEach(() => {
+    try {
+      api.verify();
+    } finally {
+      // Sem isto, um teste que falha aqui derruba os seguintes.
+      TestBed.resetTestingModule();
+    }
+  });
 
   // O Apollo entrega a resposta de forma assíncrona, então espera a tela sair do "Verificando".
   async function renderizar(responder: () => void): Promise<string> {

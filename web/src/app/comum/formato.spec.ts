@@ -1,4 +1,10 @@
-import { formatarCep, formatarDecimal, formatarReais, lerDecimal } from './formato';
+import {
+  escreverDecimal,
+  formatarCep,
+  formatarDecimal,
+  formatarReais,
+  lerDecimal,
+} from './formato';
 
 /** O Intl separa "R$" do número com um espaço especial. */
 const comEspacoComum = (texto: string) => texto.replaceAll('\u00a0', ' ');
@@ -29,8 +35,13 @@ describe('formato', () => {
     ['1234', '1234'],
     ['1.234', '1234'],
     [' 0,01 ', '0.01'],
+    ['007,5', '7.5'],
   ])('lê %j como %s', (digitado, esperado) => {
     expect(lerDecimal(digitado)).toBe(esperado);
+  });
+
+  it.each(['1234.10', '0.01', '9999999999.99'])('escreve e lê de volta %s sem perda', (valor) => {
+    expect(lerDecimal(escreverDecimal(valor))).toBe(valor);
   });
 
   it.each(['1234.10', '1.23', '12.34,56', '1,234', '10,', ',5', '-10', 'mil', '1e3', ''])(

@@ -28,3 +28,12 @@ export const IMOVEIS = gql<{ imoveis: Imovel[] }, { situacao: SituacaoImovel }>`
   }
   ${CAMPOS_DO_IMOVEL}
 `;
+
+export const IMOVEL_POR_ID = gql<{ imovel: Imovel }, { id: string }>`
+  query ImovelPorId($id: ID!) {
+    imovel(id: $id) {
+      ...CamposDoImovel
+    }
+  }
+  ${CAMPOS_DO_IMOVEL}
+`;

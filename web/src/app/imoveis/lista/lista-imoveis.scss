@@ -50,3 +50,33 @@ small {
   align-items: center;
   gap: 0.5rem;
 }
+
+// No celular, cada imóvel vira um cartão. Numa tabela larga, o valor e os botões ficariam escondidos.
+@media (max-width: 40rem) {
+  thead {
+    display: none;
+  }
+
+  tr {
+    display: block;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+  }
+
+  td,
+  td.numero {
+    display: block;
+    padding: 0.35rem 0;
+    border: 0;
+    text-align: left;
+  }
+
+  td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    display: block;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+  }
+}

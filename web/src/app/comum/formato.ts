@@ -25,5 +25,13 @@ export function formatarCep(cep: string): string {
 export function lerDecimal(texto: string): string | null {
   const limpo = texto.trim();
   if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(limpo)) return null;
-  return limpo.replaceAll('.', '').replace(',', '.');
+  return limpo
+    .replaceAll('.', '')
+    .replace(',', '.')
+    .replace(/^0+(?=\d)/, '');
+}
+
+/** Caminho inverso de lerDecimal, para preencher o campo na edição. */
+export function escreverDecimal(valor: string): string {
+  return valor.replace('.', ',');
 }

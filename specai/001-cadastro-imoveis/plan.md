@@ -115,18 +115,18 @@ O cabeçalho ganha o link "Imóveis". A tela inicial continua como está.
 - [x] Rota `/imoveis` e link no cabeçalho
 - [x] Testes: CA04, CA11, CA12, CA14, CA16, falha ao carregar e falha ao inativar
 - [x] `./scripts/check.sh web` verde
-- [ ] Tela conferida no navegador
+- [x] Tela conferida no navegador, no computador e no celular (Chromium em container, com banco temporário)
 
 ### Fase 5: Formulário de cadastro e edição
 > Atende: RN01, RN02, RN04, RN09, RN10
 
-- [ ] `web/src/app/imoveis/formulario/`: um componente para as duas rotas
-- [ ] Erro ao lado de cada campo, tanto da validação da tela quanto do `DADOS_INVALIDOS` da API
-- [ ] Endereço duplicado: mensagem no formulário, com orientação de reativar quando o existente está inativo; o que foi digitado não se perde
-- [ ] Abrir a edição de um imóvel inativo mostra o aviso para reativar, sem o formulário
-- [ ] Botão de salvar desativado durante o envio; ao salvar, volta para a listagem
-- [ ] Testes: CA01, CA02, CA06, CA09, CA10, valor `1234.10` recusado e abertura de inativo
-- [ ] `./scripts/check.sh` completo verde e telas conferidas no navegador
+- [x] `web/src/app/imoveis/formulario/`: um componente para as duas rotas
+- [x] Erro ao lado de cada campo, tanto da validação da tela quanto do `DADOS_INVALIDOS` da API
+- [x] Endereço duplicado: mensagem no formulário, com orientação de reativar quando o existente está inativo; o que foi digitado não se perde
+- [x] Abrir a edição de um imóvel inativo mostra o aviso para reativar, sem o formulário
+- [x] Botão de salvar desativado durante o envio; ao salvar, volta para a listagem
+- [x] Testes: CA01, CA02, CA06, CA09, CA10, valor `1234.10` recusado e abertura de inativo
+- [x] `./scripts/check.sh` completo verde e telas conferidas no navegador
 
 ## Onde cada critério é provado
 | Critério | API | Tela |
@@ -147,7 +147,7 @@ O projeto não tem teste automatizado de navegador. A tela é coberta por teste 
 - [ ] `revisor-invariantes`
 - [ ] `colhedor`
 
-Candidatos à colheita: dado de teste do Apollo sem `__typename` perde em silêncio os campos que vêm de fragmento, `nest start --watch` precisa de `--no-shell` na imagem `slim`, que não tem `ps`; sem isso a API antiga continua respondendo, campo de input sem regra do `class-validator` é descartado em silêncio pelo `whitelist` (aconteceu com `tipo` na fase 2), validação no `AppModule` (D3), formato de erro (D4), espaço especial que o `Intl` põe depois de `R$` e atrapalha comparação em teste, e falta de `<dialog>` no ambiente de teste.
+Candidatos à colheita: teste de componente não vê layout (dois defeitos só apareceram nas capturas de tela), `afterEach` com `api.verify()` precisa de `TestBed.resetTestingModule()` para uma falha não derrubar os testes seguintes, dado de teste do Apollo sem `__typename` perde em silêncio os campos que vêm de fragmento, `nest start --watch` precisa de `--no-shell` na imagem `slim`, que não tem `ps`; sem isso a API antiga continua respondendo, campo de input sem regra do `class-validator` é descartado em silêncio pelo `whitelist` (aconteceu com `tipo` na fase 2), validação no `AppModule` (D3), formato de erro (D4), espaço especial que o `Intl` põe depois de `R$` e atrapalha comparação em teste, e falta de `<dialog>` no ambiente de teste.
 
 Ressalvas aceitas:
 -

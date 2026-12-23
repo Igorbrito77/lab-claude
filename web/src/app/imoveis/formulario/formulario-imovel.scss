@@ -1,0 +1,36 @@
+form {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+  max-width: 48rem;
+}
+
+form > * {
+  grid-column: 1 / -1;
+}
+
+// O "form >" é necessário: sem ele, a regra acima é mais específica e anula as larguras.
+@media (min-width: 40rem) {
+  form > .terco {
+    grid-column: span 2;
+  }
+
+  form > .metade {
+    grid-column: span 3;
+  }
+
+  form > .dois-tercos {
+    grid-column: span 4;
+  }
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .erro {
+    flex-basis: 100%;
+    margin: 0 0 0.5rem;
+  }
+}

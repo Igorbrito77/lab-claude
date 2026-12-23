@@ -23,6 +23,36 @@ export interface Imovel extends DadosImovel {
   ativo: boolean;
 }
 
+export const UFS = [
+  'AC',
+  'AL',
+  'AP',
+  'AM',
+  'BA',
+  'CE',
+  'DF',
+  'ES',
+  'GO',
+  'MA',
+  'MT',
+  'MS',
+  'MG',
+  'PA',
+  'PB',
+  'PR',
+  'PE',
+  'PI',
+  'RJ',
+  'RN',
+  'RS',
+  'RO',
+  'RR',
+  'SC',
+  'SP',
+  'SE',
+  'TO',
+];
+
 export const ROTULOS_DE_TIPO: Record<TipoImovel, string> = {
   CASA: 'Casa',
   APARTAMENTO: 'Apartamento',

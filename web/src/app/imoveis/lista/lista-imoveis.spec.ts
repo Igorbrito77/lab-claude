@@ -21,7 +21,14 @@ describe('ListaImoveis', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => api.verify());
+  afterEach(() => {
+    try {
+      api.verify();
+    } finally {
+      // Sem isto, um teste que falha aqui derruba os seguintes.
+      TestBed.resetTestingModule();
+    }
+  });
 
   const tela = () => fixture.nativeElement as HTMLElement;
   const texto = () => tela().textContent!.replace(/\s+/g, ' ');

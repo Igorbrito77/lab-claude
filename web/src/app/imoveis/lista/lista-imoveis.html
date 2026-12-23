@@ -44,8 +44,8 @@
         <tbody>
           @for (imovel of lista; track imovel.id) {
             <tr>
-              <td>{{ rotulos[imovel.tipo] }}</td>
-              <td>
+              <td data-rotulo="Tipo">{{ rotulos[imovel.tipo] }}</td>
+              <td data-rotulo="Endereço">
                 {{ imovel.logradouro }}, {{ imovel.numero
                 }}{{ imovel.complemento ? ', ' + imovel.complemento : '' }}
                 <small>
@@ -53,11 +53,11 @@
                   {{ formatarCep(imovel.cep) }}
                 </small>
               </td>
-              <td class="numero">{{ imovel.quartos ?? '-' }}</td>
-              <td class="numero">
+              <td class="numero" data-rotulo="Quartos">{{ imovel.quartos ?? '-' }}</td>
+              <td class="numero" data-rotulo="Área">
                 {{ imovel.areaM2 ? formatarDecimal(imovel.areaM2) + ' m²' : '-' }}
               </td>
-              <td class="numero">{{ formatarReais(imovel.valorAluguel) }}</td>
+              <td class="numero" data-rotulo="Aluguel">{{ formatarReais(imovel.valorAluguel) }}</td>
               <td>
                 @let ocupado = processando() !== null;
                 <div class="acoes">
