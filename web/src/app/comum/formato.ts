@@ -1,0 +1,29 @@
+/** Decimal como a API envia e recebe: texto com ponto, sem separador de milhar. */
+type DecimalEmTexto = `${number}`;
+
+const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+
+// O Intl aceita o decimal em texto e formata sem passar por number, então os centavos não mudam.
+export function formatarReais(valor: string): string {
+  return reais.format(valor as DecimalEmTexto);
+}
+
+export function formatarDecimal(valor: string): string {
+  return decimal.format(valor as DecimalEmTexto);
+}
+
+export function formatarCep(cep: string): string {
+  return cep.replace(/^(\d{5})(\d{3})$/, '$1-$2');
+}
+
+/**
+ * Converte o que a pessoa digitou ("1.234,10") para o formato da API ("1234.10").
+ * Devolve null se não estiver no formato brasileiro. "1234.10" é recusado de propósito:
+ * tratar o ponto como milhar gravaria um valor cem vezes maior.
+ */
+export function lerDecimal(texto: string): string | null {
+  const limpo = texto.trim();
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(limpo)) return null;
+  return limpo.replaceAll('.', '').replace(',', '.');
+}

@@ -1,0 +1,118 @@
+<div class="topo">
+  <h1>Imóveis</h1>
+  <a class="botao principal" routerLink="/imoveis/novo">Cadastrar imóvel</a>
+</div>
+
+<div class="alternancia" role="group" aria-label="Situação dos imóveis">
+  @for (opcao of opcoes; track opcao.situacao) {
+    <button
+      type="button"
+      class="botao"
+      [attr.aria-pressed]="situacao() === opcao.situacao"
+      (click)="mostrar(opcao.situacao)"
+    >
+      {{ opcao.rotulo }}
+    </button>
+  }
+</div>
+
+<p role="status" class="mensagem">{{ aviso() }}</p>
+@if (erro()) {
+  <p role="alert" class="mensagem erro">{{ erro() }}</p>
+}
+
+@if (imoveis.isLoading()) {
+  <p>Carregando imóveis...</p>
+} @else if (imoveis.error()) {
+  <p role="alert" class="mensagem erro">Não foi possível carregar os imóveis.</p>
+  <button type="button" class="botao" (click)="imoveis.reload()">Tentar de novo</button>
+} @else {
+  @let lista = imoveis.value() ?? [];
+  @if (lista.length) {
+    <div class="rolagem">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tipo</th>
+            <th scope="col">Endereço</th>
+            <th scope="col" class="numero">Quartos</th>
+            <th scope="col" class="numero">Área</th>
+            <th scope="col" class="numero">Aluguel</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (imovel of lista; track imovel.id) {
+            <tr>
+              <td>{{ rotulos[imovel.tipo] }}</td>
+              <td>
+                {{ imovel.logradouro }}, {{ imovel.numero
+                }}{{ imovel.complemento ? ', ' + imovel.complemento : '' }}
+                <small>
+                  {{ imovel.bairro }}, {{ imovel.cidade }}/{{ imovel.uf }}, CEP
+                  {{ formatarCep(imovel.cep) }}
+                </small>
+              </td>
+              <td class="numero">{{ imovel.quartos ?? '-' }}</td>
+              <td class="numero">
+                {{ imovel.areaM2 ? formatarDecimal(imovel.areaM2) + ' m²' : '-' }}
+              </td>
+              <td class="numero">{{ formatarReais(imovel.valorAluguel) }}</td>
+              <td>
+                @let ocupado = processando() !== null;
+                <div class="acoes">
+                  @if (!imovel.ativo) {
+                    <button
+                      type="button"
+                      class="botao"
+                      [disabled]="ocupado"
+                      (click)="reativar(imovel)"
+                    >
+                      Reativar
+                    </button>
+                  } @else if (confirmando() === imovel.id) {
+                    <span>Inativar este imóvel?</span>
+                    <button
+                      type="button"
+                      class="botao perigo"
+                      [disabled]="ocupado"
+                      (click)="inativar(imovel)"
+                    >
+                      Confirmar
+                    </button>
+                    <button
+                      #cancelar
+                      type="button"
+                      class="botao"
+                      [disabled]="ocupado"
+                      (click)="confirmando.set(null)"
+                    >
+                      Cancelar
+                    </button>
+                  } @else {
+                    <a class="botao" [routerLink]="['/imoveis', imovel.id, 'editar']">Editar</a>
+                    <button
+                      type="button"
+                      class="botao"
+                      [disabled]="ocupado"
+                      (click)="perguntar(imovel)"
+                    >
+                      Inativar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (situacao() === 'ATIVO') {
+    <p>
+      Nenhum imóvel ativo. <a routerLink="/imoveis/novo">Cadastre um imóvel</a> para ele aparecer
+      aqui.
+    </p>
+  } @else {
+    <p>Nenhum imóvel inativo.</p>
+  }
+}

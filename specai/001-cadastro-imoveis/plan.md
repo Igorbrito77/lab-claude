@@ -108,13 +108,14 @@ O cabeçalho ganha o link "Imóveis". A tela inicial continua como está.
 ### Fase 4: Tela de listagem
 > Atende: RN03, RN07, RN08, RN10, RN11, RN12
 
-- [ ] `web/src/app/comum/formato.ts`: `R$ 1.234,56` a partir do texto, CEP com hífen e conversão do valor digitado (D6)
-- [ ] `web/src/app/comum/erro-api.ts`: lê o código e os campos do erro do Apollo
-- [ ] `web/src/app/imoveis/`: `imovel.model.ts`, `imoveis.query.ts`, `imoveis.mutation.ts` e `imoveis.service.ts`
-- [ ] `web/src/app/imoveis/lista/`: carregando, vazio, erro e sucesso; alternância entre ativos e inativos; inativar com confirmação (D7); reativar; "Editar" só nos ativos
-- [ ] Rota `/imoveis` e link no cabeçalho
-- [ ] Testes: CA04, CA11, CA12, CA14, CA16, falha ao carregar e falha ao inativar
-- [ ] `./scripts/check.sh web` verde e tela conferida no navegador
+- [x] `web/src/app/comum/formato.ts`: `R$ 1.234,56` a partir do texto, CEP com hífen e conversão do valor digitado (D6)
+- [x] `web/src/app/comum/erro-api.ts`: lê o código e os campos do erro do Apollo
+- [x] `web/src/app/imoveis/`: `imovel.model.ts`, `imoveis.query.ts`, `imoveis.mutation.ts` e `imoveis.service.ts`
+- [x] `web/src/app/imoveis/lista/`: carregando, vazio, erro e sucesso; alternância entre ativos e inativos; inativar com confirmação (D7); reativar; "Editar" só nos ativos
+- [x] Rota `/imoveis` e link no cabeçalho
+- [x] Testes: CA04, CA11, CA12, CA14, CA16, falha ao carregar e falha ao inativar
+- [x] `./scripts/check.sh web` verde
+- [ ] Tela conferida no navegador
 
 ### Fase 5: Formulário de cadastro e edição
 > Atende: RN01, RN02, RN04, RN09, RN10
@@ -146,7 +147,7 @@ O projeto não tem teste automatizado de navegador. A tela é coberta por teste 
 - [ ] `revisor-invariantes`
 - [ ] `colhedor`
 
-Candidatos à colheita: `nest start --watch` precisa de `--no-shell` na imagem `slim`, que não tem `ps`; sem isso a API antiga continua respondendo, campo de input sem regra do `class-validator` é descartado em silêncio pelo `whitelist` (aconteceu com `tipo` na fase 2), validação no `AppModule` (D3), formato de erro (D4), espaço especial que o `Intl` põe depois de `R$` e atrapalha comparação em teste, e falta de `<dialog>` no ambiente de teste.
+Candidatos à colheita: dado de teste do Apollo sem `__typename` perde em silêncio os campos que vêm de fragmento, `nest start --watch` precisa de `--no-shell` na imagem `slim`, que não tem `ps`; sem isso a API antiga continua respondendo, campo de input sem regra do `class-validator` é descartado em silêncio pelo `whitelist` (aconteceu com `tipo` na fase 2), validação no `AppModule` (D3), formato de erro (D4), espaço especial que o `Intl` põe depois de `R$` e atrapalha comparação em teste, e falta de `<dialog>` no ambiente de teste.
 
 Ressalvas aceitas:
 -

@@ -1,10 +1,23 @@
 header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #d9dde3;
+  border-bottom: 1px solid var(--borda);
+}
+
+.marca {
+  color: inherit;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.atual {
+  font-weight: bold;
 }
 
 main {
-  max-width: 60rem;
+  max-width: 70rem;
   margin: 0 auto;
   padding: 1.5rem;
 }
