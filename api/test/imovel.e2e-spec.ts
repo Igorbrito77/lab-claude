@@ -12,6 +12,11 @@ const CADASTRAR = `mutation ($dados: DadosImovelInput!) {
 const LISTAR = `query ($situacao: SituacaoImovel) {
   imoveis(situacao: $situacao) { ${CAMPOS} }
 }`;
+const EDITAR = `mutation ($id: ID!, $dados: DadosImovelInput!) {
+  editarImovel(id: $id, dados: $dados) { ${CAMPOS} }
+}`;
+const INATIVAR = `mutation ($id: ID!) { inativarImovel(id: $id) { ${CAMPOS} } }`;
+const REATIVAR = `mutation ($id: ID!) { reativarImovel(id: $id) { ${CAMPOS} } }`;
 const BUSCAR = `query ($id: ID!) { imovel(id: $id) { ${CAMPOS} } }`;
 
 const DADOS = {
@@ -59,8 +64,31 @@ describe('Imóvel (e2e)', () => {
     return data!.imoveis;
   }
 
-  const inativarNoBanco = (id: string) =>
-    banco.getRepository(Imovel).update({ id }, { ativo: false });
+  const editar = (id: string, mudanca: object = {}) =>
+    enviar<{ editarImovel: Imovel }>(app, EDITAR, {
+      id,
+      dados: { ...DADOS, ...mudanca },
+    });
+
+  async function inativar(id: string): Promise<Imovel> {
+    const { data, errors } = await enviar<{ inativarImovel: Imovel }>(
+      app,
+      INATIVAR,
+      { id },
+    );
+    expect(errors).toBeUndefined();
+    return data!.inativarImovel;
+  }
+
+  async function reativar(id: string): Promise<Imovel> {
+    const { data, errors } = await enviar<{ reativarImovel: Imovel }>(
+      app,
+      REATIVAR,
+      { id },
+    );
+    expect(errors).toBeUndefined();
+    return data!.reativarImovel;
+  }
 
   const gravados = () => banco.getRepository(Imovel).count();
 
@@ -136,7 +164,7 @@ describe('Imóvel (e2e)', () => {
 
     it('CA06: orienta a reativar quando o existente está inativo', async () => {
       const { id } = await cadastrado();
-      await inativarNoBanco(id);
+      await inativar(id);
       const resposta = await cadastrar();
 
       expect(recusa(resposta)).toMatchObject({
@@ -171,7 +199,7 @@ describe('Imóvel (e2e)', () => {
     it('RN08: separa os ativos dos inativos', async () => {
       const ativo = await cadastrado({ numero: '1' });
       const inativo = await cadastrado({ numero: '2' });
-      await inativarNoBanco(inativo.id);
+      await inativar(inativo.id);
 
       expect((await listar()).map(({ id }) => id)).toEqual([ativo.id]);
       expect((await listar('INATIVO')).map(({ id }) => id)).toEqual([
@@ -195,5 +223,147 @@ describe('Imóvel (e2e)', () => {
         expect(recusa(resposta)?.codigo).toBe('IMOVEL_NAO_ENCONTRADO');
       },
     );
+  });
+
+  describe('edição', () => {
+    it('CA09: altera só o valor sem acusar o próprio endereço', async () => {
+      const original = await cadastrado();
+      const { data, errors } = await editar(original.id, {
+        valorAluguel: '1500',
+      });
+
+      expect(errors).toBeUndefined();
+      expect(data!.editarImovel).toEqual({
+        ...original,
+        valorAluguel: '1500.00',
+      });
+      expect(await listar()).toEqual([data!.editarImovel]);
+    });
+
+    it('RN09: aceita corrigir a escrita do próprio endereço', async () => {
+      const { id } = await cadastrado({ logradouro: 'rua sao joao' });
+      const { data } = await editar(id, { logradouro: 'Rua São João' });
+
+      expect(data!.editarImovel.logradouro).toBe('Rua São João');
+    });
+
+    it('CA10: recusa o endereço de outro imóvel e não altera nada', async () => {
+      const a = await cadastrado({ numero: '1' });
+      await cadastrado({ numero: '2' });
+      const resposta = await editar(a.id, {
+        numero: '2',
+        valorAluguel: '9999',
+      });
+
+      expect(recusa(resposta)).toMatchObject({
+        codigo: 'ENDERECO_DUPLICADO',
+        imovelInativo: false,
+      });
+      expect(await listar()).toContainEqual(a);
+    });
+
+    it('RN09: libera o endereço antigo depois da mudança', async () => {
+      const { id } = await cadastrado({ numero: '1' });
+      await editar(id, { numero: '2' });
+      await cadastrado({ numero: '1' });
+
+      expect(recusa(await cadastrar({ numero: '2' }))?.codigo).toBe(
+        'ENDERECO_DUPLICADO',
+      );
+    });
+
+    it('RN09: valida os campos como no cadastro', async () => {
+      const original = await cadastrado();
+      const resposta = await editar(original.id, { cidade: ' ' });
+
+      expect(recusa(resposta)).toMatchObject({
+        codigo: 'DADOS_INVALIDOS',
+        campos: [{ campo: 'cidade' }],
+      });
+      expect(await listar()).toEqual([original]);
+    });
+
+    it('esvazia o campo opcional que não foi enviado', async () => {
+      const { id } = await cadastrado({ quartos: 2, descricao: 'Reformado' });
+      const { data } = await editar(id);
+
+      expect(data!.editarImovel).toMatchObject({
+        quartos: null,
+        descricao: null,
+      });
+    });
+
+    it('CA13: recusa editar imóvel inativo', async () => {
+      const { id } = await cadastrado();
+      const inativo = await inativar(id);
+      const resposta = await editar(id, { valorAluguel: '1500' });
+
+      expect(recusa(resposta)?.codigo).toBe('IMOVEL_INATIVO');
+      expect(resposta.errors![0].message).toMatch(/Reative/);
+      expect(await listar('INATIVO')).toEqual([inativo]);
+    });
+  });
+
+  describe('inativação e reativação', () => {
+    it('CA11: sai dos ativos e mantém os dados nos inativos', async () => {
+      const original = await cadastrado({ quartos: 2, descricao: 'Reformado' });
+      await inativar(original.id);
+
+      expect(await listar()).toEqual([]);
+      expect(await listar('INATIVO')).toEqual([{ ...original, ativo: false }]);
+    });
+
+    it('CA14: volta para os ativos com os mesmos dados', async () => {
+      const original = await cadastrado({ quartos: 2, descricao: 'Reformado' });
+      await inativar(original.id);
+      await reativar(original.id);
+
+      expect(await listar()).toEqual([original]);
+      expect(await listar('INATIVO')).toEqual([]);
+    });
+
+    it('aceita repetir a mesma situação', async () => {
+      const { id } = await cadastrado();
+
+      expect((await reativar(id)).ativo).toBe(true);
+      await inativar(id);
+      expect((await inativar(id)).ativo).toBe(false);
+    });
+
+    it('muda só o imóvel pedido', async () => {
+      const outro = await cadastrado({ numero: '1' });
+      const { id } = await cadastrado({ numero: '2' });
+      await inativar(id);
+
+      expect(await listar()).toEqual([outro]);
+    });
+  });
+
+  it.each([
+    ['editar', EDITAR],
+    ['inativar', INATIVAR],
+    ['reativar', REATIVAR],
+  ])('informa que o imóvel não existe ao %s', async (_acao, operacao) => {
+    const resposta = await enviar(app, operacao, {
+      id: '00000000-0000-4000-8000-000000000000',
+      ...(operacao === EDITAR && { dados: DADOS }),
+    });
+    expect(recusa(resposta)?.codigo).toBe('IMOVEL_NAO_ENCONTRADO');
+  });
+
+  it('CA15: não oferece operação que apague imóvel', async () => {
+    const { data } = await enviar<{
+      __schema: { mutationType: { fields: { name: string }[] } };
+    }>(app, '{ __schema { mutationType { fields { name } } } }');
+
+    // Mutation nova entra aqui de propósito: é a hora de conferir que ela não apaga imóvel (RN13).
+    expect(
+      data!.__schema.mutationType.fields.map(({ name }) => name).sort(),
+    ).toEqual([
+      'cadastrarImovel',
+      'editarImovel',
+      'inativarImovel',
+      'reativarImovel',
+    ]);
   });
 });

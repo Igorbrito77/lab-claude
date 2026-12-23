@@ -54,6 +54,11 @@ type Imovel {
 
 type Mutation {
   cadastrarImovel(dados: DadosImovelInput!): Imovel!
+
+  """Substitui todos os dados: campo opcional não enviado fica vazio"""
+  editarImovel(dados: DadosImovelInput!, id: ID!): Imovel!
+  inativarImovel(id: ID!): Imovel!
+  reativarImovel(id: ID!): Imovel!
 }
 
 type Query {

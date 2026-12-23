@@ -99,11 +99,11 @@ O cabeçalho ganha o link "Imóveis". A tela inicial continua como está.
 ### Fase 3: API de edição, inativação e reativação
 > Atende: RN09, RN10, RN11, RN12, RN13
 
-- [ ] `imovel.service.ts`: editar (D2), inativar e reativar. Inativar um inativo ou reativar um ativo não é erro, só devolve o imóvel
-- [ ] `imovel.resolver.ts`: `editarImovel`, `inativarImovel` e `reativarImovel`
-- [ ] A edição recebe todos os campos: opcional não enviado é gravado como nulo
-- [ ] Testes e2e: CA09, CA10, CA11, CA13, CA14, CA15 (o schema só tem as quatro mutations previstas) e id inexistente
-- [ ] `./scripts/check.sh api` verde
+- [x] `imovel.service.ts`: editar (D2), inativar e reativar. Inativar um inativo ou reativar um ativo não é erro, só devolve o imóvel
+- [x] `imovel.resolver.ts`: `editarImovel`, `inativarImovel` e `reativarImovel`
+- [x] A edição recebe todos os campos: opcional não enviado é gravado como nulo
+- [x] Testes e2e: CA09, CA10, CA11, CA13, CA14, CA15 (o schema só tem as quatro mutations previstas) e id inexistente
+- [x] `./scripts/check.sh api` verde
 
 ### Fase 4: Tela de listagem
 > Atende: RN03, RN07, RN08, RN10, RN11, RN12

@@ -37,4 +37,29 @@ export class ImovelResolver {
   cadastrarImovel(@Args('dados') dados: DadosImovelInput): Promise<Imovel> {
     return this.imovelService.cadastrar(dados);
   }
+
+  @Mutation(() => Imovel, {
+    description:
+      'Substitui todos os dados: campo opcional não enviado fica vazio',
+  })
+  editarImovel(
+    @Args('id', { type: () => ID }, idDeImovel) id: string,
+    @Args('dados') dados: DadosImovelInput,
+  ): Promise<Imovel> {
+    return this.imovelService.editar(id, dados);
+  }
+
+  @Mutation(() => Imovel)
+  inativarImovel(
+    @Args('id', { type: () => ID }, idDeImovel) id: string,
+  ): Promise<Imovel> {
+    return this.imovelService.mudarSituacao(id, SituacaoImovel.INATIVO);
+  }
+
+  @Mutation(() => Imovel)
+  reativarImovel(
+    @Args('id', { type: () => ID }, idDeImovel) id: string,
+  ): Promise<Imovel> {
+    return this.imovelService.mudarSituacao(id, SituacaoImovel.ATIVO);
+  }
 }

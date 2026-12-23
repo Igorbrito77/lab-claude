@@ -5,7 +5,11 @@ import { violaUnicidade } from '../database/erros.js';
 import type { DadosImovelInput } from './dto/dados-imovel.input.js';
 import { montarEnderecoChave } from './endereco-chave.js';
 import { Imovel, UQ_ENDERECO_CHAVE } from './imovel.entity.js';
-import { EnderecoDuplicado, ImovelNaoEncontrado } from './imovel.erros.js';
+import {
+  EnderecoDuplicado,
+  ImovelInativo,
+  ImovelNaoEncontrado,
+} from './imovel.erros.js';
 import { SituacaoImovel } from './situacao-imovel.enum.js';
 
 @Injectable()
@@ -35,6 +39,29 @@ export class ImovelService {
     );
     // Relê do banco para devolver o valor como foi gravado ("1234.1" vira "1234.10").
     return this.buscar((identifiers[0] as Pick<Imovel, 'id'>).id);
+  }
+
+  /** Substitui todos os dados do imóvel: opcional não enviado fica vazio. */
+  async editar(id: string, dados: DadosImovelInput): Promise<Imovel> {
+    const colunas = this.paraColunas(dados);
+    // A condição "ativo" vai na própria gravação: se o imóvel for inativado no meio da edição,
+    // nada é alterado (RN10).
+    const { affected } = await this.recusandoDuplicado(
+      colunas.enderecoChave,
+      () => this.imoveis.update({ id, ativo: true }, colunas),
+    );
+    const imovel = await this.buscar(id);
+    if (!affected) throw new ImovelInativo();
+    return imovel;
+  }
+
+  /** Repetir a mesma situação não é erro. */
+  async mudarSituacao(id: string, situacao: SituacaoImovel): Promise<Imovel> {
+    await this.imoveis.update(
+      { id },
+      { ativo: situacao === SituacaoImovel.ATIVO },
+    );
+    return this.buscar(id);
   }
 
   private paraColunas(dados: DadosImovelInput) {

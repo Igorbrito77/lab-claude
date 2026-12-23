@@ -12,6 +12,15 @@ export class EnderecoDuplicado extends ConflictException {
   }
 }
 
+export class ImovelInativo extends ConflictException {
+  constructor() {
+    super({
+      codigo: 'IMOVEL_INATIVO',
+      message: 'Este imóvel está inativo. Reative-o antes de editar.',
+    });
+  }
+}
+
 export class ImovelNaoEncontrado extends NotFoundException {
   constructor() {
     super({
