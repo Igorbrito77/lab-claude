@@ -1,0 +1,13 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Query {
+  saude: Saude!
+}
+
+"""Situação dos serviços da aplicação"""
+type Saude {
+  api: Boolean!
+  banco: Boolean!
+}

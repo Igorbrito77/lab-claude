@@ -1,0 +1,17 @@
+<h1>Base pronta</h1>
+<p role="status">
+  @switch (situacao()) {
+    @case ('carregando') {
+      Verificando os serviços...
+    }
+    @case ('no-ar') {
+      API e banco de dados no ar.
+    }
+    @case ('banco-fora') {
+      A API respondeu, mas o banco de dados está fora do ar.
+    }
+    @case ('api-fora') {
+      Não foi possível falar com a API.
+    }
+  }
+</p>

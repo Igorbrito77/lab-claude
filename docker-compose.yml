@@ -1,0 +1,54 @@
+name: lab-claude
+
+x-node: &node
+  image: node:24-slim # slim (glibc) e não alpine: o lint com tipos não roda em musl
+  user: "1000:1000"
+  working_dir: /app
+  init: true
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: aluguel
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-aluguel}
+      POSTGRES_DB: aluguel
+    ports:
+      - "127.0.0.1:${PORTA_DB:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aluguel -d aluguel_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *node
+    command: sh -c "[ -d node_modules ] || npm ci; npm run start:dev"
+    environment:
+      DATABASE_URL: postgres://aluguel:${DB_PASSWORD:-aluguel}@db:5432/aluguel
+      DATABASE_URL_TEST: postgres://aluguel:${DB_PASSWORD:-aluguel}@db:5432/aluguel_test
+    ports:
+      - "127.0.0.1:${PORTA_API:-3100}:3000"
+    volumes:
+      - ./api:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *node
+    command: sh -c "[ -d node_modules ] || npm ci; npm start"
+    environment:
+      NG_CLI_ANALYTICS: "false"
+    ports:
+      - "127.0.0.1:${PORTA_WEB:-4300}:4200"
+    volumes:
+      - ./web:/app
+    depends_on:
+      - api
+
+volumes:
+  db-data:

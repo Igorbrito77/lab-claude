@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-cli/
+coverage/
+.angular/
+*.log
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.claude/worktrees/
+.idea/
+.vscode/
+.DS_Store
