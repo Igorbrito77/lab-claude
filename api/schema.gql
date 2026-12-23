@@ -2,7 +2,64 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input DadosImovelInput {
+  """
+  Decimal em texto, com ponto: "72.50"
+  """
+  areaM2: String
+  bairro: String!
+
+  """8 dígitos, com ou sem hífen"""
+  cep: String!
+  cidade: String!
+  complemento: String
+  descricao: String
+  logradouro: String!
+  numero: String!
+  quartos: Int
+  tipo: TipoImovel!
+  uf: String!
+
+  """
+  Decimal em texto, com ponto: "1234.10"
+  """
+  valorAluguel: String!
+}
+
+type Imovel {
+  """
+  Decimal em texto, com ponto: "72.50"
+  """
+  areaM2: String
+  ativo: Boolean!
+  bairro: String!
+
+  """8 dígitos, sem hífen"""
+  cep: String!
+  cidade: String!
+  complemento: String
+  descricao: String
+  id: ID!
+  logradouro: String!
+  numero: String!
+  quartos: Int
+  tipo: TipoImovel!
+  uf: String!
+
+  """
+  Decimal em texto, com ponto: "1234.10"
+  """
+  valorAluguel: String!
+}
+
+type Mutation {
+  cadastrarImovel(dados: DadosImovelInput!): Imovel!
+}
+
 type Query {
+  """Do cadastro mais recente ao antigo"""
+  imoveis(situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+  imovel(id: ID!): Imovel!
   saude: Saude!
 }
 
@@ -10,4 +67,16 @@ type Query {
 type Saude {
   api: Boolean!
   banco: Boolean!
+}
+
+enum SituacaoImovel {
+  ATIVO
+  INATIVO
+}
+
+enum TipoImovel {
+  APARTAMENTO
+  CASA
+  SALA_COMERCIAL
+  TERRENO
 }

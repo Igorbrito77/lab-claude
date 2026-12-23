@@ -1,0 +1,22 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
+
+export class EnderecoDuplicado extends ConflictException {
+  constructor(imovelInativo: boolean) {
+    super({
+      codigo: 'ENDERECO_DUPLICADO',
+      message: imovelInativo
+        ? 'Este endereço já está cadastrado em um imóvel inativo. Reative o imóvel existente.'
+        : 'Este endereço já está cadastrado.',
+      imovelInativo,
+    });
+  }
+}
+
+export class ImovelNaoEncontrado extends NotFoundException {
+  constructor() {
+    super({
+      codigo: 'IMOVEL_NAO_ENCONTRADO',
+      message: 'Imóvel não encontrado.',
+    });
+  }
+}
