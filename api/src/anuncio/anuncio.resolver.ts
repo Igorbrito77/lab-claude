@@ -1,7 +1,19 @@
 import { ParseUUIDPipe } from '@nestjs/common';
-import { Args, ID, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  ID,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
+import type { Imovel } from '../imovel/imovel.entity.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
+import { lerToken } from '../sessao/cookie.js';
+import type { ContextoGraphql } from '../sessao/requisicao.js';
 import { Publico } from '../sessao/sessao.guard.js';
+import { SessaoService } from '../sessao/sessao.service.js';
 import { Anuncio } from './anuncio.model.js';
 import { AnuncioService } from './anuncio.service.js';
 
@@ -12,7 +24,10 @@ const idDeAnuncio = new ParseUUIDPipe({
 @Publico()
 @Resolver(() => Anuncio)
 export class AnuncioResolver {
-  constructor(private readonly anuncioService: AnuncioService) {}
+  constructor(
+    private readonly anuncioService: AnuncioService,
+    private readonly sessaoService: SessaoService,
+  ) {}
 
   @Query(() => [Anuncio], { description: 'Do cadastro mais recente ao antigo' })
   anuncios(): Promise<Anuncio[]> {
@@ -24,5 +39,16 @@ export class AnuncioResolver {
     @Args('id', { type: () => ID }, idDeAnuncio) id: string,
   ): Promise<Anuncio> {
     return this.anuncioService.buscar(id);
+  }
+
+  @ResolveField(() => Boolean, {
+    description: 'Se o imóvel é do proprietário logado. Sem login, é falso',
+  })
+  async meu(
+    @Parent() { proprietarioId }: Pick<Imovel, 'proprietarioId'>,
+    @Context() { req }: ContextoGraphql,
+  ): Promise<boolean> {
+    const logado = await this.sessaoService.identificar(lerToken(req));
+    return logado?.id === proprietarioId;
   }
 }

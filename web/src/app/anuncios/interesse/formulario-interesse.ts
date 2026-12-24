@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { Campo } from '../../comum/campo';
 import { lerErro } from '../../comum/erro-api';
 import { AnunciosService } from '../anuncios.service';
+import { InteressesEnviados } from '../interesses-enviados';
 
 const OBRIGATORIO = { message: 'Campo obrigatório' };
 const VAZIO = { nome: '', telefone: '', email: '', mensagem: '' };
@@ -26,6 +27,7 @@ const VAZIO = { nome: '', telefone: '', email: '', mensagem: '' };
 })
 export class FormularioInteresse {
   private readonly servico = inject(AnunciosService);
+  private readonly enviados = inject(InteressesEnviados);
 
   readonly imovelId = input.required<string>();
 
@@ -83,7 +85,9 @@ export class FormularioInteresse {
         }),
       );
     } catch (erro) {
-      const { mensagem: motivo, campos } = lerErro(erro);
+      const { codigo, mensagem: motivo, campos } = lerErro(erro);
+      // Enviado antes, por outro navegador. O formulário fica aberto para corrigir o e-mail, se for o caso.
+      if (codigo === 'INTERESSE_REPETIDO') this.enviados.incluir(this.imovelId());
       this.erro.set(motivo);
       return campos
         .filter(({ campo }) => campo in VAZIO)
@@ -93,6 +97,7 @@ export class FormularioInteresse {
           fieldTree: this.formulario[campo as keyof typeof VAZIO] as FieldTree<string>,
         }));
     }
+    this.enviados.incluir(this.imovelId());
     this.enviado.set(true);
     return undefined;
   }

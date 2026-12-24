@@ -23,8 +23,26 @@
       @if (imovel.descricao) {
         <p class="descricao">{{ imovel.descricao }}</p>
       }
-      @if (alugando()) {
+      @if (imovel.meu) {
+        <p>Este imóvel é seu.</p>
+        <a class="botao principal" [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']">
+          Ver candidatos
+        </a>
+      } @else if (alugando()) {
         <app-formulario-interesse [imovelId]="imovel.id" />
+      } @else if (enviados.inclui(imovel.id)) {
+        <!-- Com "disabled", quem usa teclado ou toque não chegaria à dica. -->
+        <span class="com-dica">
+          <button
+            type="button"
+            class="botao principal"
+            aria-disabled="true"
+            aria-describedby="motivo-do-bloqueio"
+          >
+            Alugar
+          </button>
+          <span role="tooltip" id="motivo-do-bloqueio">Requisição já feita</span>
+        </span>
       } @else {
         <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
       }

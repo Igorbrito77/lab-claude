@@ -11,7 +11,7 @@ Spec: `specai/002-anuncio-imoveis/spec.md`
 ## Impacto
 
 ### Banco
-Três migrations, uma por fase da API. Toda tabela tem `id` uuid como chave primária, menos `sessao`.
+Três migrations, uma por fase da API, e uma quarta na fase 8. Toda tabela tem `id` uuid como chave primária, menos `sessao`.
 
 **`proprietario`** (fase 1)
 
@@ -48,7 +48,7 @@ Três migrations, uma por fase da API. Toda tabela tem `id` uuid como chave prim
 | `imovel_id` | uuid | chave estrangeira sem exclusão em cascata, com índice |
 | `nome` | varchar(120) | |
 | `telefone` | varchar(11) | só dígitos |
-| `email` | varchar(254) | |
+| `email` | varchar(254) | com `CHECK` de minúsculas; único por imóvel (fase 8) |
 | `mensagem` | varchar(1000) | aceita nulo |
 | `criado_em` | timestamptz | define a ordem da lista |
 
@@ -84,6 +84,8 @@ Códigos de erro novos, no formato da 001:
 | `CREDENCIAIS_INVALIDAS` | e-mail ou senha errados, sem dizer qual |
 | `FOTO_INVALIDA` | formato ou tamanho fora da regra |
 | `IMOVEL_INDISPONIVEL` | anúncio ou interesse de imóvel inativo ou inexistente |
+| `INTERESSE_NO_PROPRIO_IMOVEL` | o proprietário logado tenta alugar um imóvel seu |
+| `INTERESSE_REPETIDO` | o e-mail já foi enviado para aquele imóvel |
 
 Falta de foto e excesso de fotos usam o `DADOS_INVALIDOS` que já existe, com o campo `fotos`. Imóvel de outro proprietário responde `IMOVEL_NAO_ENCONTRADO`.
 
@@ -141,7 +143,7 @@ O cabeçalho mostra "Entrar" para o visitante, e "Meus imóveis", o nome e "Sair
 ### Fase 2: API de fotos e carga do Pancho
 > Atende: RN10, RN11, RN12, RN13, RN14, RN15, RN33, RN34
 
-- [ ] **Você:** acrescentar `SENHA_PANCHO=<senha>` ao `.env`
+- [x] **Você:** acrescentar `SENHA_PANCHO=<senha>` ao `.env`
 - [x] `docker-compose.yml`, `.env.example` e `.gitignore`
 - [x] `api/src/foto/`: entidade, `assinatura.ts` (reconhece JPEG, PNG e WebP), service que grava e lê os arquivos, e controller com `POST` e `GET`
 - [x] Limpeza das fotos sem imóvel há mais de 24 horas, a cada envio
@@ -151,7 +153,7 @@ O cabeçalho mostra "Entrar" para o visitante, e "Meus imóveis", o nome e "Sair
 - [x] `api/src/exemplos/`: carga inicial, chamada no `main.ts`; pula o imóvel cujo endereço já exista
 - [x] `vitest.config.e2e.ts`: pasta de fotos temporária, para os testes não tocarem na de desenvolvimento
 - [x] Testes unitários de `assinatura.ts`; e2e com CA10, CA11, CA12, CA13, CA14, CA15 e CA32, e a limpeza das fotos sem imóvel
-- [ ] Conferir no banco de desenvolvimento: Pancho com 6 imóveis
+- [x] Conferir no banco de desenvolvimento: Pancho com 6 imóveis
 - [x] `./scripts/check.sh api` verde
 
 ### Fase 3: API de anúncios e interesse
@@ -207,6 +209,16 @@ O cabeçalho mostra "Entrar" para o visitante, e "Meus imóveis", o nome e "Sair
 - [x] `specai/001-cadastro-imoveis/spec.md`: aviso no topo de que a 002 alterou parte das regras
 - [x] `./scripts/check.sh` completo verde
 
+### Fase 8: Ajustes depois do primeiro uso
+> Atende: RN36, RN37, RN38
+
+- [x] API: `Anuncio.meu`, calculado pelo login de quem pede; recusa do interesse do dono no próprio imóvel
+- [x] Migration `ImpedeInteresseRepetido`: e-mail em minúsculas e único por imóvel, garantido no banco
+- [x] `anuncios/interesses-enviados.ts`: o navegador lembra dos imóveis já pedidos, só pelo id
+- [x] `anuncios/detalhe/`: para o dono, "Ver candidatos" no lugar de "Alugar"; para quem já pediu, botão bloqueado com a dica
+- [x] Testes: CA33, CA34 e CA35, com dois envios simultâneos iguais
+- [x] `./scripts/check.sh` verde e telas conferidas no navegador
+
 ## Onde cada critério é provado
 | Critério | API | Tela |
 |---|---|---|
@@ -223,6 +235,8 @@ O cabeçalho mostra "Entrar" para o visitante, e "Meus imóveis", o nome e "Sair
 | CA19 | | fase 6 |
 | CA27 a CA31 | | fase 5 |
 | CA16 | | fase 7, manual |
+| CA33, CA34 | fase 8 | fase 8 |
+| CA35 | | fase 8 |
 | CA18 | | fase 6, manual |
 
 Como na 001, não há teste automatizado de navegador. O que depende de layout é conferido em capturas de tela.

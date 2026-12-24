@@ -1,5 +1,5 @@
 import { gql } from 'apollo-angular';
-import { Anuncio } from '../imoveis/imovel.model';
+import { Anuncio, AnuncioAberto } from '../imoveis/imovel.model';
 
 const CAMPOS_DO_ANUNCIO = gql`
   fragment CamposDoAnuncio on Anuncio {
@@ -28,10 +28,11 @@ export const ANUNCIOS = gql<{ anuncios: Anuncio[] }, Record<string, never>>`
   ${CAMPOS_DO_ANUNCIO}
 `;
 
-export const ANUNCIO = gql<{ anuncio: Anuncio }, { id: string }>`
+export const ANUNCIO = gql<{ anuncio: AnuncioAberto }, { id: string }>`
   query AnuncioPorId($id: ID!) {
     anuncio(id: $id) {
       ...CamposDoAnuncio
+      meu
     }
   }
   ${CAMPOS_DO_ANUNCIO}

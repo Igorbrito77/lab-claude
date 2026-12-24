@@ -77,8 +77,8 @@ describe('Anúncio e interesse (e2e)', () => {
       { id },
       dono.cookie,
     );
-  const registrar = (id: string, mudanca: object = {}) =>
-    enviar(app, REGISTRAR, { id, dados: { ...RITA, ...mudanca } });
+  const registrar = (id: string, mudanca: object = {}, cookie = '') =>
+    enviar(app, REGISTRAR, { id, dados: { ...RITA, ...mudanca } }, cookie);
   const candidatos = (dono: Dono, id: string) =>
     enviar<{ candidatos: Interesse[] }>(app, CANDIDATOS, { id }, dono.cookie);
   const gravados = () => banco.getRepository(Interesse).count();
@@ -141,6 +141,23 @@ describe('Anúncio e interesse (e2e)', () => {
       },
     );
 
+    it('RN36: `meu` só é verdadeiro para o dono do imóvel', async () => {
+      const id = await cadastrar(ana, '1');
+      const meu = async (cookie?: string) => {
+        const { data } = await enviar<{ anuncio: { meu: boolean } }>(
+          app,
+          'query ($id: ID!) { anuncio(id: $id) { meu } }',
+          { id },
+          cookie,
+        );
+        return data!.anuncio.meu;
+      };
+
+      expect(await meu(ana.cookie)).toBe(true);
+      expect(await meu(beto.cookie)).toBe(false);
+      expect(await meu()).toBe(false);
+    });
+
     it('CA20: imóvel inativo e inexistente recebem a mesma resposta', async () => {
       const id = await cadastrar(ana, '1');
       await inativar(ana, id);
@@ -157,7 +174,11 @@ describe('Anúncio e interesse (e2e)', () => {
   describe('interesse', () => {
     it('CA23: o visitante envia, e o dono vê no topo dos candidatos', async () => {
       const id = await cadastrar(ana, '1');
-      await registrar(id, { nome: 'Antigo', mensagem: 'Aceita gato?' });
+      await registrar(id, {
+        nome: 'Antigo',
+        email: 'antigo@example.com',
+        mensagem: 'Aceita gato?',
+      });
       const resposta = await registrar(id);
       const { data } = await candidatos(ana, id);
 
@@ -219,6 +240,45 @@ describe('Anúncio e interesse (e2e)', () => {
       await inativar(ana, id);
 
       expect((await candidatos(ana, id)).data!.candidatos).toHaveLength(1);
+    });
+
+    it('CA33: recusa o interesse do dono no próprio imóvel, e aceita o de outro proprietário', async () => {
+      const id = await cadastrar(ana, '1');
+
+      expect(recusa(await registrar(id, {}, ana.cookie))?.codigo).toBe(
+        'INTERESSE_NO_PROPRIO_IMOVEL',
+      );
+      expect(await gravados()).toBe(0);
+      expect(await registrar(id, {}, beto.cookie)).toEqual({
+        data: { registrarInteresse: true },
+      });
+    });
+
+    it('CA34: recusa o mesmo e-mail no mesmo imóvel, sem diferenciar maiúsculas', async () => {
+      const id = await cadastrar(ana, '1');
+      const outro = await cadastrar(ana, '2');
+      await registrar(id);
+      const repetido = await registrar(id, {
+        nome: 'Rita Souza',
+        email: 'RITA@example.com',
+      });
+
+      expect(recusa(repetido)?.codigo).toBe('INTERESSE_REPETIDO');
+      expect((await candidatos(ana, id)).data!.candidatos).toMatchObject([
+        { nome: 'Rita' },
+      ]);
+      // Em outro imóvel, o mesmo e-mail vale.
+      expect((await registrar(outro)).errors).toBeUndefined();
+    });
+
+    it('CA34: de dois envios simultâneos iguais, só um é gravado', async () => {
+      const id = await cadastrar(ana, '1');
+      const respostas = await Promise.all([registrar(id), registrar(id)]);
+
+      expect(
+        respostas.map((resposta) => recusa(resposta)?.codigo).sort(),
+      ).toEqual(['INTERESSE_REPETIDO', undefined]);
+      expect(await gravados()).toBe(1);
     });
 
     it('CA05: não mostra os candidatos a outro proprietário', async () => {

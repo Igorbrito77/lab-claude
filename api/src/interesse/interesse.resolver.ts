@@ -1,18 +1,24 @@
 import { ParseUUIDPipe } from '@nestjs/common';
-import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import {
   ImovelIndisponivel,
   ImovelNaoEncontrado,
 } from '../imovel/imovel.erros.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
+import { lerToken } from '../sessao/cookie.js';
+import type { ContextoGraphql } from '../sessao/requisicao.js';
 import { ProprietarioLogado, Publico } from '../sessao/sessao.guard.js';
+import { SessaoService } from '../sessao/sessao.service.js';
 import { DadosInteresseInput } from './dto/dados-interesse.input.js';
 import { Interesse } from './interesse.entity.js';
 import { InteresseService } from './interesse.service.js';
 
 @Resolver(() => Interesse)
 export class InteresseResolver {
-  constructor(private readonly interesseService: InteresseService) {}
+  constructor(
+    private readonly interesseService: InteresseService,
+    private readonly sessaoService: SessaoService,
+  ) {}
 
   // Devolve só a confirmação: quem consulta os dados do candidato é o dono do imóvel (RN27).
   @Publico()
@@ -25,8 +31,10 @@ export class InteresseResolver {
     )
     imovelId: string,
     @Args('dados') dados: DadosInteresseInput,
+    @Context() { req }: ContextoGraphql,
   ): Promise<boolean> {
-    await this.interesseService.registrar(imovelId, dados);
+    const logado = await this.sessaoService.identificar(lerToken(req));
+    await this.interesseService.registrar(imovelId, dados, logado?.id);
     return true;
   }
 

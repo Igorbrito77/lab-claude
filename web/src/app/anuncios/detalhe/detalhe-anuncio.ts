@@ -8,6 +8,7 @@ import { ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
 import { AnunciosService } from '../anuncios.service';
 import { Galeria } from '../galeria/galeria';
 import { FormularioInteresse } from '../interesse/formulario-interesse';
+import { InteressesEnviados } from '../interesses-enviados';
 
 /** Tela pública de um imóvel. */
 @Component({
@@ -18,6 +19,7 @@ import { FormularioInteresse } from '../interesse/formulario-interesse';
 })
 export class DetalheAnuncio {
   private readonly servico = inject(AnunciosService);
+  protected readonly enviados = inject(InteressesEnviados);
 
   /** Parâmetro da rota. */
   readonly id = input.required<string>();

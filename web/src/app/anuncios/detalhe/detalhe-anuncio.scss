@@ -23,3 +23,26 @@ section p {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.com-dica {
+  position: relative;
+  display: inline-block;
+}
+
+[role='tooltip'] {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.5rem);
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  background: var(--texto);
+  color: #fff;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  translate: 0 -50%;
+  visibility: hidden;
+}
+
+.com-dica:is(:hover, :focus-within) [role='tooltip'] {
+  visibility: visible;
+}

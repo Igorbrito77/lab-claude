@@ -1,5 +1,6 @@
 import { Field, ID, ObjectType } from '@nestjs/graphql';
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -7,12 +8,17 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
 } from 'typeorm';
 import { Imovel } from '../imovel/imovel.entity.js';
+
+export const UQ_IMOVEL_EMAIL = 'UQ_interesse_imovel_email';
 
 /** Dados que alguém deixou para alugar um imóvel. Nunca é apagado, e só o dono do imóvel consulta. */
 @ObjectType('Candidato', { description: 'Quem demonstrou interesse no imóvel' })
 @Entity('interesse')
+@Unique(UQ_IMOVEL_EMAIL, ['imovelId', 'email'])
+@Check('CK_interesse_email', '"email" = lower("email")')
 export class Interesse {
   @Field(() => ID)
   @PrimaryGeneratedColumn('uuid')
@@ -37,6 +43,7 @@ export class Interesse {
   @Column({ type: 'varchar', length: 11 })
   telefone!: string;
 
+  /** Sempre em minúsculas. */
   @Field(() => String)
   @Column({ type: 'varchar', length: 254 })
   email!: string;

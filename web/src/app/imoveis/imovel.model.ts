@@ -24,6 +24,12 @@ export interface Anuncio {
   fotos: Foto[];
 }
 
+/** O anúncio na tela do imóvel. */
+export interface AnuncioAberto extends Anuncio {
+  /** Se o imóvel é do proprietário logado. */
+  meu: boolean;
+}
+
 /** O imóvel como só o dono vê, com o endereço completo. */
 export interface Imovel extends Anuncio {
   cep: string;

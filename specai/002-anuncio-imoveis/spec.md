@@ -24,7 +24,7 @@ em contato.
 - Do print de referência: notas, selo "Preferido dos hóspedes", datas, camas e banheiros.
 - Busca, filtros e paginação.
 - Reordenar fotos ou escolher outra capa.
-- Impedir que a mesma pessoa envie interesse mais de uma vez.
+- Reconhecer a mesma pessoa quando ela troca de e-mail e de navegador (RN37 e RN38).
 - Mudar a tela inicial (`/`), que continua mostrando a situação dos serviços.
 - Publicar na internet. O sistema continua rodando só na máquina local.
 
@@ -95,7 +95,7 @@ As demais regras da 001 não mudam, inclusive a de nunca apagar imóvel.
 ### Listagem e tela do imóvel
 - **RN16 - QUANDO** qualquer pessoa abre a listagem pública **ENTÃO** vê os imóveis ativos de todos os proprietários, do mais recente para o mais antigo, em cartões com capa, tipo, bairro, cidade/UF, quartos, área e valor por mês. Quartos e área não informados são omitidos.
 - **RN17 - QUANDO** a tela tem 1280 px de largura ou mais **ENTÃO** os cartões ficam em 4 colunas. Em telas menores há menos colunas, sem rolagem horizontal.
-- **RN18 - QUANDO** alguém clica na foto de um cartão **ENTÃO** abre a tela do imóvel, com a galeria de todas as fotos, as informações do cartão, a descrição e o botão "Alugar".
+- **RN18 - QUANDO** alguém clica na foto de um cartão **ENTÃO** abre a tela do imóvel, com a galeria de todas as fotos, as informações do cartão, a descrição e o botão "Alugar", salvo nos casos da RN36 e da RN38.
 - **RN19 - SE** o imóvel aberto estiver inativo ou não existir **ENTÃO** a tela informa que ele não está disponível e oferece voltar para a listagem.
 - **RN20 -** Logradouro, número, complemento e CEP **NUNCA** são mostrados ao visitante, nem devolvidos a ele pela API. Só o dono do imóvel os vê.
 - **RN21 - QUANDO** o proprietário abre "Meus imóveis" **ENTÃO** vê só os seus, nos mesmos cartões, com o endereço completo, a escolha entre ativos e inativos, as ações da 001 e o acesso aos candidatos.
@@ -107,6 +107,10 @@ As demais regras da 001 não mudam, inclusive a de nunca apagar imóvel.
 - **RN25 - SE** o imóvel estiver inativo no momento do envio **ENTÃO** o sistema recusa e informa que ele não está mais disponível.
 - **RN26 - QUANDO** o proprietário abre os candidatos de um imóvel seu, ativo ou inativo, **ENTÃO** vê nome, telefone, e-mail, mensagem e data de cada um, do mais recente para o mais antigo.
 - **RN27 -** Um interesse **NUNCA** é apagado, e os dados do candidato só são devolvidos ao dono do imóvel.
+
+- **RN36 - QUANDO** o proprietário logado abre a tela de um imóvel seu **ENTÃO** vê que o imóvel é dele e o acesso aos candidatos, no lugar do botão "Alugar". A API também recusa o interesse dele no próprio imóvel.
+- **RN37 - SE** já houver interesse com o mesmo e-mail no mesmo imóvel, sem diferenciar maiúsculas, **ENTÃO** o sistema recusa, informa que a requisição já foi feita e nada é gravado. Em outro imóvel, o mesmo e-mail vale.
+- **RN38 - QUANDO** alguém volta à tela de um imóvel para o qual já enviou interesse pelo mesmo navegador **ENTÃO** o botão "Alugar" aparece bloqueado, com a dica "Requisição já feita".
 
 ### UF e cidade
 - **RN28 - ENQUANTO** a UF não estiver escolhida **ENTÃO** o campo Cidade, que passa a vir depois dela, fica desabilitado.
@@ -234,6 +238,19 @@ As demais regras da 001 não mudam, inclusive a de nunca apagar imóvel.
   - **Quando** o proprietário inativa o imóvel e abre os candidatos dele
   - **Então** o candidato continua lá, e a API não tem operação que apague interesse
 
+- **CA33 (RN36): dono do próprio imóvel**
+  - **Dado** o Pancho logado e um imóvel ativo dele
+  - **Quando** ele abre a tela do imóvel e, depois, manda um interesse direto para a API
+  - **Então** a tela não oferece "Alugar" e leva aos candidatos, e a API recusa o envio
+- **CA34 (RN37): e-mail repetido**
+  - **Dado** um interesse de `rita@example.com` em um imóvel
+  - **Quando** chega outro de `RITA@example.com` para o mesmo imóvel, e um terceiro para outro imóvel
+  - **Então** o segundo é recusado com o motivo, e o terceiro é gravado
+- **CA35 (RN38): botão bloqueado na volta**
+  - **Dado** um visitante que acabou de enviar interesse
+  - **Quando** ele recarrega a página e passa o mouse ou o foco do teclado pelo botão "Alugar"
+  - **Então** o botão está bloqueado e mostra "Requisição já feita"
+
 ### UF e cidade
 - **CA27 (RN28, RN29): cidades da UF**
   - **Dado** o formulário de cadastro, com UF antes de Cidade e Cidade desabilitada
@@ -296,3 +313,12 @@ Nenhuma pergunta em aberto. As sete propostas foram aceitas pelo dono do projeto
 - [x] **P5 - O que fazer com o imóvel que já está no banco?** Passa para o Pancho, com a imagem padrão, além dos 5 de exemplo. Nesta máquina ele fica com 6; em um banco novo, com 5.
 - [x] **P6 - Que fotos os 5 imóveis de exemplo usam?** Fotos de licença livre, em tamanho reduzido, guardadas no repositório.
 - [x] **P7 - Os limites estão bons?** Sim: 10 fotos por imóvel, 5 MB por foto, JPEG, PNG ou WebP, e sessão de 8 horas.
+
+## Ajustes depois do primeiro uso
+Pedidos pelo dono do projeto em 24/12/2026: RN36 a RN38 e CA33 a CA35.
+
+O visitante não tem login, então "a mesma pessoa" é reconhecida de duas formas: pelo e-mail, na API, e pelo
+navegador, na tela. O navegador guarda só o id do imóvel, nenhum dado da pessoa. Limites:
+- Em outro navegador, o botão aparece liberado, e a recusa vem no envio, pelo e-mail.
+- Duas pessoas que usam o mesmo navegador não conseguem pedir o mesmo imóvel por ele.
+- Quem tentar enviar com o e-mail de outra pessoa descobre se ela já pediu aquele imóvel.

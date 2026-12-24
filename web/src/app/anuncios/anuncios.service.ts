@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { map, Observable } from 'rxjs';
-import { Anuncio } from '../imoveis/imovel.model';
+import { Anuncio, AnuncioAberto } from '../imoveis/imovel.model';
 import { DadosInteresse, REGISTRAR_INTERESSE } from './anuncios.mutation';
 import { ANUNCIO, ANUNCIOS } from './anuncios.query';
 
@@ -16,7 +16,7 @@ export class AnunciosService {
       .pipe(map(({ data }) => data!.anuncios));
   }
 
-  buscar(id: string): Observable<Anuncio> {
+  buscar(id: string): Observable<AnuncioAberto> {
     return this.apollo
       .query({ query: ANUNCIO, variables: { id }, fetchPolicy: 'network-only' })
       .pipe(map(({ data }) => data!.anuncio));
