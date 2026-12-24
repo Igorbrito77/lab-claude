@@ -23,6 +23,8 @@ https://docs.nestjs.com/llms.txt em vez de responder de memória.
 3. Migration já enviada ao repositório NUNCA é editada; crie outra.
 4. `api/schema.gql` é gerado. NUNCA edite à mão, mas inclua no commit: ele é o contrato com o front.
 5. Teste e2e usa SEMPRE `DATABASE_URL_TEST`, nunca o banco de desenvolvimento.
+6. Segredo (senha, token, chave) NUNCA é commitado nem tem valor padrão no `docker-compose.yml`. Ele fica
+   no `.env`, entra no compose como `${NOME:?mensagem}` e no `.env.example` com valor fictício.
 
 ## Criar uma migration
 1. Crie ou altere a `*.entity.ts` e registre com `TypeOrmModule.forFeature([...])`.
