@@ -1,6 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { criarValidacao, DadosInvalidos } from '../../comum/validacao.js';
 import { TipoImovel } from '../tipo-imovel.enum.js';
 import { DadosImovelInput } from './dados-imovel.input.js';
+
+const FOTO = '3f0c9f0a-6d0e-4c53-9d7a-0a4f1c1b7e11';
+/** Ids diferentes entre si. */
+const fotos = (quantas: number) =>
+  Array.from({ length: quantas }, () => randomUUID());
 
 describe('DadosImovelInput', () => {
   const validos = {
@@ -12,6 +18,7 @@ describe('DadosImovelInput', () => {
     cidade: 'São Paulo',
     uf: 'SP',
     valorAluguel: '1234.10',
+    fotos: [FOTO],
   };
   const validacao = criarValidacao();
 
@@ -87,10 +94,18 @@ describe('DadosImovelInput', () => {
     ['areaM2', '10.123'],
     ['areaM2', '100000000'],
     ['descricao', 'a'.repeat(1001)],
+    ['fotos', fotos(11)],
+    ['fotos', [FOTO, FOTO]],
+    ['fotos', ['../../etc/passwd']],
   ])('recusa %s = %j', async (campo, enviado) => {
     await expect(camposRecusados({ [campo]: enviado })).resolves.toEqual([
       campo,
     ]);
+  });
+
+  it.each([0, 1, 10])('aceita %i fotos', async (quantas) => {
+    const lista = fotos(quantas);
+    expect((await validar({ fotos: lista })).fotos).toEqual(lista);
   });
 
   it('informa todos os campos com problema de uma vez', async () => {

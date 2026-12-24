@@ -1,0 +1,25 @@
+.colunas {
+  display: grid;
+  gap: 1.5rem 2rem;
+}
+
+@media (min-width: 56rem) {
+  .colunas {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+}
+
+section p {
+  margin: 0 0 0.75rem;
+}
+
+.valor strong {
+  font-size: 1.5rem;
+}
+
+// Mantém as quebras de linha que o proprietário digitou.
+.descricao {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

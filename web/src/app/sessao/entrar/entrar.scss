@@ -1,0 +1,14 @@
+form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+app-campo {
+  width: 100%;
+}
+
+p.erro {
+  margin: 0;
+}

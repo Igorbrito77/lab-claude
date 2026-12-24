@@ -1,0 +1,201 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { ANUNCIO as EXEMPLO, FOTO } from '../../imoveis/imovel.exemplo';
+import { Anuncio } from '../../imoveis/imovel.model';
+import { REGISTRAR_INTERESSE } from '../anuncios.mutation';
+import { ANUNCIO } from '../anuncios.query';
+import { DetalheAnuncio } from './detalhe-anuncio';
+
+const foto = (id: string) => ({ ...FOTO, id, url: `/fotos/${id}` });
+
+describe('DetalheAnuncio', () => {
+  let api: ApolloTestingController;
+  let fixture: ComponentFixture<DetalheAnuncio>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DetalheAnuncio, ApolloTestingModule],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    api = TestBed.inject(ApolloTestingController);
+    fixture = TestBed.createComponent(DetalheAnuncio);
+    fixture.componentRef.setInput('id', 'a1');
+    fixture.detectChanges();
+  });
+
+  const tela = () => fixture.nativeElement as HTMLElement;
+  const texto = () => tela().textContent!.replace(/\s+/g, ' ');
+  const ate = (conferir: () => void) =>
+    vi.waitFor(() => {
+      fixture.detectChanges();
+      conferir();
+    });
+  const recusa = (codigo: string, message: string, extra: object = {}) => ({
+    errors: [{ message, extensions: { originalError: { codigo, message, ...extra } } }],
+  });
+
+  async function abrir(anuncio: Anuncio = EXEMPLO): Promise<void> {
+    await ate(() => {
+      const pedido = api.expectOne(ANUNCIO);
+      expect(pedido.operation.variables).toEqual({ id: 'a1' });
+      pedido.flushData({ anuncio });
+    });
+    await ate(() => expect(texto()).not.toContain('Carregando'));
+  }
+
+  function clicar(rotulo: string): void {
+    const botao = [...tela().querySelectorAll('button')].find(
+      (elemento) =>
+        elemento.getAttribute('aria-label') === rotulo || elemento.textContent!.trim() === rotulo,
+    );
+    botao!.click();
+    fixture.detectChanges();
+  }
+
+  describe('informações e galeria', () => {
+    const grande = () => tela().querySelector('.principal img')!.getAttribute('src');
+
+    it('CA13, CA19: mostra todas as fotos na ordem, as informações e "Alugar"', async () => {
+      await abrir({
+        ...EXEMPLO,
+        descricao: 'Reformado',
+        fotos: [foto('c'), foto('a'), foto('b')],
+      });
+
+      const miniaturas = [...tela().querySelectorAll('app-galeria li img')];
+      expect(miniaturas.map((img) => img.getAttribute('src'))).toEqual([
+        '/fotos/c',
+        '/fotos/a',
+        '/fotos/b',
+      ]);
+      expect(grande()).toBe('/fotos/c');
+      for (const parte of [
+        'Apartamento em Centro',
+        'R$ 1.234,10 por mês',
+        'Centro, São Paulo/SP',
+        '2 quartos · 72,5 m²',
+        'Reformado',
+        'Alugar',
+      ]) {
+        expect(texto()).toContain(parte);
+      }
+    });
+
+    it('troca a foto pelas miniaturas e pelas setas, dando a volta', async () => {
+      await abrir({ ...EXEMPLO, fotos: [foto('a'), foto('b'), foto('c')] });
+
+      clicar('Ver foto 2');
+      expect(grande()).toBe('/fotos/b');
+      expect(texto()).toContain('Foto 2 de 3');
+      clicar('Próxima foto');
+      clicar('Próxima foto');
+      expect(grande()).toBe('/fotos/a');
+      clicar('Foto anterior');
+      expect(grande()).toBe('/fotos/c');
+    });
+
+    it('CA15: sem foto, mostra a imagem padrão e nenhum controle', async () => {
+      await abrir({ ...EXEMPLO, fotos: [] });
+
+      expect(grande()).toBe('/sem-foto.svg');
+      expect(tela().querySelectorAll('app-galeria button')).toHaveLength(0);
+    });
+
+    it('CA20: imóvel indisponível tem aviso e volta para a listagem', async () => {
+      await ate(() =>
+        api.expectOne(ANUNCIO).flush(recusa('IMOVEL_INDISPONIVEL', 'Não está mais disponível.')),
+      );
+
+      await ate(() => expect(texto()).toContain('não está mais disponível'));
+      expect(tela().querySelector('a')!.getAttribute('href')).toBe('/imoveis');
+      expect(texto()).not.toContain('Alugar');
+    });
+
+    it('falha de conexão não é confundida com imóvel indisponível', async () => {
+      await ate(() => api.expectOne(ANUNCIO).networkError(new Error('sem conexão')));
+      await ate(() => expect(texto()).toContain('Não foi possível carregar o imóvel.'));
+
+      clicar('Tentar de novo');
+      await abrir();
+      expect(texto()).toContain('Alugar');
+    });
+  });
+
+  describe('interesse', () => {
+    const VALIDOS = { Nome: 'Rita', Telefone: '(31) 99999-0000', 'E-mail': 'rita@example.com' };
+
+    const campo = (rotulo: string) =>
+      [...tela().querySelectorAll<HTMLElement>('app-campo')].find((elemento) =>
+        elemento.querySelector('.rotulo')!.textContent!.trim().startsWith(rotulo),
+      )!;
+    const erroDe = (rotulo: string) => campo(rotulo).querySelector('.erro')?.textContent ?? '';
+
+    function enviar(valores: Record<string, string>): void {
+      for (const [rotulo, valor] of Object.entries(valores)) {
+        const elemento = campo(rotulo).querySelector<HTMLInputElement>('input, textarea')!;
+        elemento.value = valor;
+        elemento.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      fixture.detectChanges();
+      tela().querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+      fixture.detectChanges();
+    }
+
+    beforeEach(async () => {
+      await abrir();
+      clicar('Alugar');
+    });
+
+    it('CA23: envia sem login, com a mensagem vazia, e confirma', async () => {
+      enviar(VALIDOS);
+      const pedido = api.expectOne(REGISTRAR_INTERESSE);
+      expect(pedido.operation.variables).toEqual({
+        imovelId: 'a1',
+        dados: {
+          nome: 'Rita',
+          telefone: '(31) 99999-0000',
+          email: 'rita@example.com',
+          mensagem: null,
+        },
+      });
+      pedido.flushData({ registrarInteresse: true });
+
+      await ate(() => expect(texto()).toContain('O proprietário recebeu seus dados'));
+      expect(tela().querySelector('form')).toBeNull();
+    });
+
+    it('CA24: nome só com espaços e telefone curto mostram o motivo e não enviam', () => {
+      enviar({ ...VALIDOS, Nome: '   ', Telefone: '9999-0000' });
+
+      expect(erroDe('Nome')).toBe('Campo obrigatório');
+      expect(erroDe('Telefone')).toContain('com DDD');
+      expect(erroDe('E-mail')).toBe('');
+      api.expectNone(REGISTRAR_INTERESSE);
+    });
+
+    it.each(['rita', 'rita@', 'rita@example'])('recusa o e-mail %s', (email) => {
+      enviar({ ...VALIDOS, 'E-mail': email });
+
+      expect(erroDe('E-mail')).toBe('Informe um e-mail válido');
+      api.expectNone(REGISTRAR_INTERESSE);
+    });
+
+    it('RN24: mostra no campo o erro que só a API percebeu', async () => {
+      enviar(VALIDOS);
+      const campos = [{ campo: 'email', mensagem: 'E-mail recusado' }];
+      api.expectOne(REGISTRAR_INTERESSE).flush(recusa('DADOS_INVALIDOS', 'Confira', { campos }));
+
+      await ate(() => expect(erroDe('E-mail')).toBe('E-mail recusado'));
+    });
+
+    it('CA25: avisa que o imóvel foi inativado e mantém o que foi digitado', async () => {
+      enviar(VALIDOS);
+      const mensagem = 'Este imóvel não está mais disponível.';
+      api.expectOne(REGISTRAR_INTERESSE).flush(recusa('IMOVEL_INDISPONIVEL', mensagem));
+
+      await ate(() => expect(texto()).toContain(mensagem));
+      expect(campo('Nome').querySelector('input')!.value).toBe('Rita');
+    });
+  });
+});

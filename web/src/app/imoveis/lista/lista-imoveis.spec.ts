@@ -4,7 +4,7 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 import { IMOVEL } from '../imovel.exemplo';
 import { Imovel, SituacaoImovel } from '../imovel.model';
 import { INATIVAR_IMOVEL, REATIVAR_IMOVEL } from '../imoveis.mutation';
-import { IMOVEIS } from '../imoveis.query';
+import { MEUS_IMOVEIS } from '../imoveis.query';
 import { ListaImoveis } from './lista-imoveis';
 
 describe('ListaImoveis', () => {
@@ -32,7 +32,7 @@ describe('ListaImoveis', () => {
 
   const tela = () => fixture.nativeElement as HTMLElement;
   const texto = () => tela().textContent!.replace(/\s+/g, ' ');
-  const linhas = () => tela().querySelectorAll('tbody tr').length;
+  const cartoes = () => tela().querySelectorAll('app-cartao-imovel').length;
 
   const botao = (rotulo: string) =>
     [...tela().querySelectorAll<HTMLElement>('button, a')].find(
@@ -54,21 +54,21 @@ describe('ListaImoveis', () => {
   /** Responde ao pedido de lista em aberto, conferindo qual situação foi pedida. */
   async function responderLista(situacao: SituacaoImovel, imoveis: Imovel[]): Promise<void> {
     await ate(() => {
-      const pedido = api.expectOne(IMOVEIS);
+      const pedido = api.expectOne(MEUS_IMOVEIS);
       expect(pedido.operation.variables).toEqual({ situacao });
-      pedido.flushData({ imoveis });
+      pedido.flushData({ meusImoveis: imoveis });
     });
     await ate(() => expect(texto()).not.toContain('Carregando'));
   }
 
-  it('RN07, CA04: mostra os ativos com tipo, endereço, quartos, área e valor', async () => {
+  it('RN07, CA04, CA22: mostra os ativos com tipo, endereço, quartos, área e valor', async () => {
     expect(texto()).toContain('Carregando imóveis');
     await responderLista('ATIVO', [IMOVEL]);
 
-    expect(texto()).toContain('Apartamento');
-    expect(texto()).toContain('Rua São João, 10, Apto 2');
-    expect(texto()).toContain('Centro, São Paulo/SP, CEP 01000-000');
-    expect(texto()).toContain('72,5 m²');
+    expect(texto()).toContain('Apartamento · São Paulo/SP');
+    expect(texto()).toContain('Centro');
+    expect(texto()).toContain('Rua São João, 10, Apto 2, CEP 01000-000');
+    expect(texto()).toContain('2 quartos · 72,5 m²');
     expect(texto()).toContain('R$ 1.234,10');
   });
 
@@ -84,7 +84,14 @@ describe('ListaImoveis', () => {
     await responderLista('ATIVO', []);
 
     expect(texto()).toContain('Nenhum imóvel ativo.');
-    expect(botao('Cadastre um imóvel')!.getAttribute('href')).toBe('/imoveis/novo');
+    expect(botao('Cadastre um imóvel')!.getAttribute('href')).toBe('/meus-imoveis/novo');
+  });
+
+  it('RN21: leva aos candidatos e à edição de cada imóvel', async () => {
+    await responderLista('ATIVO', [IMOVEL]);
+
+    expect(botao('Candidatos')!.getAttribute('href')).toBe('/meus-imoveis/a1/candidatos');
+    expect(botao('Editar')!.getAttribute('href')).toBe('/meus-imoveis/a1/editar');
   });
 
   it('RN08, RN10: mostra os inativos só com a opção de reativar', async () => {
@@ -92,10 +99,13 @@ describe('ListaImoveis', () => {
     clicar('Inativos');
     await responderLista('INATIVO', [{ ...IMOVEL, id: 'z9', ativo: false }]);
 
-    expect(linhas()).toBe(1);
+    expect(cartoes()).toBe(1);
     expect(botao('Reativar')).toBeDefined();
     expect(botao('Editar')).toBeUndefined();
     expect(botao('Inativar')).toBeUndefined();
+    // A tela pública do inativo não existe, mas o dono continua vendo quem se candidatou.
+    expect(botao('Candidatos')).toBeDefined();
+    expect(tela().querySelector('a.foto')).toBeNull();
     expect(botao('Inativos')!.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -110,7 +120,7 @@ describe('ListaImoveis', () => {
     expect(pedido.operation.variables).toEqual({ id: 'a1' });
     pedido.flushData({ inativarImovel: { ...IMOVEL, ativo: false } });
 
-    await ate(() => expect(linhas()).toBe(1));
+    await ate(() => expect(cartoes()).toBe(1));
     expect(texto()).toContain('Imóvel inativado.');
     expect(texto()).toContain('Rua São João, 20');
   });
@@ -122,7 +132,7 @@ describe('ListaImoveis', () => {
 
     api.expectNone(INATIVAR_IMOVEL);
     expect(texto()).not.toContain('Inativar este imóvel?');
-    expect(linhas()).toBe(1);
+    expect(cartoes()).toBe(1);
   });
 
   it('leva o foco para o Cancelar ao abrir a pergunta', async () => {
@@ -155,7 +165,7 @@ describe('ListaImoveis', () => {
     pedido.flushData({ inativarImovel: { ...IMOVEL, ativo: false } });
 
     await ate(() => expect(texto()).toContain('Imóvel inativado.'));
-    expect(linhas()).toBe(1);
+    expect(cartoes()).toBe(1);
   });
 
   it('avisa quando a inativação falha e mantém o imóvel na lista', async () => {
@@ -165,15 +175,15 @@ describe('ListaImoveis', () => {
     api.expectOne(INATIVAR_IMOVEL).networkError(new Error('sem conexão'));
 
     await ate(() => expect(texto()).toContain('Não foi possível falar com o servidor'));
-    expect(linhas()).toBe(1);
+    expect(cartoes()).toBe(1);
   });
 
   it('permite tentar de novo quando a lista não carrega', async () => {
-    await ate(() => api.expectOne(IMOVEIS).networkError(new Error('sem conexão')));
+    await ate(() => api.expectOne(MEUS_IMOVEIS).networkError(new Error('sem conexão')));
     await ate(() => expect(texto()).toContain('Não foi possível carregar os imóveis.'));
 
     clicar('Tentar de novo');
     await responderLista('ATIVO', [IMOVEL]);
-    expect(linhas()).toBe(1);
+    expect(cartoes()).toBe(1);
   });
 });

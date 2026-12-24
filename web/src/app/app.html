@@ -2,7 +2,20 @@
   <a class="marca" routerLink="/">Aluguel de imóveis</a>
   <nav aria-label="Principal">
     <a routerLink="/imoveis" routerLinkActive="atual" ariaCurrentWhenActive="page">Imóveis</a>
+    @if (sessao.proprietario()) {
+      <a routerLink="/meus-imoveis" routerLinkActive="atual" ariaCurrentWhenActive="page">
+        Meus imóveis
+      </a>
+    }
   </nav>
+  <div class="acesso">
+    @if (sessao.proprietario(); as proprietario) {
+      <span>{{ proprietario.nome }}</span>
+      <button type="button" class="botao" (click)="sessao.sair()">Sair</button>
+    } @else if (sessao.proprietario() === null) {
+      <a routerLink="/entrar">Entrar</a>
+    }
+  </div>
 </header>
 <main>
   <router-outlet />

@@ -3,13 +3,15 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { lerErro } from '../../comum/erro-api';
-import { formatarCep, formatarDecimal, formatarReais } from '../../comum/formato';
-import { Imovel, ROTULOS_DE_TIPO, SituacaoImovel } from '../imovel.model';
+import { CartaoImovel } from '../../comum/cartao-imovel/cartao-imovel';
+import { formatarCep } from '../../comum/formato';
+import { Imovel, SituacaoImovel } from '../imovel.model';
 import { ImoveisService } from '../imoveis.service';
 
+/** "Meus imóveis": só os do proprietário logado, com as ações dele. */
 @Component({
   selector: 'app-lista-imoveis',
-  imports: [RouterLink],
+  imports: [CartaoImovel, RouterLink],
   templateUrl: './lista-imoveis.html',
   styleUrl: './lista-imoveis.scss',
 })
@@ -20,10 +22,7 @@ export class ListaImoveis {
     { situacao: 'ATIVO', rotulo: 'Ativos' },
     { situacao: 'INATIVO', rotulo: 'Inativos' },
   ];
-  protected readonly rotulos = ROTULOS_DE_TIPO;
   protected readonly formatarCep = formatarCep;
-  protected readonly formatarDecimal = formatarDecimal;
-  protected readonly formatarReais = formatarReais;
 
   protected readonly situacao = signal<SituacaoImovel>('ATIVO');
   protected readonly imoveis = rxResource({

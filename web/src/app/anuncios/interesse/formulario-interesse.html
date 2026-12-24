@@ -1,0 +1,34 @@
+@if (enviado()) {
+  <p role="status" class="enviado">
+    <strong>Pedido enviado.</strong> O proprietário recebeu seus dados e vai entrar em contato com
+    você.
+  </p>
+} @else {
+  <h2>Tenho interesse em alugar</h2>
+  <p>Deixe seus dados para o proprietário entrar em contato. Só ele poderá vê-los.</p>
+  <form [formRoot]="formulario">
+    <app-campo rotulo="Nome" [campo]="formulario.nome">
+      <input [formField]="formulario.nome" autocomplete="name" />
+    </app-campo>
+    <app-campo rotulo="Telefone" [campo]="formulario.telefone">
+      <input
+        [formField]="formulario.telefone"
+        type="tel"
+        autocomplete="tel-national"
+        placeholder="(31) 99999-0000"
+      />
+    </app-campo>
+    <app-campo rotulo="E-mail" [campo]="formulario.email">
+      <input [formField]="formulario.email" type="email" autocomplete="email" />
+    </app-campo>
+    <app-campo rotulo="Mensagem" [campo]="formulario.mensagem">
+      <textarea [formField]="formulario.mensagem" rows="4"></textarea>
+    </app-campo>
+    @if (erro()) {
+      <p role="alert" class="erro">{{ erro() }}</p>
+    }
+    <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
+      {{ formulario().submitting() ? 'Enviando...' : 'Enviar' }}
+    </button>
+  </form>
+}

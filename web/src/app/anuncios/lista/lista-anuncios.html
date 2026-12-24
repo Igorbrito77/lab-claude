@@ -1,0 +1,21 @@
+<div class="topo">
+  <h1>Imóveis para alugar</h1>
+  @if (proprietario()) {
+    <a class="botao principal" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
+  }
+</div>
+
+@if (anuncios.isLoading()) {
+  <p>Carregando imóveis...</p>
+} @else if (anuncios.error()) {
+  <p role="alert" class="erro">Não foi possível carregar os imóveis.</p>
+  <button type="button" class="botao" (click)="anuncios.reload()">Tentar de novo</button>
+} @else {
+  <ul class="cartoes">
+    @for (anuncio of anuncios.value(); track anuncio.id) {
+      <li><app-cartao-imovel [imovel]="anuncio" /></li>
+    } @empty {
+      <li>Nenhum imóvel disponível no momento.</li>
+    }
+  </ul>
+}

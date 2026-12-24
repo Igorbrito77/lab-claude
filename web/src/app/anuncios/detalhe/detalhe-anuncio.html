@@ -1,0 +1,33 @@
+<p><a routerLink="/imoveis">Voltar para a lista de imóveis</a></p>
+
+@if (anuncio.isLoading()) {
+  <p>Carregando imóvel...</p>
+} @else if (indisponivel()) {
+  <h1>Imóvel indisponível</h1>
+  <p role="alert">Este imóvel não está mais disponível para aluguel.</p>
+} @else if (anuncio.error()) {
+  <p role="alert" class="erro">Não foi possível carregar o imóvel.</p>
+  <button type="button" class="botao" (click)="anuncio.reload()">Tentar de novo</button>
+} @else if (anuncio.value(); as imovel) {
+  <h1>{{ rotulos[imovel.tipo] }} em {{ imovel.bairro }}</h1>
+  <div class="colunas">
+    <app-galeria [fotos]="imovel.fotos" [descricao]="descreverFoto(imovel)" />
+    <section aria-label="Informações do imóvel">
+      <p class="valor">
+        <strong>{{ formatarReais(imovel.valorAluguel) }}</strong> por mês
+      </p>
+      <p>{{ imovel.bairro }}, {{ imovel.cidade }}/{{ imovel.uf }}</p>
+      @if (resumirMedidas(imovel); as medidas) {
+        <p>{{ medidas }}</p>
+      }
+      @if (imovel.descricao) {
+        <p class="descricao">{{ imovel.descricao }}</p>
+      }
+      @if (alugando()) {
+        <app-formulario-interesse [imovelId]="imovel.id" />
+      } @else {
+        <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
+      }
+    </section>
+  </div>
+}

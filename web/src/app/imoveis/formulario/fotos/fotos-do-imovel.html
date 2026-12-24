@@ -1,0 +1,36 @@
+<fieldset [class.invalido]="erro()">
+  <legend>Fotos</legend>
+  <label>
+    <span class="dica">
+      De 1 a {{ maximo }} fotos, em JPEG, PNG ou WebP, com até 5 MB cada. A primeira é a capa do
+      anúncio.
+    </span>
+    <input #seletor type="file" multiple [accept]="formatos" (change)="incluir($event)" />
+  </label>
+  @if (erro()) {
+    <small class="erro">{{ erro() }}</small>
+  }
+  @if (value().length) {
+    <ol>
+      @for (foto of value(); track foto.url) {
+        <li [class.recusada]="foto.erro">
+          <img [src]="foto.url" [alt]="foto.arquivo?.name ?? 'Foto ' + ($index + 1)" />
+          @if ($first) {
+            <span class="capa">Capa</span>
+          }
+          @if (foto.erro) {
+            <small class="erro">{{ foto.arquivo?.name }}: {{ foto.erro }}</small>
+          }
+          <button
+            type="button"
+            class="botao"
+            [attr.aria-label]="'Remover foto ' + ($index + 1)"
+            (click)="remover(foto)"
+          >
+            Remover
+          </button>
+        </li>
+      }
+    </ol>
+  }
+</fieldset>

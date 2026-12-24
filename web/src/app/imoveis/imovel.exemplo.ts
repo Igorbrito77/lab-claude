@@ -1,4 +1,6 @@
-import { Imovel } from './imovel.model';
+import { Anuncio, Imovel } from './imovel.model';
+
+export const FOTO = { __typename: 'Foto', id: 'f1', url: '/fotos/f1' };
 
 /**
  * Imóvel usado nos testes, como a API devolve. Sem o `__typename`, o Apollo descarta em silêncio os
@@ -20,4 +22,20 @@ export const IMOVEL: Imovel & { __typename: 'Imovel' } = {
   areaM2: '72.50',
   descricao: null,
   ativo: true,
+  fotos: [FOTO],
+};
+
+/** O mesmo imóvel, como o visitante vê. */
+export const ANUNCIO: Anuncio & { __typename: 'Anuncio' } = {
+  __typename: 'Anuncio',
+  id: IMOVEL.id,
+  tipo: IMOVEL.tipo,
+  bairro: IMOVEL.bairro,
+  cidade: IMOVEL.cidade,
+  uf: IMOVEL.uf,
+  valorAluguel: IMOVEL.valorAluguel,
+  quartos: IMOVEL.quartos,
+  areaM2: IMOVEL.areaM2,
+  descricao: IMOVEL.descricao,
+  fotos: IMOVEL.fotos,
 };

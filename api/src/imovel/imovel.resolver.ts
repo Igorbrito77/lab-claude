@@ -1,5 +1,7 @@
 import { ParseUUIDPipe } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Proprietario } from '../proprietario/proprietario.entity.js';
+import { ProprietarioLogado } from '../sessao/sessao.guard.js';
 import { DadosImovelInput } from './dto/dados-imovel.input.js';
 import { Imovel } from './imovel.entity.js';
 import { ImovelNaoEncontrado } from './imovel.erros.js';
@@ -16,26 +18,31 @@ export class ImovelResolver {
   constructor(private readonly imovelService: ImovelService) {}
 
   @Query(() => [Imovel], { description: 'Do cadastro mais recente ao antigo' })
-  imoveis(
+  meusImoveis(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
     @Args('situacao', {
       type: () => SituacaoImovel,
       defaultValue: SituacaoImovel.ATIVO,
     })
     situacao: SituacaoImovel,
   ): Promise<Imovel[]> {
-    return this.imovelService.listar(situacao);
+    return this.imovelService.listar(donoId, situacao);
   }
 
   @Query(() => Imovel)
-  imovel(
+  meuImovel(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
     @Args('id', { type: () => ID }, idDeImovel) id: string,
   ): Promise<Imovel> {
-    return this.imovelService.buscar(id);
+    return this.imovelService.buscar(donoId, id);
   }
 
   @Mutation(() => Imovel)
-  cadastrarImovel(@Args('dados') dados: DadosImovelInput): Promise<Imovel> {
-    return this.imovelService.cadastrar(dados);
+  cadastrarImovel(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
+    @Args('dados') dados: DadosImovelInput,
+  ): Promise<Imovel> {
+    return this.imovelService.cadastrar(donoId, dados);
   }
 
   @Mutation(() => Imovel, {
@@ -43,23 +50,26 @@ export class ImovelResolver {
       'Substitui todos os dados: campo opcional não enviado fica vazio',
   })
   editarImovel(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
     @Args('id', { type: () => ID }, idDeImovel) id: string,
     @Args('dados') dados: DadosImovelInput,
   ): Promise<Imovel> {
-    return this.imovelService.editar(id, dados);
+    return this.imovelService.editar(donoId, id, dados);
   }
 
   @Mutation(() => Imovel)
   inativarImovel(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
     @Args('id', { type: () => ID }, idDeImovel) id: string,
   ): Promise<Imovel> {
-    return this.imovelService.mudarSituacao(id, SituacaoImovel.INATIVO);
+    return this.imovelService.mudarSituacao(donoId, id, SituacaoImovel.INATIVO);
   }
 
   @Mutation(() => Imovel)
   reativarImovel(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
     @Args('id', { type: () => ID }, idDeImovel) id: string,
   ): Promise<Imovel> {
-    return this.imovelService.mudarSituacao(id, SituacaoImovel.ATIVO);
+    return this.imovelService.mudarSituacao(donoId, id, SituacaoImovel.ATIVO);
   }
 }

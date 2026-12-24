@@ -1,0 +1,38 @@
+<p><a routerLink="/meus-imoveis">Voltar para meus imóveis</a></p>
+<h1>Candidatos</h1>
+
+@if (consulta.isLoading()) {
+  <p>Carregando candidatos...</p>
+} @else if (erro()) {
+  <p role="alert" class="erro">{{ erro() }}</p>
+  <button type="button" class="botao" (click)="consulta.reload()">Tentar de novo</button>
+} @else if (consulta.value(); as dados) {
+  @let imovel = dados.meuImovel;
+  <p>
+    {{ imovel.logradouro }}, {{ imovel.numero
+    }}{{ imovel.complemento ? ', ' + imovel.complemento : '' }}, {{ imovel.bairro }},
+    {{ imovel.cidade }}/{{ imovel.uf }}
+    @if (!imovel.ativo) {
+      (inativo)
+    }
+  </p>
+  <ul>
+    @for (candidato of dados.candidatos; track candidato.id) {
+      <li>
+        <h2>{{ candidato.nome }}</h2>
+        <p class="data">{{ formatarDataHora(candidato.criadoEm) }}</p>
+        <p>
+          <a [href]="'tel:+55' + candidato.telefone">{{ formatarTelefone(candidato.telefone) }}</a>
+        </p>
+        <p>
+          <a [href]="'mailto:' + candidato.email">{{ candidato.email }}</a>
+        </p>
+        @if (candidato.mensagem) {
+          <p class="mensagem-do-candidato">{{ candidato.mensagem }}</p>
+        }
+      </li>
+    } @empty {
+      <li>Ninguém demonstrou interesse neste imóvel ainda.</li>
+    }
+  </ul>
+}

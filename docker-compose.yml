@@ -30,6 +30,7 @@ services:
     environment:
       DATABASE_URL: postgres://aluguel:${DB_PASSWORD:?copie .env.example para .env}@db:5432/aluguel
       DATABASE_URL_TEST: postgres://aluguel:${DB_PASSWORD:?copie .env.example para .env}@db:5432/aluguel_test
+      SENHA_PANCHO: ${SENHA_PANCHO:?acrescente SENHA_PANCHO ao .env, como no .env.example}
     ports:
       - "127.0.0.1:${PORTA_API:-3100}:3000"
     volumes:

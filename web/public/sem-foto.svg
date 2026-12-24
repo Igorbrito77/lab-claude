@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Imóvel sem foto">
+  <rect width="400" height="400" fill="#e9edf2"/>
+  <g fill="none" stroke="#9aa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 205 200 120l100 85"/>
+    <path d="M125 190v90h150v-90"/>
+    <path d="M178 280v-52h44v52"/>
+  </g>
+  <text x="200" y="330" fill="#52606d" font-family="system-ui, sans-serif" font-size="22" text-anchor="middle">Sem foto</text>
+</svg>

@@ -1,42 +1,23 @@
-import { applyDecorators } from '@nestjs/common';
-import { Field, InputType, Int } from '@nestjs/graphql';
-import { Transform, type TransformFnParams } from 'class-transformer';
+import { Field, ID, InputType, Int } from '@nestjs/graphql';
+import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayUnique,
   IsEnum,
   IsIn,
-  IsNotEmpty,
   IsOptional,
+  IsUUID,
   Matches,
-  MaxLength,
   Min,
 } from 'class-validator';
+import {
+  aparar,
+  apararOpcional,
+  TextoObrigatorio,
+  TextoOpcional,
+} from '../../comum/campos.js';
 import { TipoImovel } from '../tipo-imovel.enum.js';
 import { UFS } from '../uf.js';
-
-function aparar({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.trim() : value;
-}
-
-function apararOpcional(parametros: TransformFnParams): unknown {
-  const valor = aparar(parametros);
-  return valor === '' ? null : valor;
-}
-
-function TextoObrigatorio(maximo: number): PropertyDecorator {
-  return applyDecorators(
-    Transform(aparar),
-    IsNotEmpty({ message: 'Campo obrigatório' }),
-    MaxLength(maximo, { message: `Use até ${maximo} caracteres` }),
-  );
-}
-
-function TextoOpcional(maximo: number): PropertyDecorator {
-  return applyDecorators(
-    Transform(apararOpcional),
-    IsOptional(),
-    MaxLength(maximo, { message: `Use até ${maximo} caracteres` }),
-  );
-}
 
 /** Texto como "1234.10": maior que zero, até 2 casas e sem passar do que a coluna comporta. */
 function DecimalPositivo(digitosInteiros: number): PropertyDecorator {
@@ -112,4 +93,14 @@ export class DadosImovelInput {
   @Field(() => String, { nullable: true })
   @TextoOpcional(1000)
   descricao?: string | null;
+
+  // Lista vazia passa aqui: ela é válida na edição de imóvel anterior às fotos. O service decide.
+  @Field(() => [ID], {
+    description:
+      'Todas as fotos do imóvel, na ordem da galeria. Envie os arquivos antes, em POST /fotos',
+  })
+  @ArrayMaxSize(10, { message: 'Use até 10 fotos' })
+  @ArrayUnique({ message: 'Há foto repetida' })
+  @IsUUID('all', { each: true, message: 'Foto não encontrada' })
+  fotos!: string[];
 }

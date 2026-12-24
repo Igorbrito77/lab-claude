@@ -4,9 +4,15 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
+import { Foto } from '../foto/foto.entity.js';
+import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { TipoImovel } from './tipo-imovel.enum.js';
 
 export const UQ_ENDERECO_CHAVE = 'UQ_imovel_endereco_chave';
@@ -21,6 +27,17 @@ export class Imovel {
   @Field(() => ID)
   @PrimaryGeneratedColumn('uuid')
   id!: string;
+
+  @Index('IX_imovel_proprietario')
+  @Column({ name: 'proprietario_id', type: 'uuid' })
+  proprietarioId!: string;
+
+  @ManyToOne(() => Proprietario, { nullable: false })
+  @JoinColumn({
+    name: 'proprietario_id',
+    foreignKeyConstraintName: 'FK_imovel_proprietario',
+  })
+  proprietario?: Proprietario;
 
   @Field(() => TipoImovel)
   @Column({ type: 'enum', enum: TipoImovel, enumName: 'tipo_imovel' })
@@ -86,6 +103,12 @@ export class Imovel {
   @Field(() => Boolean)
   @Column({ type: 'boolean', default: true })
   ativo!: boolean;
+
+  @Field(() => [Foto], {
+    description: 'Na ordem da galeria: a primeira é a capa',
+  })
+  @OneToMany(() => Foto, (foto) => foto.imovel)
+  fotos!: Foto[];
 
   /** Resultado de montarEnderecoChave. Uso interno: não expor na API. */
   @Column({ name: 'endereco_chave', type: 'text' })

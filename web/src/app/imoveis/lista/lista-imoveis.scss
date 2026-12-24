@@ -1,47 +1,13 @@
-.topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 .alternancia {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.rolagem {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 0.75rem 0.5rem;
-  border-bottom: 1px solid var(--borda);
-  text-align: left;
-  vertical-align: top;
-}
-
-th {
+.endereco {
+  margin: 0.4rem 0;
   color: var(--texto-suave);
   font-size: 0.875rem;
-}
-
-.numero {
-  text-align: right;
-  white-space: nowrap;
-}
-
-small {
-  display: block;
-  color: var(--texto-suave);
 }
 
 .acoes {
@@ -49,34 +15,4 @@ small {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-
-// No celular, cada imóvel vira um cartão. Numa tabela larga, o valor e os botões ficariam escondidos.
-@media (max-width: 40rem) {
-  thead {
-    display: none;
-  }
-
-  tr {
-    display: block;
-    margin-bottom: 1rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--borda);
-    border-radius: 6px;
-  }
-
-  td,
-  td.numero {
-    display: block;
-    padding: 0.35rem 0;
-    border: 0;
-    text-align: left;
-  }
-
-  td[data-rotulo]::before {
-    content: attr(data-rotulo);
-    display: block;
-    color: var(--texto-suave);
-    font-size: 0.875rem;
-  }
 }

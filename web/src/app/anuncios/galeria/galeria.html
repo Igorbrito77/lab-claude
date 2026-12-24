@@ -1,0 +1,28 @@
+<div class="principal">
+  <img [src]="atual()" [alt]="descricao()" />
+  @if (fotos().length > 1) {
+    <button type="button" class="seta anterior" aria-label="Foto anterior" (click)="mover(-1)">
+      ‹
+    </button>
+    <button type="button" class="seta proxima" aria-label="Próxima foto" (click)="mover(1)">
+      ›
+    </button>
+    <p class="contagem" role="status">Foto {{ posicao() + 1 }} de {{ fotos().length }}</p>
+  }
+</div>
+@if (fotos().length > 1) {
+  <ul>
+    @for (foto of fotos(); track foto.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-label]="'Ver foto ' + ($index + 1)"
+          [attr.aria-current]="$index === posicao()"
+          (click)="posicao.set($index)"
+        >
+          <img [src]="foto.url" alt="" />
+        </button>
+      </li>
+    }
+  </ul>
+}

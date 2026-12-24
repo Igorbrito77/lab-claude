@@ -2,12 +2,16 @@
 export type TipoImovel = 'CASA' | 'APARTAMENTO' | 'SALA_COMERCIAL' | 'TERRENO';
 export type SituacaoImovel = 'ATIVO' | 'INATIVO';
 
-export interface DadosImovel {
+export interface Foto {
+  id: string;
+  /** Caminho na própria origem. */
+  url: string;
+}
+
+/** O que qualquer pessoa vê de um imóvel ativo. */
+export interface Anuncio {
+  id: string;
   tipo: TipoImovel;
-  cep: string;
-  logradouro: string;
-  numero: string;
-  complemento: string | null;
   bairro: string;
   cidade: string;
   uf: string;
@@ -16,11 +20,23 @@ export interface DadosImovel {
   quartos: number | null;
   areaM2: string | null;
   descricao: string | null;
+  /** Na ordem da galeria: a primeira é a capa. */
+  fotos: Foto[];
 }
 
-export interface Imovel extends DadosImovel {
-  id: string;
+/** O imóvel como só o dono vê, com o endereço completo. */
+export interface Imovel extends Anuncio {
+  cep: string;
+  logradouro: string;
+  numero: string;
+  complemento: string | null;
   ativo: boolean;
+}
+
+/** O que a API recebe no cadastro e na edição. */
+export interface DadosImovel extends Omit<Imovel, 'id' | 'ativo' | 'fotos'> {
+  /** Ids das fotos já enviadas, na ordem da galeria. */
+  fotos: string[];
 }
 
 export const UFS = [

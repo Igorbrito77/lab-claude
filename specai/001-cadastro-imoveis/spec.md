@@ -2,6 +2,9 @@
 
 Status: aprovada
 
+> Alterada em parte pela [spec 002](../002-anuncio-imoveis/spec.md): login de proprietário, foto obrigatória,
+> listagem em cartões e aviso de endereço repetido. Veja lá a seção "O que muda na spec 001".
+
 ## Motivação
 O dono dos imóveis precisa de um lugar único para registrar o que tem para alugar, com endereço e valor
 corretos. Este cadastro é a base das próximas features: todo contrato vai apontar para um imóvel daqui.

@@ -1,0 +1,18 @@
+<article>
+  @if (comLink()) {
+    <a class="foto" [routerLink]="['/imoveis', imovel().id]">
+      <img [src]="capa()" [alt]="descricaoDaCapa()" loading="lazy" />
+    </a>
+  } @else {
+    <span class="foto"><img [src]="capa()" [alt]="descricaoDaCapa()" loading="lazy" /></span>
+  }
+  <h2>{{ tipo() }} · {{ imovel().cidade }}/{{ imovel().uf }}</h2>
+  <p>{{ imovel().bairro }}</p>
+  @if (medidas()) {
+    <p>{{ medidas() }}</p>
+  }
+  <p class="valor">
+    <strong>{{ valor() }}</strong> por mês
+  </p>
+  <ng-content />
+</article>

@@ -2,6 +2,46 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+"""Imóvel ativo, como o visitante vê"""
+type Anuncio {
+  """
+  Decimal em texto, com ponto: "72.50"
+  """
+  areaM2: String
+  bairro: String!
+  cidade: String!
+  descricao: String
+
+  """Na ordem da galeria: a primeira é a capa"""
+  fotos: [Foto!]!
+  id: ID!
+  quartos: Int
+  tipo: TipoImovel!
+  uf: String!
+
+  """
+  Decimal em texto, com ponto: "1234.10"
+  """
+  valorAluguel: String!
+}
+
+"""Quem demonstrou interesse no imóvel"""
+type Candidato {
+  criadoEm: DateTime!
+  email: String!
+  id: ID!
+  mensagem: String
+  nome: String!
+
+  """DDD e número, só dígitos"""
+  telefone: String!
+}
+
+input CredenciaisInput {
+  email: String!
+  senha: String!
+}
+
 input DadosImovelInput {
   """
   Decimal em texto, com ponto: "72.50"
@@ -14,6 +54,11 @@ input DadosImovelInput {
   cidade: String!
   complemento: String
   descricao: String
+
+  """
+  Todas as fotos do imóvel, na ordem da galeria. Envie os arquivos antes, em POST /fotos
+  """
+  fotos: [ID!]!
   logradouro: String!
   numero: String!
   quartos: Int
@@ -24,6 +69,27 @@ input DadosImovelInput {
   Decimal em texto, com ponto: "1234.10"
   """
   valorAluguel: String!
+}
+
+input DadosInteresseInput {
+  email: String!
+  mensagem: String
+  nome: String!
+
+  """DDD e número, com ou sem parênteses, espaço e hífen"""
+  telefone: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Foto {
+  id: ID!
+
+  """Caminho na própria origem da API"""
+  url: String!
 }
 
 type Imovel {
@@ -39,6 +105,9 @@ type Imovel {
   cidade: String!
   complemento: String
   descricao: String
+
+  """Na ordem da galeria: a primeira é a capa"""
+  fotos: [Foto!]!
   id: ID!
   logradouro: String!
   numero: String!
@@ -57,14 +126,35 @@ type Mutation {
 
   """Substitui todos os dados: campo opcional não enviado fica vazio"""
   editarImovel(dados: DadosImovelInput!, id: ID!): Imovel!
+
+  """Grava o cookie de sessão, válido por 8 horas"""
+  entrar(dados: CredenciaisInput!): Proprietario!
   inativarImovel(id: ID!): Imovel!
   reativarImovel(id: ID!): Imovel!
+  registrarInteresse(dados: DadosInteresseInput!, imovelId: ID!): Boolean!
+  sair: Boolean!
+}
+
+type Proprietario {
+  id: ID!
+  nome: String!
 }
 
 type Query {
+  anuncio(id: ID!): Anuncio!
+
   """Do cadastro mais recente ao antigo"""
-  imoveis(situacao: SituacaoImovel! = ATIVO): [Imovel!]!
-  imovel(id: ID!): Imovel!
+  anuncios: [Anuncio!]!
+
+  """Do mais recente ao mais antigo"""
+  candidatos(imovelId: ID!): [Candidato!]!
+
+  """Proprietário logado, ou nulo se não houver login em vigor"""
+  eu: Proprietario
+  meuImovel(id: ID!): Imovel!
+
+  """Do cadastro mais recente ao antigo"""
+  meusImoveis(situacao: SituacaoImovel! = ATIVO): [Imovel!]!
   saude: Saude!
 }
 

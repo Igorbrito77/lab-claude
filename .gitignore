@@ -2,6 +2,8 @@ node_modules/
 dist/
 dist-cli/
 coverage/
+# Fotos enviadas pelos proprietários.
+api/arquivos/
 *.tsbuildinfo
 .angular/
 *.log

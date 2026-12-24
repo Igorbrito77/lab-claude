@@ -1,0 +1,39 @@
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { lerErro } from '../../comum/erro-api';
+import { formatarReais } from '../../comum/formato';
+import { descreverFoto, resumirMedidas } from '../../comum/imovel';
+import { ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
+import { AnunciosService } from '../anuncios.service';
+import { Galeria } from '../galeria/galeria';
+import { FormularioInteresse } from '../interesse/formulario-interesse';
+
+/** Tela pública de um imóvel. */
+@Component({
+  selector: 'app-detalhe-anuncio',
+  imports: [FormularioInteresse, Galeria, RouterLink],
+  templateUrl: './detalhe-anuncio.html',
+  styleUrl: './detalhe-anuncio.scss',
+})
+export class DetalheAnuncio {
+  private readonly servico = inject(AnunciosService);
+
+  /** Parâmetro da rota. */
+  readonly id = input.required<string>();
+
+  protected readonly rotulos = ROTULOS_DE_TIPO;
+  protected readonly descreverFoto = descreverFoto;
+  protected readonly resumirMedidas = resumirMedidas;
+  protected readonly formatarReais = formatarReais;
+
+  protected readonly anuncio = rxResource({
+    params: () => this.id(),
+    stream: ({ params }) => this.servico.buscar(params),
+  });
+  protected readonly indisponivel = computed(
+    () => lerErro(this.anuncio.error()).codigo === 'IMOVEL_INDISPONIVEL',
+  );
+  /** O formulário de interesse está aberto. */
+  protected readonly alugando = linkedSignal({ source: this.id, computation: () => false });
+}

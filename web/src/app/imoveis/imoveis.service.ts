@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { map, Observable } from 'rxjs';
+import { CANDIDATOS, RespostaCandidatos } from './candidatos/candidatos.query';
 import { DadosImovel, Imovel, SituacaoImovel } from './imovel.model';
 import {
   CADASTRAR_IMOVEL,
@@ -8,8 +9,9 @@ import {
   INATIVAR_IMOVEL,
   REATIVAR_IMOVEL,
 } from './imoveis.mutation';
-import { IMOVEIS, IMOVEL_POR_ID } from './imoveis.query';
+import { MEU_IMOVEL, MEUS_IMOVEIS } from './imoveis.query';
 
+/** Imóveis do proprietário logado. */
 @Injectable({ providedIn: 'root' })
 export class ImoveisService {
   private readonly apollo = inject(Apollo);
@@ -17,14 +19,21 @@ export class ImoveisService {
   /** Sempre busca na API: a lista muda a cada cadastro, edição ou inativação. */
   listar(situacao: SituacaoImovel): Observable<Imovel[]> {
     return this.apollo
-      .query({ query: IMOVEIS, variables: { situacao }, fetchPolicy: 'network-only' })
-      .pipe(map(({ data }) => data!.imoveis));
+      .query({ query: MEUS_IMOVEIS, variables: { situacao }, fetchPolicy: 'network-only' })
+      .pipe(map(({ data }) => data!.meusImoveis));
   }
 
   buscar(id: string): Observable<Imovel> {
     return this.apollo
-      .query({ query: IMOVEL_POR_ID, variables: { id }, fetchPolicy: 'network-only' })
-      .pipe(map(({ data }) => data!.imovel));
+      .query({ query: MEU_IMOVEL, variables: { id }, fetchPolicy: 'network-only' })
+      .pipe(map(({ data }) => data!.meuImovel));
+  }
+
+  /** Os interessados em um imóvel, junto com os dados dele. */
+  listarCandidatos(imovelId: string): Observable<RespostaCandidatos> {
+    return this.apollo
+      .query({ query: CANDIDATOS, variables: { imovelId }, fetchPolicy: 'network-only' })
+      .pipe(map(({ data }) => data!));
   }
 
   cadastrar(dados: DadosImovel): Observable<Imovel> {

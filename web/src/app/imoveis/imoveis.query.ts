@@ -17,21 +17,25 @@ export const CAMPOS_DO_IMOVEL = gql`
     areaM2
     descricao
     ativo
+    fotos {
+      id
+      url
+    }
   }
 `;
 
-export const IMOVEIS = gql<{ imoveis: Imovel[] }, { situacao: SituacaoImovel }>`
-  query Imoveis($situacao: SituacaoImovel!) {
-    imoveis(situacao: $situacao) {
+export const MEUS_IMOVEIS = gql<{ meusImoveis: Imovel[] }, { situacao: SituacaoImovel }>`
+  query MeusImoveis($situacao: SituacaoImovel!) {
+    meusImoveis(situacao: $situacao) {
       ...CamposDoImovel
     }
   }
   ${CAMPOS_DO_IMOVEL}
 `;
 
-export const IMOVEL_POR_ID = gql<{ imovel: Imovel }, { id: string }>`
-  query ImovelPorId($id: ID!) {
-    imovel(id: $id) {
+export const MEU_IMOVEL = gql<{ meuImovel: Imovel }, { id: string }>`
+  query MeuImovel($id: ID!) {
+    meuImovel(id: $id) {
       ...CamposDoImovel
     }
   }

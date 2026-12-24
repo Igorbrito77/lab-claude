@@ -1,8 +1,10 @@
 import {
   escreverDecimal,
   formatarCep,
+  formatarDataHora,
   formatarDecimal,
   formatarReais,
+  formatarTelefone,
   lerDecimal,
 } from './formato';
 
@@ -22,6 +24,18 @@ describe('formato', () => {
   it('mostra decimal sem zeros à toa', () => {
     expect(formatarDecimal('72.50')).toBe('72,5');
     expect(formatarDecimal('1200.00')).toBe('1.200');
+  });
+
+  it.each([
+    ['31999990000', '(31) 99999-0000'],
+    ['3133330000', '(31) 3333-0000'],
+  ])('mostra o telefone %s como %s', (telefone, esperado) => {
+    expect(formatarTelefone(telefone)).toBe(esperado);
+  });
+
+  it('mostra data e hora no fuso de quem vê', () => {
+    const local = new Date(2026, 11, 24, 9, 5);
+    expect(formatarDataHora(local.toISOString())).toBe('24/12/2026, 09:05');
   });
 
   it('mostra o CEP com hífen', () => {

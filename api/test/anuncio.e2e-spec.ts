@@ -1,0 +1,233 @@
+import type { INestApplication } from '@nestjs/common';
+import type { App } from 'supertest/types.js';
+import { DataSource } from 'typeorm';
+import { Interesse } from '../src/interesse/interesse.entity.js';
+import {
+  criarDono,
+  enviar,
+  enviarFoto,
+  limparBanco,
+  recusa,
+  subirApp,
+  type Dono,
+} from './apoio.js';
+
+const DADOS = {
+  tipo: 'APARTAMENTO',
+  cep: '01000000',
+  logradouro: 'Rua Secreta',
+  complemento: 'Apto 2',
+  bairro: 'Centro',
+  cidade: 'São Paulo',
+  uf: 'SP',
+  valorAluguel: '1234.10',
+  quartos: 2,
+};
+const CAMPOS = `id tipo bairro cidade uf valorAluguel quartos areaM2 descricao
+  fotos { id url }`;
+const ANUNCIOS = `{ anuncios { ${CAMPOS} } }`;
+const ANUNCIO = `query ($id: ID!) { anuncio(id: $id) { ${CAMPOS} } }`;
+const REGISTRAR = `mutation ($id: ID!, $dados: DadosInteresseInput!) {
+  registrarInteresse(imovelId: $id, dados: $dados)
+}`;
+const CANDIDATOS = `query ($id: ID!) {
+  candidatos(imovelId: $id) { nome telefone email mensagem criadoEm }
+}`;
+const RITA = {
+  nome: 'Rita',
+  telefone: '(31) 99999-0000',
+  email: 'rita@example.com',
+};
+
+describe('Anúncio e interesse (e2e)', () => {
+  let app: INestApplication<App>;
+  let banco: DataSource;
+  let ana: Dono;
+  let beto: Dono;
+
+  beforeAll(async () => {
+    app = await subirApp();
+    banco = app.get(DataSource);
+    await limparBanco(app);
+    ana = await criarDono(app, 'Ana');
+    beto = await criarDono(app, 'Beto');
+  });
+
+  beforeEach(() => banco.query('TRUNCATE imovel, foto CASCADE'));
+
+  afterAll(() => app?.close());
+
+  async function cadastrar(dono: Dono, numero: string): Promise<string> {
+    const fotos = [await enviarFoto(app, dono.cookie)];
+    const { data } = await enviar<{ cadastrarImovel: { id: string } }>(
+      app,
+      `mutation ($dados: DadosImovelInput!) {
+        cadastrarImovel(dados: $dados) { id }
+      }`,
+      { dados: { ...DADOS, numero, fotos } },
+      dono.cookie,
+    );
+    return data!.cadastrarImovel.id;
+  }
+
+  const inativar = (dono: Dono, id: string) =>
+    enviar(
+      app,
+      'mutation ($id: ID!) { inativarImovel(id: $id) { id } }',
+      { id },
+      dono.cookie,
+    );
+  const registrar = (id: string, mudanca: object = {}) =>
+    enviar(app, REGISTRAR, { id, dados: { ...RITA, ...mudanca } });
+  const candidatos = (dono: Dono, id: string) =>
+    enviar<{ candidatos: Interesse[] }>(app, CANDIDATOS, { id }, dono.cookie);
+  const gravados = () => banco.getRepository(Interesse).count();
+
+  describe('listagem pública', () => {
+    it('CA17: sem login, mostra os ativos de todos, do mais recente ao antigo', async () => {
+      const daAna = await cadastrar(ana, '1');
+      const doBeto = await cadastrar(beto, '2');
+      const inativo = await cadastrar(ana, '3');
+      const ultimo = await cadastrar(ana, '4');
+      await inativar(ana, inativo);
+
+      const { data } = await enviar<{ anuncios: { id: string }[] }>(
+        app,
+        ANUNCIOS,
+      );
+      expect(data!.anuncios.map(({ id }) => id)).toEqual([
+        ultimo,
+        doBeto,
+        daAna,
+      ]);
+    });
+
+    it('RN18: a consulta por id traz os mesmos dados da listagem', async () => {
+      const id = await cadastrar(ana, '1');
+      const { data: lista } = await enviar<{ anuncios: object[] }>(
+        app,
+        ANUNCIOS,
+      );
+      const { data } = await enviar<{ anuncio: object }>(app, ANUNCIO, { id });
+
+      expect(data!.anuncio).toEqual({
+        id,
+        tipo: 'APARTAMENTO',
+        bairro: 'Centro',
+        cidade: 'São Paulo',
+        uf: 'SP',
+        valorAluguel: '1234.10',
+        quartos: 2,
+        areaM2: null,
+        descricao: null,
+        fotos: [
+          {
+            id: expect.any(String) as string,
+            url: expect.any(String) as string,
+          },
+        ],
+      });
+      expect(lista!.anuncios).toEqual([data!.anuncio]);
+    });
+
+    it.each(['logradouro', 'numero', 'complemento', 'cep', 'ativo'])(
+      'CA21: não oferece %s ao visitante',
+      async (campo) => {
+        await cadastrar(ana, '1');
+        const resposta = await enviar(app, `{ anuncios { ${campo} } }`);
+
+        expect(resposta.data).toBeUndefined();
+        expect(resposta.errors![0].message).toContain('Cannot query field');
+      },
+    );
+
+    it('CA20: imóvel inativo e inexistente recebem a mesma resposta', async () => {
+      const id = await cadastrar(ana, '1');
+      await inativar(ana, id);
+
+      for (const alvo of [id, '00000000-0000-4000-8000-000000000000', 'abc']) {
+        const resposta = await enviar(app, ANUNCIO, { id: alvo });
+        expect(recusa(resposta)).toMatchObject({
+          codigo: 'IMOVEL_INDISPONIVEL',
+        });
+      }
+    });
+  });
+
+  describe('interesse', () => {
+    it('CA23: o visitante envia, e o dono vê no topo dos candidatos', async () => {
+      const id = await cadastrar(ana, '1');
+      await registrar(id, { nome: 'Antigo', mensagem: 'Aceita gato?' });
+      const resposta = await registrar(id);
+      const { data } = await candidatos(ana, id);
+
+      expect(resposta).toEqual({ data: { registrarInteresse: true } });
+      expect(data!.candidatos).toMatchObject([
+        { ...RITA, telefone: '31999990000', mensagem: null },
+        { nome: 'Antigo', mensagem: 'Aceita gato?' },
+      ]);
+      const [{ criadoEm }] = data!.candidatos;
+      expect(Date.now() - new Date(criadoEm).getTime()).toBeLessThan(60_000);
+    });
+
+    it('CA24: aponta os campos inválidos e não grava', async () => {
+      const id = await cadastrar(ana, '1');
+      const resposta = await registrar(id, {
+        nome: '  ',
+        telefone: '99990000',
+      });
+
+      expect(recusa(resposta)).toMatchObject({
+        codigo: 'DADOS_INVALIDOS',
+        campos: [{ campo: 'nome' }, { campo: 'telefone' }],
+      });
+      expect(await gravados()).toBe(0);
+    });
+
+    it('CA25: recusa interesse em imóvel inativado', async () => {
+      const id = await cadastrar(ana, '1');
+      await inativar(ana, id);
+
+      expect(recusa(await registrar(id))?.codigo).toBe('IMOVEL_INDISPONIVEL');
+      expect(await gravados()).toBe(0);
+    });
+
+    it('CA25: recusa quando a inativação termina durante o envio', async () => {
+      const id = await cadastrar(ana, '1');
+      const inativacao = banco.createQueryRunner();
+      await inativacao.startTransaction();
+      try {
+        await inativacao.query(
+          'UPDATE imovel SET ativo = false WHERE id = $1',
+          [id],
+        );
+        const envio = registrar(id);
+        // O envio fica esperando a trava: sem ela, já teria sido aceito aqui.
+        await new Promise((resolver) => setTimeout(resolver, 300));
+        await inativacao.commitTransaction();
+
+        expect(recusa(await envio)?.codigo).toBe('IMOVEL_INDISPONIVEL');
+        expect(await gravados()).toBe(0);
+      } finally {
+        await inativacao.release();
+      }
+    });
+
+    it('CA26: o candidato continua visível depois de inativar o imóvel', async () => {
+      const id = await cadastrar(ana, '1');
+      await registrar(id);
+      await inativar(ana, id);
+
+      expect((await candidatos(ana, id)).data!.candidatos).toHaveLength(1);
+    });
+
+    it('CA05: não mostra os candidatos a outro proprietário', async () => {
+      const id = await cadastrar(ana, '1');
+      await registrar(id);
+      const resposta = await candidatos(beto, id);
+
+      expect(recusa(resposta)?.codigo).toBe('IMOVEL_NAO_ENCONTRADO');
+      expect(resposta.data).toBeNull();
+    });
+  });
+});

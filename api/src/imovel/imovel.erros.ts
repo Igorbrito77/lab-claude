@@ -29,3 +29,13 @@ export class ImovelNaoEncontrado extends NotFoundException {
     });
   }
 }
+
+/** Resposta para o visitante, que não precisa saber se o imóvel existe e está inativo. */
+export class ImovelIndisponivel extends NotFoundException {
+  constructor() {
+    super({
+      codigo: 'IMOVEL_INDISPONIVEL',
+      message: 'Este imóvel não está mais disponível.',
+    });
+  }
+}

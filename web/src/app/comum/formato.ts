@@ -17,6 +17,17 @@ export function formatarCep(cep: string): string {
   return cep.replace(/^(\d{5})(\d{3})$/, '$1-$2');
 }
 
+/** "31999990000" vira "(31) 99999-0000". */
+export function formatarTelefone(telefone: string): string {
+  return telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+}
+
+const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+export function formatarDataHora(iso: string): string {
+  return dataHora.format(new Date(iso));
+}
+
 /**
  * Converte o que a pessoa digitou ("1.234,10") para o formato da API ("1234.10").
  * Devolve null se não estiver no formato brasileiro. "1234.10" é recusado de propósito:

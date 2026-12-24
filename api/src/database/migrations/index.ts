@@ -1,7 +1,13 @@
 import type { MigrationInterface } from 'typeorm';
 import { CriaImovel1798059988130 } from './1798059988130-CriaImovel.js';
+import { CriaProprietarioESessao1798132719504 } from './1798132719504-CriaProprietarioESessao.js';
+import { CriaFoto1798132933627 } from './1798132933627-CriaFoto.js';
+import { CriaInteresse1798133131580 } from './1798133131580-CriaInteresse.js';
 
 /** Toda migration gerada precisa ser registrada aqui, em ordem cronológica. */
 export const migrations: (new () => MigrationInterface)[] = [
   CriaImovel1798059988130,
+  CriaProprietarioESessao1798132719504,
+  CriaFoto1798132933627,
+  CriaInteresse1798133131580,
 ];
