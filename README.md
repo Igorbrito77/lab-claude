@@ -19,6 +19,10 @@ docker compose up -d
 Na primeira vez, a instalação das dependências leva cerca de um minuto. Para trocar portas ou senha,
 copie `.env.example` para `.env`.
 
+Para ver o banco no pgAdmin, rode `docker compose up -d pgadmin` e abra http://localhost:5054. O servidor
+"Lab aluguel" já vem cadastrado, sem login. Para parar, rode `docker compose stop pgadmin`: o `stop` e o
+`down` sem nome de serviço não incluem o pgAdmin.
+
 ## Verificar
 ```bash
 ./scripts/check.sh

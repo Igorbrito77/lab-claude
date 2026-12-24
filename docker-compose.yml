@@ -50,5 +50,28 @@ services:
     depends_on:
       - api
 
+  # Opcional: só sobe quando pedido, com `docker compose up -d pgadmin`.
+  pgadmin:
+    image: dpage/pgadmin4:9.18
+    profiles: [ferramentas]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: lab@example.com # a imagem exige, mas sem login não é usado
+      PGADMIN_DEFAULT_PASSWORD: ${DB_PASSWORD:-aluguel}
+      PGADMIN_CONFIG_SERVER_MODE: "False" # sem tela de login; a porta só abre em 127.0.0.1
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      # Cookie próprio: o navegador não separa cookie por porta, e outro pgAdmin em localhost conflitaria.
+      PGADMIN_CONFIG_SESSION_COOKIE_NAME: "'lab_pga4_session'"
+      PGADMIN_DISABLE_POSTFIX: "true"
+      DB_PASSWORD: ${DB_PASSWORD:-aluguel} # lida pelo servers.json
+    ports:
+      - "127.0.0.1:${PORTA_PGADMIN:-5054}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
+  pgadmin-data:
