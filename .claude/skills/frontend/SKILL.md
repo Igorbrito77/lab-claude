@@ -14,6 +14,7 @@ Exemplo vivo de tela: `web/src/app/anuncios/detalhe/`.
 - Uma pasta por domínio em `web/src/app/<dominio>/`, com rota carregada por `loadComponent`.
 - Nome sem sufixo: `entrar.ts` com a classe `Entrar`, e não `entrar.component.ts`.
 - Consulta GraphQL em arquivo próprio, `*.query.ts` ou `*.mutation.ts`, com o tipo da resposta.
+- Aparência, textos de interface e peças prontas: skill `visual`.
 
 ## Invariantes
 1. Só Standalone Components. NUNCA crie `NgModule`.

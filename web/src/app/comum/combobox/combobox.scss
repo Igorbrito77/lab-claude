@@ -15,7 +15,7 @@ ul {
   border: 1px solid var(--borda);
   border-radius: 6px;
   background: #fff;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+  box-shadow: var(--sombra-forte);
   list-style: none;
 }
 

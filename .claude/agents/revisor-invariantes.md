@@ -1,9 +1,9 @@
 ---
 name: revisor-invariantes
 description: >-
-  Revisa um diff contra as invariantes e armadilhas das skills (`aluguel`, `backend`, `frontend`). Use
-  ao concluir uma fase ou quando o dev pedir "revise as invariantes" ou "violei alguma regra?". NÃO use
-  para conferir se a spec foi cumprida (→ revisor-aceite). Não altera código.
+  Revisa um diff contra as invariantes e armadilhas das skills (`aluguel`, `backend`, `frontend`,
+  `visual`). Use ao concluir uma fase ou quando o dev pedir "revise as invariantes" ou "violei alguma
+  regra?". NÃO use para conferir se a spec foi cumprida (→ revisor-aceite). Não altera código.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: high
