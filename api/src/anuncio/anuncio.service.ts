@@ -9,7 +9,7 @@ import { Imovel } from '../imovel/imovel.entity.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
 import { CAMPOS_PUBLICOS, type Anuncio } from './anuncio.model.js';
 
-/** Nem do banco o endereço completo sai. O dono vem só para calcular `meu`, e não é exposto. */
+/** Nem do banco saem o complemento e o CEP. O dono vem só para calcular `meu`, e não é exposto. */
 const COLUNAS: FindOptionsSelect<Imovel> = {
   ...Object.fromEntries(CAMPOS_PUBLICOS.map((campo) => [campo, true])),
   proprietarioId: true,

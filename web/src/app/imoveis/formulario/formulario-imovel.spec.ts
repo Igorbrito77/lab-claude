@@ -3,6 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { GoogleMaps } from '../../comum/mapa/google-maps';
+import { GoogleMapsFalso, RESULTADOS } from '../../comum/mapa/google.exemplo';
+import { Resultado } from '../../comum/mapa/localizacao.service';
 import { FOTO, IMOVEL } from '../imovel.exemplo';
 import { Imovel } from '../imovel.model';
 import { CADASTRAR_IMOVEL, EDITAR_IMOVEL } from '../imoveis.mutation';
@@ -23,18 +26,40 @@ const CIDADES = {
   RJ: ['Niterói', 'Nova Iguaçu'],
   MG: ['Abaeté', 'Belo Horizonte'],
 };
+const VIACEP = 'https://viacep.com.br/ws/';
+/** Respostas como o ViaCEP devolve. */
+const CEPS = {
+  '01001000': { logradouro: 'Praça da Sé', bairro: 'Sé', localidade: 'São Paulo', uf: 'SP' },
+  '01310100': {
+    logradouro: 'Avenida Paulista',
+    bairro: 'Bela Vista',
+    localidade: 'São Paulo',
+    uf: 'SP',
+  },
+  // Vale para a cidade inteira.
+  '35620000': { logradouro: '', bairro: '', localidade: 'Abaeté', uf: 'MG' },
+};
 const jpg = (nome = 'casa.jpg') => new File(['foto'], nome, { type: 'image/jpeg' });
 
 describe('FormularioImovel', () => {
   let api: ApolloTestingController;
   let http: HttpTestingController;
+  let google: GoogleMapsFalso;
   let fixture: ComponentFixture<FormularioImovel>;
   let navegar: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
+    // Sem mapa, o cadastro tem de funcionar (CA18 da 004). Só os testes do mapa o ligam.
+    google = new GoogleMapsFalso();
+    google.disponivel.set(false);
     await TestBed.configureTestingModule({
       imports: [FormularioImovel, ApolloTestingModule],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: GoogleMaps, useValue: google },
+      ],
     }).compileComponents();
     api = TestBed.inject(ApolloTestingController);
     http = TestBed.inject(HttpTestingController);
@@ -47,7 +72,10 @@ describe('FormularioImovel', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     try {
+      // Preencher o CEP sempre dispara a busca. Só os testes dela respondem.
+      http.match(({ url }) => url.startsWith(VIACEP));
       api.verify();
       http.verify();
     } finally {
@@ -101,6 +129,22 @@ describe('FormularioImovel', () => {
     fixture.detectChanges();
   }
 
+  const pedidoDoCep = (cep: string) => http.expectOne(`${VIACEP}${cep}/json/`);
+
+  /** Digita o CEP e responde às buscas do endereço e das cidades da UF. */
+  async function digitarCep(cep: keyof typeof CEPS): Promise<void> {
+    preencher({ CEP: cep });
+    expect(texto()).toContain('Buscando endereço...');
+    const resposta = CEPS[cep];
+    pedidoDoCep(cep).flush(resposta);
+    http
+      .match(({ url }) => url.endsWith(`/${resposta.uf}/municipios`))
+      .forEach((pedido) =>
+        pedido.flush(CIDADES[resposta.uf as keyof typeof CIDADES].map((nome) => ({ nome }))),
+      );
+    await ate(() => expect(texto()).not.toContain('Buscando endereço...'));
+  }
+
   /** Preenche tudo o que é obrigatório, com uma foto. */
   async function preencherValido(): Promise<void> {
     preencher(OBRIGATORIOS);
@@ -132,6 +176,17 @@ describe('FormularioImovel', () => {
   function salvar(): void {
     botaoSalvar().click();
     fixture.detectChanges();
+  }
+
+  async function abrirEdicao(imovel: Imovel): Promise<void> {
+    fixture.componentRef.setInput('id', imovel.id);
+    await ate(() => {
+      const pedido = api.expectOne(MEU_IMOVEL);
+      expect(pedido.operation.variables).toEqual({ id: imovel.id });
+      pedido.flushData({ meuImovel: imovel });
+    });
+    await ate(() => expect(texto()).not.toContain('Carregando imóvel'));
+    if (imovel.ativo) await carregarCidades('SP');
   }
 
   const recusa = (codigo: string, message: string, extra: object = {}) => ({
@@ -433,20 +488,231 @@ describe('FormularioImovel', () => {
     });
   });
 
-  describe('edição', () => {
-    async function abrir(imovel: Imovel): Promise<void> {
-      fixture.componentRef.setInput('id', imovel.id);
-      await ate(() => {
-        const pedido = api.expectOne(MEU_IMOVEL);
-        expect(pedido.operation.variables).toEqual({ id: imovel.id });
-        pedido.flushData({ meuImovel: imovel });
-      });
-      await ate(() => expect(texto()).not.toContain('Carregando imóvel'));
-      if (imovel.ativo) await carregarCidades('SP');
-    }
+  describe('endereço pelo CEP', () => {
+    beforeEach(() => fixture.detectChanges());
 
+    const endereco = () =>
+      ['Logradouro', 'Bairro', 'UF', 'Cidade'].map((rotulo) => controle(rotulo).value);
+
+    it('CA01: preenche logradouro, bairro, UF e cidade, e mantém número e complemento', async () => {
+      preencher({ Número: '10', Complemento: 'Apto 2' });
+      await digitarCep('01001000');
+
+      expect(endereco()).toEqual(['Praça da Sé', 'Sé', 'SP', 'São Paulo']);
+      expect(controle('Número').value).toBe('10');
+      expect(controle('Complemento').value).toBe('Apto 2');
+      expect(erroDe('Cidade')).toBe('');
+    });
+
+    it('CA01, CA19: só busca com 8 dígitos, com ou sem hífen, e manda só o CEP', () => {
+      preencher({ CEP: '01001-00' });
+      http.expectNone(({ url }) => url.startsWith(VIACEP));
+
+      preencher({ CEP: '01001-000' });
+      const { request } = pedidoDoCep('01001000');
+      expect(request.method).toBe('GET');
+      expect(request.body).toBeNull();
+      expect(request.urlWithParams).toBe(`${VIACEP}01001000/json/`);
+
+      // Tirar o hífen não muda o CEP.
+      preencher({ CEP: '01001000' });
+      http.expectNone(({ url }) => url.startsWith(VIACEP));
+    });
+
+    it('CA02: substitui o que estava digitado, e o campo continua editável', async () => {
+      preencher({ Logradouro: 'Rua errada' });
+      await digitarCep('01001000');
+      expect(controle('Logradouro').value).toBe('Praça da Sé');
+
+      preencher({ Logradouro: 'Praça da Sé, lado par' });
+      expect(controle('Logradouro').value).toBe('Praça da Sé, lado par');
+    });
+
+    it('CA03: CEP da cidade inteira limpa a rua e o bairro que vieram do anterior', async () => {
+      await digitarCep('01001000');
+      await digitarCep('35620000');
+
+      expect(endereco()).toEqual(['', '', 'MG', 'Abaeté']);
+    });
+
+    it('CA04: CEP da cidade inteira mantém a rua que a pessoa digitou', async () => {
+      await digitarCep('01001000');
+      preencher({ Logradouro: 'Rua A' });
+      await digitarCep('35620000');
+
+      expect(endereco()).toEqual(['Rua A', '', 'MG', 'Abaeté']);
+    });
+
+    it('CA05: usa o nome da lista, ou deixa a cidade para escolher se não estiver nela', async () => {
+      preencher({ CEP: '01001000' });
+      pedidoDoCep('01001000').flush({ ...CEPS['01001000'], localidade: 'SAO PAULO' });
+      await carregarCidades('SP');
+      expect(controle('Cidade').value).toBe('São Paulo');
+
+      preencher({ CEP: '01002000' });
+      pedidoDoCep('01002000').flush({ ...CEPS['01001000'], localidade: 'Cidade Nova' });
+      await ate(() => expect(controle('Cidade').value).toBe(''));
+      expect(controle('UF').value).toBe('SP');
+      expect(controle('Cidade').disabled).toBe(false);
+    });
+
+    it('RN04: com o IBGE fora do ar, vale o nome que veio com o CEP', async () => {
+      preencher({ CEP: '35620000' });
+      pedidoDoCep('35620000').flush(CEPS['35620000']);
+      const falhar = () =>
+        http
+          .match(({ url }) => url.endsWith('/MG/municipios'))
+          .forEach((pedido) => pedido.error(new ProgressEvent('error')));
+      falhar();
+      await ate(() => {
+        falhar();
+        expect(texto()).toContain('Não foi possível carregar as cidades');
+      });
+
+      expect(controle('Cidade').value).toBe('Abaeté');
+    });
+
+    it('CA07: CEP inexistente avisa, não muda nada e não impede salvar', async () => {
+      await preencherValido();
+      http.match(({ url }) => url.startsWith(VIACEP));
+      const antes = endereco();
+      preencher({ CEP: '99999-999' });
+      pedidoDoCep('99999999').flush({ erro: 'true' });
+
+      await ate(() => expect(texto()).toContain('CEP não encontrado'));
+      expect(endereco()).toEqual(antes);
+      salvar();
+      expect((await pedidoDeCadastro()).operation.variables).toMatchObject({
+        dados: { cep: '99999-999' },
+      });
+    });
+
+    it('CA08: com o serviço fora do ar, avisa e deixa digitar', async () => {
+      preencher({ CEP: '01001-000' });
+      pedidoDoCep('01001000').error(new ProgressEvent('error'));
+      await ate(() => expect(texto()).toContain('Não foi possível buscar o CEP'));
+
+      await preencherValido();
+      salvar();
+      expect((await pedidoDeCadastro()).operation.variables).toMatchObject({
+        dados: { logradouro: 'Rua São João' },
+      });
+    });
+
+    it('CA09: só vale a resposta do último CEP', async () => {
+      preencher({ CEP: '01001000' });
+      const primeiro = pedidoDoCep('01001000');
+      await digitarCep('35620000');
+
+      expect(primeiro.cancelled).toBe(true);
+      expect(endereco()).toEqual(['', '', 'MG', 'Abaeté']);
+    });
+  });
+
+  describe('mapa', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      google.disponivel.set(true);
+    });
+
+    const VAZIO = 'Preencha o endereço para ver o mapa';
+    const noGoogle = ({ url }: { url: string }) => url.includes('googleapis.com');
+    async function esperar(ms: number): Promise<void> {
+      await vi.advanceTimersByTimeAsync(ms);
+      fixture.detectChanges();
+    }
+    const responderAoGoogle = (resultado: Resultado) => {
+      const pedido = http.expectOne(noGoogle);
+      pedido.flush({ results: [resultado] });
+      return pedido.request.params;
+    };
+    const SO_A_RUA: Resultado = {
+      ...RESULTADOS.paulista1000,
+      types: ['route'],
+      addressComponents: RESULTADOS.paulista1000.addressComponents.filter(
+        ({ types }) => !types.includes('street_number'),
+      ),
+    };
+
+    it('CA11: pede o endereço e não chama o Google enquanto faltar UF ou cidade', async () => {
+      fixture.detectChanges();
+      preencher({ Logradouro: 'Avenida Paulista', Número: '1000', UF: 'SP' });
+      await carregarCidades('SP');
+      await esperar(1500);
+      expect(texto()).toContain(VAZIO);
+
+      // Nome de cidade ainda pela metade.
+      preencher({ Cidade: 'São Pau' });
+      await esperar(1500);
+      expect(texto()).toContain(VAZIO);
+      http.expectNone(noGoogle);
+    });
+
+    it('CA12, CA19: muda uma vez só quando a pessoa para de digitar', async () => {
+      fixture.detectChanges();
+      preencher({ Complemento: 'Apto 2', 'Valor do aluguel': '1.234,10' });
+      await digitarCep('01310100');
+      await esperar(1000);
+      responderAoGoogle(SO_A_RUA);
+      await ate(() => expect(texto()).toContain('Localização aproximada'));
+
+      for (const numero of ['1', '10', '100', '1000']) {
+        preencher({ Número: numero });
+        await esperar(500);
+        http.expectNone(noGoogle);
+      }
+      await esperar(500);
+      const parametros = responderAoGoogle(RESULTADOS.paulista1000);
+      expect(parametros.get('address.addressLines')).toBe('Avenida Paulista, 1000');
+      expect(parametros.toString()).not.toMatch(/Apto|1\.?234/);
+      await ate(() => expect(google.marcador()).toEqual({ lat: -23.5646946, lng: -46.6517849 }));
+      expect(google.mapas).toHaveLength(1);
+
+      // Outros campos não mexem no mapa.
+      preencher({ Quartos: '2' });
+      await esperar(1500);
+      http.expectNone(noGoogle);
+    });
+
+    it('CA14: o endereço gravado é o digitado, e não o que o Google devolveu', async () => {
+      fixture.detectChanges();
+      await preencherValido();
+      preencher({ Logradouro: 'Av. Paulista', Número: '1000' });
+      await esperar(1000);
+      responderAoGoogle(RESULTADOS.paulista1000);
+      await ate(() => expect(google.marcador()).not.toBeNull());
+      google.mapas[0].desenhar();
+
+      salvar();
+      expect((await pedidoDeCadastro()).operation.variables).toMatchObject({
+        dados: { logradouro: 'Av. Paulista', numero: '1000', bairro: 'Centro', cep: '01000-000' },
+      });
+    });
+
+    it('CA18: sem mapa, avisa e deixa cadastrar', async () => {
+      google.disponivel.set(false);
+      fixture.detectChanges();
+      expect(texto()).toContain('Mapa indisponível no momento');
+
+      await preencherValido();
+      await esperar(1500);
+      http.expectNone(noGoogle);
+      salvar();
+      await pedidoDeCadastro();
+    });
+
+    it('RN11: a edição abre com o endereço gravado no mapa', async () => {
+      await abrirEdicao({ ...IMOVEL, logradouro: 'Avenida Paulista', numero: '1000' });
+      await esperar(1000);
+
+      responderAoGoogle(RESULTADOS.paulista1000);
+      await ate(() => expect(google.marcador()).not.toBeNull());
+    });
+  });
+
+  describe('edição', () => {
     it('CA09: abre preenchido e envia todos os dados com o novo valor', async () => {
-      await abrir(IMOVEL);
+      await abrirEdicao(IMOVEL);
       expect(controle('Tipo').value).toBe('APARTAMENTO');
       expect(controle('CEP').value).toBe('01000-000');
       expect(controle('Valor do aluguel').value).toBe('1234,10');
@@ -480,8 +746,18 @@ describe('FormularioImovel', () => {
       await ate(() => expect(navegar).toHaveBeenCalledWith('/meus-imoveis'));
     });
 
+    it('CA06 da 004: não busca o CEP ao abrir, nem se ele só mudar de formato', async () => {
+      await abrirEdicao(IMOVEL);
+      preencher({ CEP: '01000000' });
+      preencher({ CEP: '0100000' });
+      preencher({ CEP: '01000-000' });
+
+      http.expectNone(({ url }) => url.startsWith(VIACEP));
+      expect(controle('Logradouro').value).toBe('Rua São João');
+    });
+
     it('CA10: avisa que o endereço é de outro imóvel', async () => {
-      await abrir(IMOVEL);
+      await abrirEdicao(IMOVEL);
       preencher({ Número: '20' });
       salvar();
       (await vi.waitFor(() => api.expectOne(EDITAR_IMOVEL))).flush(
@@ -496,7 +772,7 @@ describe('FormularioImovel', () => {
       (await vi.waitFor(() => api.expectOne(EDITAR_IMOVEL))).operation.variables;
 
     it('CA14: remove uma foto, e não deixa remover a última', async () => {
-      await abrir({ ...IMOVEL, fotos: [FOTO, { ...FOTO, id: 'f2', url: '/fotos/f2' }] });
+      await abrirEdicao({ ...IMOVEL, fotos: [FOTO, { ...FOTO, id: 'f2', url: '/fotos/f2' }] });
       removerFoto(1);
       salvar();
       expect(await editado()).toMatchObject({ dados: { fotos: ['f2'] } });
@@ -507,7 +783,7 @@ describe('FormularioImovel', () => {
     });
 
     it('CA15: imóvel anterior às fotos é alterado sem enviar foto', async () => {
-      await abrir({ ...IMOVEL, fotos: [] });
+      await abrirEdicao({ ...IMOVEL, fotos: [] });
       preencher({ 'Valor do aluguel': '1.500' });
       salvar();
 
@@ -515,7 +791,7 @@ describe('FormularioImovel', () => {
     });
 
     it('CA31: mantém a cidade gravada que não está na lista', async () => {
-      await abrir({ ...IMOVEL, cidade: 'Sao Paulo de Antes' });
+      await abrirEdicao({ ...IMOVEL, cidade: 'Sao Paulo de Antes' });
       preencher({ 'Valor do aluguel': '1.500' });
       salvar();
 
@@ -523,7 +799,7 @@ describe('FormularioImovel', () => {
     });
 
     it('RN10: imóvel inativo mostra o aviso no lugar do formulário', async () => {
-      await abrir({ ...IMOVEL, ativo: false });
+      await abrirEdicao({ ...IMOVEL, ativo: false });
 
       expect(texto()).toContain('Este imóvel está inativo. Reative-o');
       expect(tela().querySelector('form')).toBeNull();

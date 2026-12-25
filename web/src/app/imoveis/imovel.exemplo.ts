@@ -1,4 +1,4 @@
-import { Anuncio, Imovel } from './imovel.model';
+import { Anuncio, AnuncioAberto, Imovel } from './imovel.model';
 
 export const FOTO = { __typename: 'Foto', id: 'f1', url: '/fotos/f1' };
 
@@ -38,4 +38,12 @@ export const ANUNCIO: Anuncio & { __typename: 'Anuncio' } = {
   areaM2: IMOVEL.areaM2,
   descricao: IMOVEL.descricao,
   fotos: IMOVEL.fotos,
+};
+
+/** O mesmo anúncio, na tela do imóvel. */
+export const ANUNCIO_ABERTO: AnuncioAberto & { __typename: 'Anuncio' } = {
+  ...ANUNCIO,
+  logradouro: IMOVEL.logradouro,
+  numero: IMOVEL.numero,
+  meu: false,
 };

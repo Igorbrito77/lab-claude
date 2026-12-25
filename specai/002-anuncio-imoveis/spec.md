@@ -2,6 +2,10 @@
 
 Status: aprovada
 
+> Alterada em parte pela [spec 004](../004-localizacao-imoveis/spec.md): o visitante passa a ver rua e número
+> (RN20, CA21 e P3), e o CEP preenche UF e cidade (RN29 e RN30). Veja lá a seção "O que muda nas specs
+> anteriores".
+
 ## Motivação
 Hoje qualquer pessoa que abre a aplicação pode cadastrar e alterar imóveis, e quem quer alugar não tem o que
 fazer nela. Esta feature separa os dois públicos: o proprietário entra com login e cuida dos próprios imóveis;

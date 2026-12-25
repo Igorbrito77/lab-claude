@@ -1,10 +1,10 @@
 # Plano 004: Localização dos imóveis
 
-Status: em planejamento
+Status: aprovado
 Spec: `specai/004-localizacao-imoveis/spec.md`
 
 ## Antes de começar
-- **A 003 precisa estar commitada.** Ela ainda tem mudanças soltas nesta pasta, algumas em arquivos que a 004 também altera (`api/schema.gql` e `README.md`). A branch `feature/004-localizacao-imoveis` sai do commit dela.
+- A branch `feature/004-localizacao-imoveis` sai do commit da 003.
 - **A fase 1 torna públicos a rua e o número** de todos os imóveis ativos, inclusive os já cadastrados.
 - **A fase 3 pede `docker compose up -d`**, para o container `web` receber a chave. Quem roda é você, porque são os seus containers.
 
@@ -54,49 +54,48 @@ Os dois são chamados direto do navegador.
 ### Fase 1: Rua e número na tela do imóvel
 > Atende: RN16 (endereço), RN17
 
-- [ ] `api/src/anuncio/anuncio.model.ts`: `logradouro` e `numero` entram nos campos públicos; o comentário passa a citar a RN17 da 004
-- [ ] `api/test/anuncio.e2e-spec.ts`: CA16 na API. O teste do CA21 da 002 deixa de proibir logradouro e número e continua proibindo complemento e CEP
-- [ ] `api/schema.gql`: gerado, só para conferência
-- [ ] `web/src/app/anuncios/`: a consulta do imóvel aberto pede os dois campos, e a tela mostra "Rua, número" acima do bairro. A consulta da listagem não muda
-- [ ] Testes: CA16 na tela, e cartão da listagem sem rua
-- [ ] `specai/002-anuncio-imoveis/spec.md`: aviso no topo de que a 004 mudou a RN20, o CA21 e a P3
-- [ ] `./scripts/check.sh` verde
+- [x] `api/src/anuncio/anuncio.model.ts`: `logradouro` e `numero` entram nos campos públicos; o comentário passa a citar a RN17 da 004
+- [x] `api/test/anuncio.e2e-spec.ts`: CA16 na API. O teste do CA21 da 002 deixa de proibir logradouro e número e continua proibindo complemento e CEP
+- [x] `api/schema.gql`: gerado, só para conferência
+- [x] `web/src/app/anuncios/`: a consulta do imóvel aberto pede os dois campos, e a tela mostra "Rua, número" acima do bairro. A consulta da listagem não muda
+- [x] Testes: CA16 na tela, e cartão da listagem sem rua
+- [x] `specai/002-anuncio-imoveis/spec.md`: aviso no topo de que a 004 mudou a RN20, o CA21 e a P3
+- [x] `./scripts/check.sh` verde
 
 ### Fase 2: Endereço pelo CEP
 > Atende: RN01, RN02, RN03, RN04, RN05, RN06, RN07, RN08, RN19 (CEP)
 
-- [ ] `web/src/app/comum/cep.service.ts`: consulta ao ViaCEP, com limite de 5 segundos, distinguindo CEP inexistente de falha
-- [ ] `web/src/app/imoveis/formulario/`: busca ao completar o CEP, preenchimento (D2, D3 e D4) e os avisos "Buscando endereço...", "CEP não encontrado" e "Não foi possível buscar o CEP" junto do campo
-- [ ] Testes: CA01 a CA09, e a parte do ViaCEP no CA19
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/comum/cep.service.ts`: consulta ao ViaCEP, com limite de 5 segundos, distinguindo CEP inexistente de falha
+- [x] `web/src/app/imoveis/formulario/`: busca ao completar o CEP, preenchimento (D2, D3 e D4) e os avisos "Buscando endereço...", "CEP não encontrado" e "Não foi possível buscar o CEP" junto do campo
+- [x] Testes: CA01 a CA09, e a parte do ViaCEP no CA19
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 3: Chave, localização e componente do mapa
 > Atende: RN12, RN13, RN14, RN18, RN19 (Google), RN20
 
-- [ ] Infraestrutura da tabela acima
-- [ ] `web/src/app/comum/mapa/comparar-rua.ts`: comparação da D6
-- [ ] `web/src/app/comum/mapa/localizacao.service.ts`: busca e conferência da D5
-- [ ] `web/src/app/comum/mapa/google-maps.ts`: carrega o script e avisa quando a chave é recusada
-- [ ] `web/src/app/comum/mapa/mapa.ts`: o componente, com carregando, marcador, aproximado, não encontrado e indisponível
-- [ ] Testes, com o Google simulado: CA13, CA17, os cinco sinais da D9 e a parte do Google no CA19. As respostas simuladas copiam as reais, colhidas nos testes da spec
-- [ ] `./scripts/check.sh web` verde
+- [x] Infraestrutura da tabela acima
+- [x] `web/src/app/comum/mapa/comparar-nomes.ts`: comparação da D6, usada também para a cidade
+- [x] `web/src/app/comum/mapa/localizacao.service.ts`: busca e conferência da D5
+- [x] `web/src/app/comum/mapa/google-maps.ts`: carrega o script e avisa quando a chave é recusada
+- [x] `web/src/app/comum/mapa/mapa.ts`: o componente, com carregando, marcador, aproximado, não encontrado e indisponível
+- [x] Testes, com o Google simulado: CA13, CA17, os cinco sinais da D9 e a parte do Google no CA19. As respostas simuladas copiam as reais, colhidas nos testes da spec
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 4: Mapa nas duas telas
 > Atende: RN09, RN10, RN11, RN15, RN16 (mapa)
 
-- [ ] `web/src/app/imoveis/formulario/`: mapa à direita a partir de 1280 px e abaixo dos campos de endereço antes disso; espera de 1 segundo; texto de "Preencha o endereço" enquanto faltar UF ou cidade
-- [ ] `web/src/app/anuncios/detalhe/`: mapa abaixo da galeria com duas colunas, e depois do "Alugar" com uma
-- [ ] Testes: CA11, CA12, CA14, CA16 com marcador e CA18 sem chave
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/imoveis/formulario/`: mapa à direita a partir de 1280 px e abaixo dos campos de endereço antes disso; espera de 1 segundo; texto de "Preencha o endereço" enquanto faltar UF ou cidade
+- [x] `web/src/app/anuncios/detalhe/`: mapa abaixo da galeria com duas colunas, e depois do "Alugar" com uma
+- [x] Testes: CA11, CA12, CA14, CA16 com marcador e CA18 sem chave
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 5: Conferência final
 > Atende: o fluxo completo, com os serviços reais
 
-- [ ] No navegador, em um ambiente separado do seu: CA01, CA10, CA12, CA15, CA16 e CA17, em 1280 px e 375 px, gastando no máximo 30 pedidos de cada API
-- [ ] CA18 com chave vazia e com chave inválida: cadastrar e enviar interesse continuam funcionando
-- [ ] `README.md`: a variável `CHAVE_GOOGLE_MAPS`, onde criar a chave e o limite de 100 pedidos por dia
-- [ ] `./scripts/check.sh` completo verde
-- [ ] **Você decide:** CA18 com o limite diário esgotado. Provar isso de verdade gasta os 100 pedidos e deixa você sem mapa até o dia seguinte. Sem esse teste, a proteção é a D9
+- [x] No navegador, em um ambiente separado do seu: CA01, CA10, CA12, CA15, CA16 e CA17, em 1280 px e 375 px, gastando no máximo 30 pedidos de cada API
+- [x] CA18 com chave vazia e com chave inválida: cadastrar e enviar interesse continuam funcionando
+- [x] `README.md`: a variável `CHAVE_GOOGLE_MAPS`, onde criar a chave e o limite de 100 pedidos por dia
+- [x] `./scripts/check.sh` completo verde
 
 ## Onde cada critério é provado
 | Critério | Fase | Como |
@@ -106,7 +105,7 @@ Os dois são chamados direto do navegador.
 | CA11, CA12, CA14 | 4 | teste automático; CA12 também no navegador |
 | CA13, CA17 | 3 | teste automático; CA17 também no navegador |
 | CA16 | 1 e 4 | teste automático na API e na tela, e navegador |
-| CA18 | 3, 4 e 5 | teste automático e navegador; o limite diário depende da sua decisão |
+| CA18 | 3, 4 e 5 | teste automático e navegador; o limite diário não é provado, veja as ressalvas |
 | CA19 | 2 e 3 | teste automático |
 
 Os 5 imóveis de exemplo têm ruas fictícias, então aparecem com "Localização aproximada", sem marcador. Para ver o marcador na conferência, será cadastrado um imóvel com um endereço público conhecido.
@@ -119,4 +118,4 @@ Os 5 imóveis de exemplo têm ruas fictícias, então aparecem com "Localizaçã
 Candidatos à colheita: exceção da chave opcional na invariante 6 da skill `backend`, `--define` para levar configuração ao front e a conferência do que o Google devolve.
 
 Ressalvas aceitas:
--
+- CA18 com o limite diário esgotado não foi testado com o Google real, porque gastaria os 100 pedidos do dia. A proteção é a D9. Decidido em 25/12/2026.

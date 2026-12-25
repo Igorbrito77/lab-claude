@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
-import { ANUNCIO as EXEMPLO } from '../../imoveis/imovel.exemplo';
+import { ANUNCIO_ABERTO as EXEMPLO } from '../../imoveis/imovel.exemplo';
 import { Proprietario } from '../../sessao/sessao.query';
 import { SessaoService } from '../../sessao/sessao.service';
 import { ANUNCIOS } from '../anuncios.query';
@@ -47,6 +47,8 @@ describe('ListaAnuncios', () => {
     expect(texto()).toContain('Apartamento · São Paulo/SP');
     expect(texto()).toContain('2 quartos · 72,5 m²');
     expect(texto()).toContain('R$ 1.234,10 por mês');
+    // RN17 da spec 004: rua e número só na tela do imóvel.
+    expect(texto()).not.toContain('Rua São João');
   });
 
   it('CA03: só o proprietário logado vê "Cadastrar imóvel"', async () => {

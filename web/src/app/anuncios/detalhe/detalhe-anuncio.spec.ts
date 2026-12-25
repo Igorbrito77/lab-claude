@@ -1,7 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
-import { ANUNCIO as EXEMPLO, FOTO } from '../../imoveis/imovel.exemplo';
+import { GoogleMaps } from '../../comum/mapa/google-maps';
+import { GoogleMapsFalso, PAULISTA_1000, RESULTADOS } from '../../comum/mapa/google.exemplo';
+import { ANUNCIO_ABERTO as EXEMPLO, FOTO } from '../../imoveis/imovel.exemplo';
 import { AnuncioAberto } from '../../imoveis/imovel.model';
 import { REGISTRAR_INTERESSE } from '../anuncios.mutation';
 import { ANUNCIO } from '../anuncios.query';
@@ -11,13 +15,22 @@ const foto = (id: string) => ({ ...FOTO, id, url: `/fotos/${id}` });
 
 describe('DetalheAnuncio', () => {
   let api: ApolloTestingController;
+  let google: GoogleMapsFalso;
   let fixture: ComponentFixture<DetalheAnuncio>;
 
   beforeEach(async () => {
     localStorage.clear();
+    // Sem mapa, o resto da tela tem de funcionar (CA18 da 004). Só os testes do mapa o ligam.
+    google = new GoogleMapsFalso();
+    google.disponivel.set(false);
     await TestBed.configureTestingModule({
       imports: [DetalheAnuncio, ApolloTestingModule],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: GoogleMaps, useValue: google },
+      ],
     }).compileComponents();
     api = TestBed.inject(ApolloTestingController);
     entrarNaTela();
@@ -44,9 +57,9 @@ describe('DetalheAnuncio', () => {
     await ate(() => {
       const pedido = api.expectOne(ANUNCIO);
       expect(pedido.operation.variables).toEqual({ id: 'a1' });
-      pedido.flushData({ anuncio: { ...EXEMPLO, meu: false, ...mudanca } });
+      pedido.flushData({ anuncio: { ...EXEMPLO, ...mudanca } });
     });
-    await ate(() => expect(texto()).not.toContain('Carregando'));
+    await ate(() => expect(texto()).not.toContain('Carregando imóvel'));
   }
 
   function clicar(rotulo: string): void {
@@ -61,7 +74,7 @@ describe('DetalheAnuncio', () => {
   describe('informações e galeria', () => {
     const grande = () => tela().querySelector('.principal img')!.getAttribute('src');
 
-    it('CA13, CA19: mostra todas as fotos na ordem, as informações e "Alugar"', async () => {
+    it('CA13, CA19, CA16 da 004: mostra as fotos na ordem, as informações e "Alugar"', async () => {
       await abrir({
         descricao: 'Reformado',
         fotos: [foto('c'), foto('a'), foto('b')],
@@ -77,6 +90,7 @@ describe('DetalheAnuncio', () => {
       for (const parte of [
         'Apartamento em Centro',
         'R$ 1.234,10 por mês',
+        'Rua São João, 10',
         'Centro, São Paulo/SP',
         '2 quartos · 72,5 m²',
         'Reformado',
@@ -123,6 +137,27 @@ describe('DetalheAnuncio', () => {
       clicar('Tentar de novo');
       await abrir();
       expect(texto()).toContain('Alugar');
+    });
+  });
+
+  describe('mapa', () => {
+    it('CA16 da 004: marca o endereço do imóvel, sem usar complemento nem CEP', async () => {
+      google.disponivel.set(true);
+      await abrir(PAULISTA_1000);
+      const pedido = TestBed.inject(HttpTestingController).expectOne(() => true);
+      expect(pedido.request.params.get('address.addressLines')).toBe('Avenida Paulista, 1000');
+      expect(pedido.request.params.has('address.postalCode')).toBe(false);
+      pedido.flush({ results: [RESULTADOS.paulista1000] });
+
+      await ate(() => expect(google.marcador()).toEqual({ lat: -23.5646946, lng: -46.6517849 }));
+    });
+
+    it('CA18 da 004: sem mapa, avisa e mantém o "Alugar"', async () => {
+      await abrir();
+
+      expect(texto()).toContain('Mapa indisponível no momento');
+      clicar('Alugar');
+      expect(tela().querySelector('form')).not.toBeNull();
     });
   });
 

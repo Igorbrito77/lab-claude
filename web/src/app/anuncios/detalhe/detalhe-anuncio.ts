@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { lerErro } from '../../comum/erro-api';
 import { formatarReais } from '../../comum/formato';
 import { descreverFoto, resumirMedidas } from '../../comum/imovel';
+import { Mapa } from '../../comum/mapa/mapa';
 import { ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
 import { AnunciosService } from '../anuncios.service';
 import { Galeria } from '../galeria/galeria';
@@ -13,7 +14,7 @@ import { InteressesEnviados } from '../interesses-enviados';
 /** Tela pública de um imóvel. */
 @Component({
   selector: 'app-detalhe-anuncio',
-  imports: [FormularioInteresse, Galeria, RouterLink],
+  imports: [FormularioInteresse, Galeria, Mapa, RouterLink],
   templateUrl: './detalhe-anuncio.html',
   styleUrl: './detalhe-anuncio.scss',
 })

@@ -22,7 +22,14 @@
       <input [formField]="formulario.valorAluguel" inputmode="decimal" placeholder="1.234,10" />
     </app-campo>
     <app-campo class="terco" rotulo="CEP" [campo]="formulario.cep">
-      <input [formField]="formulario.cep" inputmode="numeric" placeholder="01000-000" />
+      <input
+        #cep
+        [formField]="formulario.cep"
+        inputmode="numeric"
+        placeholder="01000-000"
+        (input)="cepDigitado.next(cep.value)"
+      />
+      <small role="status">{{ avisoDoCep() }}</small>
     </app-campo>
 
     <app-campo class="dois-tercos" rotulo="Logradouro" [campo]="formulario.logradouro">
@@ -58,6 +65,8 @@
         <small role="status">Não foi possível carregar as cidades. Digite o nome.</small>
       }
     </app-campo>
+
+    <app-mapa [endereco]="enderecoDoMapa()" />
 
     <app-campo class="metade" rotulo="Quartos" [campo]="formulario.quartos">
       <input [formField]="formulario.quartos" inputmode="numeric" />

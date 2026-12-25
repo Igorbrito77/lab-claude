@@ -15,9 +15,11 @@ type Anuncio {
   """Na ordem da galeria: a primeira é a capa"""
   fotos: [Foto!]!
   id: ID!
+  logradouro: String!
 
   """Se o imóvel é do proprietário logado. Sem login, é falso"""
   meu: Boolean!
+  numero: String!
   quartos: Int
   tipo: TipoImovel!
   uf: String!

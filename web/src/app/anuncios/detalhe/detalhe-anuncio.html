@@ -16,7 +16,10 @@
       <p class="valor">
         <strong>{{ formatarReais(imovel.valorAluguel) }}</strong> por mês
       </p>
-      <p>{{ imovel.bairro }}, {{ imovel.cidade }}/{{ imovel.uf }}</p>
+      <p>
+        {{ imovel.logradouro }}, {{ imovel.numero }}<br />
+        {{ imovel.bairro }}, {{ imovel.cidade }}/{{ imovel.uf }}
+      </p>
       @if (resumirMedidas(imovel); as medidas) {
         <p>{{ medidas }}</p>
       }
@@ -47,5 +50,6 @@
         <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
       }
     </section>
+    <app-mapa [endereco]="imovel" />
   </div>
 }

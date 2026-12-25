@@ -17,6 +17,12 @@ export function formatarCep(cep: string): string {
   return cep.replace(/^(\d{5})(\d{3})$/, '$1-$2');
 }
 
+/** Os 8 dígitos do CEP, digitado com ou sem hífen. Vazio se não estiver completo. */
+export function lerCep(texto: string): string {
+  const limpo = texto.trim();
+  return /^\d{5}-?\d{3}$/.test(limpo) ? limpo.replace('-', '') : '';
+}
+
 /** "31999990000" vira "(31) 99999-0000". */
 export function formatarTelefone(telefone: string): string {
   return telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');

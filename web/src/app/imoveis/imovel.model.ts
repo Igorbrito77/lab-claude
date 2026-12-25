@@ -26,6 +26,8 @@ export interface Anuncio {
 
 /** O anúncio na tela do imóvel. */
 export interface AnuncioAberto extends Anuncio {
+  logradouro: string;
+  numero: string;
   /** Se o imóvel é do proprietário logado. */
   meu: boolean;
 }

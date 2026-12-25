@@ -6,7 +6,18 @@
 @media (min-width: 56rem) {
   .colunas {
     grid-template-columns: 3fr 2fr;
+    // As informações ocupam as duas linhas, e a sobra vai para a do mapa: ele fica junto da galeria.
+    grid-template-rows: auto 1fr;
     align-items: start;
+  }
+
+  section {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  app-mapa {
+    grid-column: 1;
   }
 }
 

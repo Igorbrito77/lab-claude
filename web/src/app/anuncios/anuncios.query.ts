@@ -32,6 +32,8 @@ export const ANUNCIO = gql<{ anuncio: AnuncioAberto }, { id: string }>`
   query AnuncioPorId($id: ID!) {
     anuncio(id: $id) {
       ...CamposDoAnuncio
+      logradouro
+      numero
       meu
     }
   }

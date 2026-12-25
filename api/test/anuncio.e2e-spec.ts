@@ -15,7 +15,7 @@ import {
 const DADOS = {
   tipo: 'APARTAMENTO',
   cep: '01000000',
-  logradouro: 'Rua Secreta',
+  logradouro: 'Rua das Flores',
   complemento: 'Apto 2',
   bairro: 'Centro',
   cidade: 'São Paulo',
@@ -23,7 +23,7 @@ const DADOS = {
   valorAluguel: '1234.10',
   quartos: 2,
 };
-const CAMPOS = `id tipo bairro cidade uf valorAluguel quartos areaM2 descricao
+const CAMPOS = `id tipo logradouro numero bairro cidade uf valorAluguel quartos areaM2 descricao
   fotos { id url }`;
 const ANUNCIOS = `{ anuncios { ${CAMPOS} } }`;
 const ANUNCIO = `query ($id: ID!) { anuncio(id: $id) { ${CAMPOS} } }`;
@@ -113,6 +113,8 @@ describe('Anúncio e interesse (e2e)', () => {
       expect(data!.anuncio).toEqual({
         id,
         tipo: 'APARTAMENTO',
+        logradouro: 'Rua das Flores',
+        numero: '1',
         bairro: 'Centro',
         cidade: 'São Paulo',
         uf: 'SP',
@@ -130,8 +132,8 @@ describe('Anúncio e interesse (e2e)', () => {
       expect(lista!.anuncios).toEqual([data!.anuncio]);
     });
 
-    it.each(['logradouro', 'numero', 'complemento', 'cep', 'ativo'])(
-      'CA21: não oferece %s ao visitante',
+    it.each(['complemento', 'cep', 'ativo'])(
+      'CA16 da 004: não oferece %s ao visitante',
       async (campo) => {
         await cadastrar(ana, '1');
         const resposta = await enviar(app, `{ anuncios { ${campo} } }`);

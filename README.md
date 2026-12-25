@@ -20,6 +20,19 @@ docker compose up -d
 Na primeira vez, a instalação das dependências leva cerca de um minuto. Senhas, chaves e portas ficam no
 `.env`, que não vai para o git. Variável nova entra também no `.env.example`, com valor fictício.
 
+### Mapa dos imóveis
+O mapa é do Google e é opcional: sem chave, o lugar dele mostra "Mapa indisponível no momento", e o resto funciona.
+Para ver o mapa:
+
+1. Crie uma [Maps Demo Key](https://developers.google.com/maps/demo-key), gratuita e sem cartão.
+2. Preencha `CHAVE_GOOGLE_MAPS` no `.env` e rode `docker compose up -d`, que recria o front com a chave.
+
+São 100 pedidos por dia para cada API do Google, e abrir a tela de um imóvel gasta 1 mapa e de 1 a 3 buscas de
+endereço. A chave é só para testes: para publicar o sistema, seria preciso outra. Os 5 imóveis de exemplo têm ruas
+fictícias, então aparecem com "Localização aproximada", sem marcador.
+
+O preenchimento do endereço pelo CEP usa o ViaCEP e não precisa de chave.
+
 ### Acesso
 Quem procura imóvel não precisa de login. O proprietário de exemplo, Pancho, já vem com 5 imóveis: entre com
 `pancho@example.com` e a `SENHA_PANCHO` do seu `.env`. Ela vale na primeira vez que a API sobe; trocar a
@@ -54,7 +67,8 @@ O fluxo é spec, plano, execução, verificação e colheita.
 1. Cadastro de imóveis
 2. Anúncio de imóveis, com login do proprietário, fotos e interesse em alugar
 3. Notificações do proprietário, a cada novo interesse
-4. Cadastro de inquilinos
-5. Contrato de aluguel, com bloqueio de períodos sobrepostos
-6. Geração das cobranças mensais
-7. Pagamento e atraso
+4. Localização dos imóveis, com endereço pelo CEP e mapa
+5. Cadastro de inquilinos
+6. Contrato de aluguel, com bloqueio de períodos sobrepostos
+7. Geração das cobranças mensais
+8. Pagamento e atraso

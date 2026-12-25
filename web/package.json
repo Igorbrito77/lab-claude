@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --host 0.0.0.0",
+    "start": "ng serve --host 0.0.0.0 --define \"CHAVE_GOOGLE_MAPS='$CHAVE_GOOGLE_MAPS'\"",
     "build": "ng build",
     "test": "ng test --watch=false",
     "format": "prettier --write \"src/**/*.{ts,html,scss}\"",
