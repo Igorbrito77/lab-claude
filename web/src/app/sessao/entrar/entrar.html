@@ -1,17 +1,35 @@
-<h1>Entrar como proprietário</h1>
-<p>O login é só para quem anuncia imóveis. Para alugar, não é preciso ter conta.</p>
+<div class="capa">
+  <p>Faça login e cuide<br />dos seus imóveis</p>
+</div>
 
-<form [formRoot]="formulario">
-  <app-campo rotulo="E-mail" [campo]="formulario.email">
-    <input [formField]="formulario.email" type="email" autocomplete="username" />
-  </app-campo>
-  <app-campo rotulo="Senha" [campo]="formulario.senha">
-    <input [formField]="formulario.senha" type="password" autocomplete="current-password" />
-  </app-campo>
-  @if (erro()) {
-    <p role="alert" class="erro">{{ erro() }}</p>
-  }
-  <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
-    {{ formulario().submitting() ? 'Entrando...' : 'Entrar' }}
-  </button>
-</form>
+<div class="painel">
+  <form [formRoot]="formulario">
+    <h1>Login</h1>
+    <app-campo rotulo="E-mail" [campo]="formulario.email">
+      <input
+        [formField]="formulario.email"
+        type="email"
+        autocomplete="username"
+        placeholder="Digite seu e-mail"
+      />
+    </app-campo>
+    <app-campo rotulo="Senha" [campo]="formulario.senha">
+      <input
+        [formField]="formulario.senha"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Digite sua senha"
+      />
+    </app-campo>
+    @if (erro()) {
+      <p role="alert" class="erro">{{ erro() }}</p>
+    }
+    <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
+      {{ formulario().submitting() ? 'Entrando...' : 'Entrar' }}
+    </button>
+    <p class="ajuda">
+      O login é só para quem anuncia imóveis. Para alugar, não é preciso ter conta:
+      <a routerLink="/imoveis">veja os imóveis</a>.
+    </p>
+  </form>
+</div>

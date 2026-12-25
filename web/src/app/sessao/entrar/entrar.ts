@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Campo } from '../../comum/campo';
 import { lerErro } from '../../comum/erro-api';
 import { SessaoService } from '../sessao.service';
@@ -9,7 +9,7 @@ const OBRIGATORIO = { message: 'Campo obrigatório' };
 
 @Component({
   selector: 'app-entrar',
-  imports: [Campo, FormField, FormRoot],
+  imports: [Campo, FormField, FormRoot, RouterLink],
   templateUrl: './entrar.html',
   styleUrl: './entrar.scss',
 })
