@@ -8,7 +8,7 @@ description: >-
 
 # Aluguel de imóveis
 
-Estado: regras definidas, nada implementado ainda.
+Estado: imóveis e pedidos de quem quer alugar já existem; inquilino, contrato, cobrança e pagamento, não.
 
 ## Conceitos
 | Termo | O que é |

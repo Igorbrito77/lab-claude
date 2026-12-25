@@ -50,6 +50,10 @@ Procure aqui antes de criar outra.
 | `app-campo` | Rótulo, campo, "(opcional)" e erro. Todo campo de formulário usa |
 | `app-combobox` | Lista longa em que a pessoa digita para achar |
 | `app-cartao-imovel` | Imóvel em qualquer grade. As ações entram como conteúdo |
+| `app-retrato` | Foto redonda de uma pessoa ou a inicial do nome. O tamanho vem de `--tamanho` |
+| `.filtros` | Painel de filtros de listagem, com `.rotulo` em cada campo. Após o `.topo`, fica metade sobre a foto |
+| `.resumo` | Quantidade e "Limpar filtros". Irmão logo depois do `.filtros`: o estilo depende disso |
+| `.etiqueta` | Marca curta de estado, como "Inativo". Com `.nova`, o que a pessoa ainda não viu |
 
 ## Medidas
 - Conteúdo com no máximo `70rem`, que o `<main>` já garante. Formulário e texto corrido, `48rem`.
@@ -95,3 +99,6 @@ O `check.sh` não vê aparência: os testes rodam em jsdom, que não calcula lay
    cima da lista de notificações.
 5. Para mudar o fundo de um `<select>`, use `background-color`. Com `background`, a seta some.
 6. Tela sem cabeçalho não basta existir: inclua o seletor dela no `:host:has(...)` de `app.scss`.
+7. Botão ou link que some depois do clique, como "Limpar filtros" ou "Tentar de novo", leva o foco junto.
+   Mova o foco para um texto que fica, com `tabindex="-1"` (`web/src/app/candidatos/candidatos.ts`).
+8. Item novo no menu muda a conta de larguras do cabeçalho em `app.scss`. Confira também 320, 768 e 960 px.

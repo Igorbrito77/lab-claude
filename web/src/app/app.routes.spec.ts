@@ -4,6 +4,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { routes } from './app.routes';
+import { CANDIDATOS } from './candidatos/candidatos.query';
 import { IMOVEL } from './imoveis/imovel.exemplo';
 import { MEUS_IMOVEIS } from './imoveis/imoveis.query';
 import { EU } from './sessao/sessao.query';
@@ -55,6 +56,25 @@ describe('rotas', () => {
       );
       await navegacao;
     }
+
+    it('CA15: recarregar com a API fora do ar mostra a falha da tela, e não o login', async () => {
+      const api = TestBed.inject(ApolloTestingController);
+      navegador = await RouterTestingHarness.create();
+      const navegacao = navegador.navigateByUrl('/candidatos');
+      await vi.waitFor(() => api.expectOne(EU).networkError(new Error('sem conexão')));
+      await navegacao;
+      await ate(() => api.expectOne(CANDIDATOS).networkError(new Error('sem conexão')));
+
+      const tela = () => navegador.routeNativeElement!;
+      await ate(() =>
+        expect(tela().textContent).toContain('Não foi possível carregar os candidatos.'),
+      );
+      expect(url()).toBe('/candidatos');
+
+      tela().querySelector('button')!.click();
+      await ate(() => api.expectOne(CANDIDATOS).flushData({ candidatos: [] }));
+      await ate(() => expect(tela().textContent).toContain('Nenhum candidato ainda.'));
+    });
 
     it('CA09: o endereço antigo leva à tela com o imóvel escolhido', async () => {
       await abrirComLogin('/meus-imoveis/a1/candidatos');

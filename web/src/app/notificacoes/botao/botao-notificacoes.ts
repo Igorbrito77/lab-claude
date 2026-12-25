@@ -48,7 +48,9 @@ export class BotaoNotificacoes {
     return erro ? lerErro(erro).mensagem : '';
   });
 
-  protected escolher(): void {
+  protected escolher({ ctrlKey, metaKey, shiftKey, altKey }: MouseEvent): void {
+    // Com uma destas teclas, o navegador abre o link em outro lugar, e esta aba fica como está.
+    if (ctrlKey || metaKey || shiftKey || altKey) return;
     this.aberta.set(false);
     // Com a tela de candidatos aberta, o link só muda o filtro dela, e a lista pode ser de antes da
     // notificação. Fora dela, ninguém escuta o pedido, e a tela já abre com a lista atual.

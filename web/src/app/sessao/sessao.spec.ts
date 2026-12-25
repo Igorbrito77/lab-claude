@@ -6,6 +6,7 @@ import { ApolloClient, ApolloLink, gql, InMemoryCache, Observable } from '@apoll
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { exigirLogin, soVisitante } from './exigir-login';
 import { EM_SEGUNDO_PLANO, linkDeSessaoEncerrada } from './sessao-encerrada';
+import { ENTRAR } from './sessao.mutation';
 import { EU } from './sessao.query';
 import { SessaoService } from './sessao.service';
 
@@ -26,6 +27,7 @@ describe('sessão', () => {
           { path: 'meus-imoveis/novo', component: Tela, canActivate: [exigirLogin] },
           { path: 'cadastro', component: Tela, canActivate: [soVisitante] },
           { path: 'meus-imoveis', component: Tela },
+          { path: 'publica', component: Tela },
         ]),
       ],
     });
@@ -46,9 +48,61 @@ describe('sessão', () => {
     expect(url()).toBe('/entrar');
   });
 
-  it('sem resposta da API, também vai para o login', async () => {
-    await abrirCadastro(() => api.expectOne(EU).networkError(new Error('sem conexão')));
-    expect(url()).toBe('/entrar');
+  describe('sem resposta da API', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const semResposta = () => api.expectOne(EU).networkError(new Error('sem conexão'));
+    /** Passa o tempo da próxima pergunta e a responde. */
+    async function voltar(eu: typeof PANCHO | null): Promise<void> {
+      await vi.advanceTimersByTimeAsync(5000);
+      api.expectOne(EU).flushData({ eu });
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    const logado = () => TestBed.inject(SessaoService).proprietario();
+
+    it('a tela abre, para mostrar a própria falha, e a pergunta é repetida', async () => {
+      await abrirCadastro(semResposta);
+      expect(url()).toBe('/meus-imoveis/novo');
+      expect(logado()).toBeUndefined();
+
+      await vi.advanceTimersByTimeAsync(4999);
+      api.expectNone(EU);
+      await vi.advanceTimersByTimeAsync(1);
+      semResposta();
+      await voltar(PANCHO);
+      expect(url()).toBe('/meus-imoveis/novo');
+      expect(logado()).toMatchObject({ nome: 'Pancho' });
+
+      await vi.advanceTimersByTimeAsync(60_000);
+      api.verify();
+    });
+
+    it('RN03 da 002: quando ela volta e não há login, a tela leva a ele', async () => {
+      await abrirCadastro(semResposta);
+      await voltar(null);
+
+      expect(url()).toBe('/entrar');
+    });
+
+    it('quem já saiu da tela não é levado ao login', async () => {
+      await abrirCadastro(semResposta);
+      await TestBed.inject(Router).navigateByUrl('/publica');
+      await voltar(null);
+
+      expect(url()).toBe('/publica');
+    });
+
+    it('quem entra antes da próxima pergunta continua logado', async () => {
+      await abrirCadastro(semResposta);
+      const entrada = TestBed.inject(SessaoService).entrar({ email: 'a@example.com', senha: 'x' });
+      api.expectOne(ENTRAR).flushData({ entrar: PANCHO });
+      await entrada;
+      await vi.advanceTimersByTimeAsync(5000);
+
+      api.expectNone(EU);
+      expect(logado()).toMatchObject({ nome: 'Pancho' });
+    });
   });
 
   it('CA06: proprietário logado abre a tela, e a API é consultada uma vez só', async () => {

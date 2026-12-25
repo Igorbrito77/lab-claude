@@ -236,6 +236,22 @@ describe('BotaoNotificacoes', () => {
     expect(lista()).toBeNull();
   });
 
+  it('RN12 da 007: Ctrl+clique, que abre outra aba, não mexe na lista desta', async () => {
+    const pedidos = vi.fn();
+    TestBed.inject(NotificacoesService).candidatosPedidos.subscribe(pedidos);
+    await abrir();
+    await responderLista([RITA], 1);
+    // O jsdom não abre abas.
+    links()[0].addEventListener('click', (evento) => evento.preventDefault());
+    links()[0].dispatchEvent(
+      new MouseEvent('click', { ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+    await passar(0);
+
+    expect(pedidos).not.toHaveBeenCalled();
+    expect(lista()).not.toBeNull();
+  });
+
   it('CA08: depois da leitura, a resposta que estava no caminho não traz o número antigo', async () => {
     await responder(3);
     await passar(5000);

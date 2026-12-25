@@ -39,3 +39,7 @@ https://docs.nestjs.com/llms.txt em vez de responder de memória.
 3. A CLI do TypeORM compila em `dist-cli/`. Não aponte para `dist/`, que é do servidor em execução.
 4. Os testes são em Vitest: use `vi.fn()`, não `jest.fn()`.
 5. A imagem do Node é `slim`, não `alpine`: o lint com tipos (`tsgolint`) não executa em musl.
+6. `count(*)` do Postgres é `bigint` e chega como texto no `getRawMany`. Use `count(*)::int`
+   (`api/src/interesse/interesse.service.ts`).
+7. O TypeORM 1 lança erro com `undefined` ou `null` em uma condição `where`. Monte a condição só com o que
+   existe (`api/src/imovel/filtro.service.ts`); para buscar nulo, use `IsNull()`.

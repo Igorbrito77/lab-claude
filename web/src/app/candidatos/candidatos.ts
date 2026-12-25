@@ -148,13 +148,18 @@ export class Candidatos {
   protected limpar(): void {
     this.limparBuscaENovos();
     if (this.imovel()) this.escolher('');
-    // O botão some depois do clique. Sem isto, quem usa teclado perde o foco.
-    this.textoDaQuantidade().nativeElement.focus();
+    this.focarNaQuantidade();
   }
 
   protected tentarDeNovo(): void {
     if (this.consulta.error()) this.consulta.reload();
     else this.semCandidato.reload();
+    this.focarNaQuantidade();
+  }
+
+  /** Para o que some depois do clique. Sem isto, quem usa teclado perde o foco. */
+  protected focarNaQuantidade(): void {
+    this.textoDaQuantidade().nativeElement.focus();
   }
 
   /** Veio do sino: o candidato da notificação não pode ficar escondido por um filtro de antes. */

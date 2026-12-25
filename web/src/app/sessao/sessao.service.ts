@@ -1,9 +1,13 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { CADASTRAR, Credenciais, DadosCadastro, ENTRAR, SAIR } from './sessao.mutation';
 import { EU, Proprietario } from './sessao.query';
+
+/** Tempo até perguntar de novo, quando a API não responde. */
+const INTERVALO_EM_MS = 5000;
 
 /** O login em si é um cookie que a página não consegue ler. Aqui fica só quem está logado. */
 @Injectable({ providedIn: 'root' })
@@ -13,14 +17,27 @@ export class SessaoService {
 
   private readonly atual = signal<Proprietario | null | undefined>(undefined);
   private consulta?: Promise<void>;
+  private proxima?: ReturnType<typeof setTimeout>;
 
   /** `undefined` enquanto a API não respondeu; `null` para visitante. */
   readonly proprietario = this.atual.asReadonly();
+  /** Avisa uma vez, assim que a API disser quem está logado, demore o que demorar. */
+  readonly resposta = toObservable(this.atual).pipe(
+    filter((atual) => atual !== undefined),
+    take(1),
+  );
 
-  /** Pergunta à API uma única vez, mesmo se chamado por vários lugares ao abrir a página. */
-  async carregar(): Promise<Proprietario | null> {
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.proxima));
+  }
+
+  /**
+   * Pergunta à API uma única vez, mesmo se chamado por vários lugares ao abrir a página. Se ela não
+   * responder, devolve `undefined`, e a pergunta é repetida sozinha até haver resposta.
+   */
+  async carregar(): Promise<Proprietario | null | undefined> {
     if (this.atual() === undefined) await (this.consulta ??= this.consultar());
-    return this.atual() ?? null;
+    return this.atual();
   }
 
   async entrar(dados: Credenciais): Promise<void> {
@@ -56,15 +73,18 @@ export class SessaoService {
   }
 
   private async consultar(): Promise<void> {
-    const proprietario = await firstValueFrom(
-      this.apollo.query({ query: EU, fetchPolicy: 'network-only' }),
-    ).then(
-      ({ data }) => data!.eu,
-      // Sem resposta, a página segue como visitante.
-      () => null,
-    );
-    // Se a pessoa entrou enquanto a consulta estava no caminho, vale o login.
-    if (this.atual() === undefined) this.atual.set(proprietario);
+    try {
+      const { data } = await firstValueFrom(
+        this.apollo.query({ query: EU, fetchPolicy: 'network-only' }),
+      );
+      // Se a pessoa entrou enquanto a consulta estava no caminho, vale o login.
+      if (this.atual() === undefined) this.atual.set(data!.eu);
+    } catch {
+      this.proxima = setTimeout(() => {
+        this.consulta = undefined;
+        void this.carregar();
+      }, INTERVALO_EM_MS);
+    }
   }
 
   /** Limpa o cache para um proprietário não ver dados de outro que usou o mesmo navegador. */

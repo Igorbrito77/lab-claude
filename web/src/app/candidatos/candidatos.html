@@ -54,7 +54,8 @@
   <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
 } @else if (naoEncontrado()) {
   <p role="alert" class="vazio">
-    Imóvel não encontrado. <a routerLink="/candidatos">Ver todos os candidatos</a>
+    Imóvel não encontrado.
+    <a routerLink="/candidatos" (click)="focarNaQuantidade()">Ver todos os candidatos</a>
   </p>
 } @else if (!pronto()) {
   <p>Carregando candidatos...</p>

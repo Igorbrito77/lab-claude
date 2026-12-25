@@ -49,6 +49,15 @@ describe('App', () => {
     expect(cabecalho()).not.toContain('Sair');
   });
 
+  it('sem resposta da API, não oferece "Entrar" a quem pode estar logado', async () => {
+    await ate(() => api.expectOne(EU).networkError(new Error('sem conexão')));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(cabecalho()).not.toContain('Entrar');
+    expect(cabecalho()).not.toContain('Meus imóveis');
+  });
+
   it('o nome do sistema leva à lista de imóveis', () => {
     const marca = (fixture.nativeElement as HTMLElement).querySelector('header .marca')!;
     expect(marca.getAttribute('href')).toBe('/imoveis');

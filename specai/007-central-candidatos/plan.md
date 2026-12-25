@@ -112,9 +112,9 @@ Nenhum código de erro novo. `meuImovel`, `marcarNotificacoesComoLidas` e `notif
 | CA16 | | fase 4, no navegador, porque depende de layout |
 
 ## Verificação e colheita
-- [ ] `revisor-aceite`
-- [ ] `revisor-invariantes`
-- [ ] `colhedor`
+- [x] `revisor-aceite`
+- [x] `revisor-invariantes`
+- [x] `colhedor`
 
 Candidatos à colheita: filtro no navegador quando abrir a tela muda o dado filtrado (D1), e o painel de filtros comum na skill `visual` (D10).
 

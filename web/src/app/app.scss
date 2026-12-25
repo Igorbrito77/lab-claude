@@ -53,6 +53,7 @@ nav {
     color: var(--texto-suave);
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover {
       color: var(--principal);

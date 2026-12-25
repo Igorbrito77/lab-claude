@@ -327,6 +327,7 @@ describe('Candidatos', () => {
       await ate(() => expect(quantidade()).toBe('3 candidatos'));
       expect(url()).toBe('/candidatos');
       expect(campoImovel().value).toBe('');
+      expect(document.activeElement).toBe(tela().querySelector('[role="status"]'));
     });
   });
 
@@ -341,6 +342,7 @@ describe('Candidatos', () => {
       await responder(TODOS);
       await ate(() => expect(cartoes()).toHaveLength(3));
       expect(tela().querySelector('[role="alert"]')).toBeNull();
+      expect(document.activeElement).toBe(tela().querySelector('[role="status"]'));
     });
 
     it('CA15: vale também para a consulta do imóvel sem candidato', async () => {
