@@ -35,16 +35,13 @@ main {
   padding: 1.5rem;
 }
 
-// O login ocupa toda a tela abaixo do cabeçalho.
+// O login ocupa a tela inteira, sem o cabeçalho.
 :host:has(app-entrar) {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
+  header {
+    display: none;
+  }
 
   main {
-    box-sizing: border-box;
-    width: 100%;
     max-width: none;
     padding: 0;
   }

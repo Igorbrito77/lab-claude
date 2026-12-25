@@ -3,7 +3,7 @@
 
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(22rem, 2fr);
-  min-height: 100%;
+  min-height: 100dvh;
   background: #fffaf8;
 }
 
