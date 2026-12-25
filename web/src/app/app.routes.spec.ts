@@ -3,11 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { ANUNCIO } from './anuncios/anuncios.query';
 import { routes } from './app.routes';
 import { CANDIDATOS } from './candidatos/candidatos.query';
 import { emPagina } from './comum/paginacao/pagina.exemplo';
-import { IMOVEL } from './imoveis/imovel.exemplo';
+import { COM_A_RITA, mensagem } from './conversas/conversa.exemplo';
+import { INICIAR_CONVERSA } from './conversas/conversas.mutation';
+import { CONVERSA, CONVERSA_SOBRE_IMOVEL } from './conversas/conversas.query';
+import { ANUNCIO_ABERTO, IMOVEL } from './imoveis/imovel.exemplo';
 import { MEUS_IMOVEIS } from './imoveis/imoveis.query';
+import { ENTRAR } from './sessao/sessao.mutation';
 import { EU } from './sessao/sessao.query';
 
 describe('rotas', () => {
@@ -28,6 +33,7 @@ describe('rotas', () => {
   it.each([
     ['CA09 da 006', '/meu-perfil'],
     ['CA01 da 007', '/candidatos?imovel=a1'],
+    ['CA15 da 009', '/conversas'],
   ])('%s: sem login, %s leva ao login', async (_criterio, endereco) => {
     const navegador = await RouterTestingHarness.create();
     const navegacao = navegador.navigateByUrl(endereco);
@@ -111,6 +117,94 @@ describe('rotas', () => {
 
       TestBed.inject(Location).back();
       await ate(() => expect(url()).toBe('/meus-imoveis?tipo=APARTAMENTO'));
+    });
+  });
+
+  describe('conversa (spec 009)', () => {
+    const IMOVEL_ID = '0b8f1f6e-6a1d-4c57-9b43-6f1f0c9e2a11';
+    const CONVERSA_ID = '7d3c0a52-94e1-4f0e-8c1b-2f6a5d9b7e30';
+    let navegador: RouterTestingHarness;
+    const api = () => TestBed.inject(ApolloTestingController);
+    const url = () => TestBed.inject(Router).url;
+    const tela = () => navegador.routeNativeElement!;
+    const ate = (conferir: () => void) =>
+      vi.waitFor(() => {
+        navegador.detectChanges();
+        conferir();
+      });
+
+    /** O visitante está na tela do imóvel e usa o botão. */
+    async function pedirConversa(): Promise<void> {
+      TestBed.inject(Router).setUpLocationChangeListener();
+      navegador = await RouterTestingHarness.create(`/imoveis/${IMOVEL_ID}`);
+      await responderAnuncio();
+      await ate(() =>
+        [...tela().querySelectorAll('a')]
+          .find((link) => link.textContent!.trim() === 'Conversar com o proprietário')!
+          .click(),
+      );
+      await ate(() => api().expectOne(EU).flushData({ eu: null }));
+      await ate(() => expect(url()).toContain('/entrar?voltar='));
+    }
+    const responderAnuncio = (meu = false) =>
+      ate(() =>
+        api()
+          .expectOne(ANUNCIO)
+          .flushData({ anuncio: { ...ANUNCIO_ABERTO, id: IMOVEL_ID, meu } }),
+      );
+    function preencher(seletor: string, valor: string): void {
+      const campo = tela().querySelector<HTMLInputElement>(seletor)!;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    async function entrar(nome: string): Promise<void> {
+      preencher('input[type=email]', 'alguem@example.com');
+      preencher('input[type=password]', 'segredo');
+      tela().querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+      await ate(() =>
+        api()
+          .expectOne(ENTRAR)
+          .flushData({ entrar: { __typename: 'Proprietario', id: 'p2', nome } as never }),
+      );
+      await ate(() =>
+        api().expectOne(CONVERSA_SOBRE_IMOVEL).flushData({ conversaSobreImovel: null }),
+      );
+    }
+
+    it('CA02 e CA05: do imóvel ao login, à conversa e, ao voltar, ao imóvel', async () => {
+      await pedirConversa();
+      expect(tela().textContent).toContain('Para conversar sobre um imóvel');
+      await entrar('Rita');
+      await responderAnuncio();
+      await ate(() => expect(tela().querySelector('textarea')).not.toBeNull());
+      expect(url()).toBe(`/imoveis/${IMOVEL_ID}/conversa`);
+
+      preencher('textarea', 'Aceita gato?');
+      tela().querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+      await ate(() =>
+        api().expectOne(INICIAR_CONVERSA).flushData({ iniciarConversa: CONVERSA_ID }),
+      );
+      await ate(() =>
+        api()
+          .expectOne(CONVERSA)
+          .flushData({ conversa: COM_A_RITA, mensagens: [mensagem(1, { minha: true })] }),
+      );
+      expect(url()).toBe(`/conversas/${CONVERSA_ID}`);
+      // Quem acabou de começar a conversa segue escrevendo.
+      await ate(() => expect(document.activeElement).toBe(tela().querySelector('textarea')));
+
+      TestBed.inject(Location).back();
+      await ate(() => expect(url()).toBe(`/imoveis/${IMOVEL_ID}`));
+    });
+
+    it('CA03: o dono que entra chega à tela do imóvel dele', async () => {
+      await pedirConversa();
+      await entrar('Pancho');
+      await responderAnuncio(true);
+      await ate(() => expect(url()).toBe(`/imoveis/${IMOVEL_ID}`));
+      await responderAnuncio(true);
+
+      await ate(() => expect(tela().textContent).toContain('Este imóvel é seu.'));
     });
   });
 });

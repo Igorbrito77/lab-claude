@@ -18,6 +18,12 @@ o volume devolvido, não o cálculo. Meça antes de otimizar.
 - **Página:** listagem paginada usa `PaginaArgs`, `PaginaDe` e `paginar` (`api/src/comum/pagina.ts`). O tamanho
   é constante no código, e quem chama não o escolhe. É por deslocamento, com contagem antes, para a tela
   mostrar os números; pedir além da última devolve a última.
+- **Página com junções:** busque primeiro só os ids da página, com `offset` e `limit`, e depois os detalhes deles.
+  Em uma consulta só, o TypeORM juntava as relações antes do corte e lia tabelas inteiras: levou 8,8 ms
+  (`listar`, em `api/src/conversa/conversa.service.ts`).
+- **Limite por tempo:** para limitar os envios de uma conta por minuto, conte no banco, na mesma transação e depois
+  de travar a linha da conta: sem a trava, passaram 27 envios simultâneos onde cabiam 20. Contador na memória
+  zera ao reiniciar. Indexe `(autor, data)` (`reservarEnvio`, em `api/src/conversa/conversa.service.ts`).
 - **Cursor:** para lista longa percorrida em sequência, sem número de página, prefira cursor a `skip`, que lê e
   descarta tudo o que pulou. Leve só o `id` e compare no banco: o `Date` do JavaScript perde os microssegundos
   do Postgres, e a comparação repetiria ou pularia item (`localizar`, em

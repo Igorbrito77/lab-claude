@@ -1,6 +1,6 @@
 # Plano 009: Conversa com o proprietário
 
-Status: em planejamento
+Status: aprovado
 Spec: `specai/009-chat/spec.md`
 
 ## Antes de começar
@@ -73,13 +73,13 @@ Medido em 25/12/2026, em um Postgres 17 descartável de 1 GB, com 100 mil conver
 
 | O que cresce | Limite | Medição |
 |---|---|---|
-| Conversas | 10 por página, fixo na API | Conta com 2 mil conversas: 0,5 ms na primeira página e 0,7 ms na última |
+| Conversas | 10 por página, fixo na API | Conta com 2 mil conversas: 0,9 ms na primeira página e 1,2 ms na última, pelo SQL do TypeORM, com 50 mil conversas e 1 milhão de mensagens |
 | Mensagens de uma conversa | 30 por consulta, fixo na API | 0,03 ms |
 | Contagem de não lidas | Devolve só um número | Conta com 26 conversas: 0,09 ms, contra 7 ms sem os índices. Com 2 mil: 6 ms |
 | Envios por conta | 20 por minuto | 0,03 ms para conferir, contra 44 ms sem o índice |
 | Texto da mensagem | 1000 caracteres | |
 
-O contador vai no pedido que o sino já faz a cada 5 segundos. Só a conversa aberta e à vista acrescenta um, a cada 3.
+O contador vai no pedido que o sino já faz a cada 5 segundos. Só com a tela à vista há mais um: a conversa aberta, a cada 3, ou a lista aberta, a cada 5.
 
 A spec 010, ainda em rascunho, prevê um banco que dorme depois de 5 minutos sem uso. A conversa não muda isso: com login e a aba à vista, o sino já o mantém acordado, e com a aba escondida nenhum dos dois pergunta.
 
@@ -99,15 +99,15 @@ A spec 010, ainda em rascunho, prevê um banco que dorme depois de 5 minutos sem
 - **D4 - Todo envio trava na mesma ordem: a conta, o imóvel (só no começo) e a conversa.** A trava da conta faz o limite por minuto valer com envios simultâneos: em 100, passaram exatamente 20; sem ela, 27. A da conversa garante a numeração. O modo é `for_no_key_update`: com `pessimistic_write`, duas pessoas começando conversa uma no imóvel da outra travavam entre si (10 deadlocks em 43 tentativas, contra nenhum em 36 mil).
 - **D5 - O começo tenta criar a conversa e ignora se ela já existir; depois trava e numera como qualquer envio.** Quem decide é a restrição única. No teste, 10 primeiras mensagens ao mesmo tempo viraram uma conversa, numeradas de 1 a 10. O imóvel é travado como no interesse, para não ser inativado no meio.
 - **D6 - O limite por minuto é contado no banco.** Um contador na memória da API zeraria a cada reinício e exigiria uma peça nova.
-- **D7 - Uma função só monta `Conversa`, para uma ou para dez.** Ela junta os ids e busca em lote contas, fotos de perfil, imóveis, capas, últimas mensagens e não lidas. A foto do imóvel é só a capa.
+- **D7 - Uma função só monta `Conversa`, para uma ou para dez.** Ela junta os ids e busca em lote contas, fotos de perfil, imóveis, capas, últimas mensagens e não lidas. A foto do imóvel é só a capa. A lista busca primeiro os 10 ids da página e só depois os detalhes: em uma consulta só, o TypeORM juntava as relações antes do limite, lia tabelas inteiras e levava 8,8 ms.
 
 ### Telas
 - **D8 - O login volta por um endereço em `voltar`, conferido contra uma lista fixa.** `/entrar?voltar=/imoveis/ID/conversa` funciona ao recarregar e ao passar do login ao cadastro. Só valem os dois formatos de conversa, com um id válido. Qualquer outro valor é ignorado, para ninguém montar um link que leve a pessoa a outro lugar depois do login. Uma função faz a conferência, e a usam `exigirLogin`, `SessaoService.encerrada`, `Entrar` e `Cadastro`.
 - **D9 - Mensagem entra na tela por um caminho só: a consulta do que veio depois da última mostrada.** Depois de enviar, a tela pergunta na hora, em vez de acrescentar a própria mensagem. Assim a do outro, gravada um instante antes, não é pulada nem sai de ordem. Se vierem 30, pergunta de novo em seguida.
 - **D10 - A conversa pergunta a cada 3 segundos, só com a aba à vista e com login.** Sobra tempo para o prazo de 5 (RN18). As regras são as do sino: uma consulta por vez, prazo de espera, falha ignorada, `EM_SEGUNDO_PLANO` e consulta imediata ao voltar para a aba. Quando a sessão acaba, ela para.
 - **D11 - Um `ContagensService` pergunta pelos dois números em um pedido só.** Hoje isso está dentro do `NotificacoesService`. A verificação passa para o serviço novo, e o sino e o ícone leem dele. Marcar como lido continua descartando a resposta que estava no caminho.
-- **D12 - A lista de conversas é buscada de novo quando o número de não lidas muda** (RN23). Ela não precisa de verificação própria, e os itens atuais ficam na tela até os novos chegarem.
-- **D13 - As mensagens rolam em uma área própria, com o campo sempre visível.** Ao trazer as anteriores, a tela soma a altura que entrou à posição da rolagem. "Está no fim" admite uma folga pequena; fora dela, aparece "Nova mensagem". A área recebe foco, para rolar pelo teclado. O leitor de tela é avisado por um texto à parte, senão leria também as anteriores ao carregá-las.
+- **D12 - A lista de conversas aberta pergunta de novo a cada 5 segundos** (RN23), com as regras da D10. Os itens atuais ficam na tela até os novos chegarem. A primeira versão só buscava quando o número de não lidas mudava, e a revisão de aceite mostrou que isso perde atualização: se uma conversa é lida e outra recebe mensagem no mesmo intervalo, ou se a pessoa responde por outro aparelho, o número não muda.
+- **D13 - As mensagens rolam em uma área própria, com o campo sempre visível.** Ao trazer as anteriores, a tela soma a altura que entrou à posição da rolagem. "Está no fim" admite uma folga pequena; fora dela, aparece "Nova mensagem". A área recebe foco, para rolar pelo teclado. Se ela encolher, por um aviso no campo ou com o celular girado, quem estava no fim continua nele. O leitor de tela é avisado por um texto à parte, senão leria também as anteriores ao carregá-las.
 - **D14 - O ícone fica antes do sino, que continua no fim do cabeçalho.** É o que o teste do CA01 da 003 confere. O número em vermelho vira uma peça, `app-contador`, usada pelos dois. Em 320 px sobram uns 27 px, pela conta dos estilos atuais. O espaço do nome da pessoa, em `app.scss`, diminui a largura do ícone.
 
 ## Fases
@@ -116,64 +116,64 @@ A aplicação funciona ao fim de todas. O botão só aparece na fase 3, com a co
 ### Fase 1: API de conversas e mensagens
 > Atende: RN04, RN05, RN06, RN10, RN11, RN13, RN14, RN15, RN26, RN27, RN28, RN29
 
-- [ ] Cópia do banco de desenvolvimento com `pg_dump`, fora do repositório
-- [ ] `api/src/conversa/`: `conversa.entity.ts`, `mensagem.entity.ts`, erros, `dto/dados-mensagem.input.ts` e módulo, registrado no `app.module.ts`
-- [ ] Migration `CriaConversa`: gerar, ler o SQL, testar em banco temporário (aplicar, reverter e reaplicar) e só então registrar no `index.ts`
-- [ ] `conversa.service.ts`: começar e enviar em transação (D4, D5, D6), `mensagens`, `conversa` e `conversaSobreImovel`
-- [ ] Montagem da `Conversa` em lote (D7), com busca de capas e de fotos de perfil por lista de ids em `api/src/foto/foto.service.ts`
-- [ ] Testes em `api/test/conversa.e2e-spec.ts`: CA06, CA07, CA10, CA13, CA14 e CA26, e a parte de API de CA05, CA08, CA12, CA24 e CA25
-- [ ] Testes de envio simultâneo: 10 na mesma conversa, numerados sem falha; 25 da mesma conta, com 20 gravados; e duas contas começando uma no imóvel da outra
-- [ ] `sessao.e2e-spec.ts` (CA15) e `imovel.e2e-spec.ts`: as listas de operações ganham as novas
-- [ ] `./scripts/check.sh api` verde
+- [ ] Cópia do banco de desenvolvimento com `pg_dump`, fora do repositório. Fica para antes de levar a feature ao projeto: tudo foi feito em um ambiente à parte, com outro banco
+- [x] `api/src/conversa/`: `conversa.entity.ts`, `mensagem.entity.ts`, erros, `dto/dados-mensagem.input.ts` e módulo, registrado no `app.module.ts`
+- [x] Migration `CriaConversa`: gerar, ler o SQL, testar em banco temporário (aplicar, reverter e reaplicar) e só então registrar no `index.ts`
+- [x] `conversa.service.ts`: começar e enviar em transação (D4, D5, D6), `mensagens`, `conversa` e `conversaSobreImovel`
+- [x] Montagem da `Conversa` em lote (D7), com busca de capas e de fotos de perfil por lista de ids em `api/src/foto/foto.service.ts`
+- [x] Testes em `api/test/conversa.e2e-spec.ts`: CA06, CA07, CA10, CA13, CA14 e CA26, e a parte de API de CA05, CA08, CA12, CA24 e CA25
+- [x] Testes de envio simultâneo: 10 na mesma conversa, numerados sem falha; 25 da mesma conta, com 20 gravados; e duas contas começando uma no imóvel da outra
+- [x] `sessao.e2e-spec.ts` (CA15) e `imovel.e2e-spec.ts`: as listas de operações ganham as novas
+- [x] `./scripts/check.sh api` verde
 
 ### Fase 2: API de leitura, contagem e lista
 > Atende: RN17, RN20, RN21, RN22, RN23, RN26, RN27, RN29
 
-- [ ] `marcarConversaComoLida` (D3) e `mensagensNaoLidas`
-- [ ] `conversas`, com `PaginaDe` e `paginar` da 008, da mensagem mais nova à mais antiga
-- [ ] Testes: CA16, CA20 e CA21, o que faltou de CA05, CA15, CA24 e CA25, e a leitura em outro login (CA17); `ate` maior que a última não marca a que chega depois, e `ate` menor não desmarca; o sino não muda (RN21)
-- [ ] Conferir com `EXPLAIN` que as consultas geradas pelo TypeORM usam os índices, em banco descartável
-- [ ] `./scripts/check.sh api` verde
+- [x] `marcarConversaComoLida` (D3) e `mensagensNaoLidas`
+- [x] `conversas`, com `PaginaDe` e `paginar` da 008, da mensagem mais nova à mais antiga
+- [x] Testes: CA16, CA20 e CA21, o que faltou de CA05, CA15, CA24 e CA25, e a leitura em outro login (CA17); `ate` maior que a última não marca a que chega depois, e `ate` menor não desmarca; o sino não muda (RN21)
+- [x] Conferir com `EXPLAIN` que as consultas geradas pelo TypeORM usam os índices, em banco descartável
+- [x] `./scripts/check.sh api` verde
 
 ### Fase 3: Do imóvel à conversa
 > Atende: RN01, RN02, RN03, RN07, RN08, RN09, RN10, RN11, RN12, RN13, RN15, RN25, RN28, RN30
 
-- [ ] `web/src/app/sessao/`: `voltar` (D8) em `exigir-login.ts`, `sessao.service.ts`, `entrar/` e `cadastro/`, inclusive no link entre as duas telas, com o motivo e os textos da RN03
-- [ ] `web/src/app/conversas/`: consultas, mutations e service
-- [ ] `web/src/app/conversas/conversa/`: cabeçalho com pessoa e imóvel, mensagens, "Ver mensagens anteriores" e área de rolagem (D13)
-- [ ] `web/src/app/conversas/escrever/`: campo e envio, com Enter e Shift+Enter, usado pelas duas telas. Enter que só confirma um acento ou sugestão do teclado não envia
-- [ ] `web/src/app/conversas/nova/`: a conversa ainda sem mensagens. Ao enviar, dá lugar a `/conversas/:id` no histórico, para o voltar levar ao imóvel
-- [ ] `web/src/app/anuncios/detalhe/`: o botão
-- [ ] Testes: CA01, CA02, CA03, CA04, CA05, CA06, CA08, CA09, CA10, CA11, CA12, CA14 e CA26; a falha ao abrir de CA23; o envio com sessão vencida de CA27; e `voltar` com endereço externo, de outra tela ou com id malformado, que é ignorado
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/sessao/`: `voltar` (D8) em `exigir-login.ts`, `sessao.service.ts`, `entrar/` e `cadastro/`, inclusive no link entre as duas telas, com o motivo e os textos da RN03
+- [x] `web/src/app/conversas/`: consultas, mutations e service
+- [x] `web/src/app/conversas/detalhe/`: a tela, com a pessoa e o imóvel (`assunto/`), as mensagens, "Ver mensagens anteriores" e a área de rolagem (`historico/`, D13)
+- [x] `web/src/app/conversas/escrever/`: campo e envio, com Enter e Shift+Enter, usado pelas duas telas. Enter que só confirma um acento ou sugestão do teclado não envia
+- [x] `web/src/app/conversas/nova/`: a conversa ainda sem mensagens. Ao enviar, dá lugar a `/conversas/:id` no histórico, para o voltar levar ao imóvel
+- [x] `web/src/app/anuncios/detalhe/`: o botão
+- [x] Testes: CA01, CA02, CA03, CA04, CA05, CA06, CA08, CA09, CA10, CA11, CA12, CA14 e CA26; a falha ao abrir de CA23; o envio com sessão vencida de CA27; e `voltar` com endereço externo, de outra tela ou com id malformado, que é ignorado
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 4: Lista e ícone
 > Atende: RN16, RN17, RN18, RN21, RN22, RN23, RN24, RN25
 
-- [ ] `web/src/app/contagens/`: `ContagensService` (D11). O `NotificacoesService` passa a ler dele, e os testes do sino continuam provando o mesmo
-- [ ] `web/src/app/comum/contador/`: `app-contador`, tirado do sino (D14)
-- [ ] `web/src/app/conversas/botao/` e `app.html`: o ícone, com a quantidade no nome lido pelo leitor de tela; larguras em `app.scss`
-- [ ] `web/src/app/conversas/lista/`: a lista, com `app-paginacao` e atualização (D12)
-- [ ] Testes: CA15, CA16, CA21 e CA22, e a falha da lista de CA23
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/contagens/`: `ContagensService` (D11). O `NotificacoesService` passa a ler dele, e os testes do sino continuam provando o mesmo
+- [x] `web/src/app/comum/contador/`: `app-contador`, tirado do sino (D14)
+- [x] `web/src/app/conversas/botao/` e `app.html`: o ícone, com a quantidade no nome lido pelo leitor de tela; larguras em `app.scss`
+- [x] `web/src/app/conversas/lista/`: a lista, com `app-paginacao` e atualização (D12)
+- [x] Testes: CA15, CA16, CA21 e CA22, e a falha da lista de CA23
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 5: Conversa que se atualiza
 > Atende: RN18, RN19, RN20, RN25, RN30
 
-- [ ] `web/src/app/conversas/conversa/`: verificação a cada 3 segundos (D9, D10), "Nova mensagem" e aviso ao leitor de tela (D13)
-- [ ] Marcar como lida o que foi mostrado com a aba à vista, e atualizar o ícone com a resposta
-- [ ] Testes, com relógio simulado: CA17, CA18, CA19 e CA20; mensagem que chega durante o histórico (CA12); falha automática de CA23 e sessão que vence de CA27, com o texto mantido e sem novas consultas
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/conversas/detalhe/`: verificação a cada 3 segundos (D9, D10), "Nova mensagem" e aviso ao leitor de tela (D13)
+- [x] Marcar como lida o que foi mostrado com a aba à vista, e atualizar o ícone com a resposta
+- [x] Testes, com relógio simulado: CA17, CA18, CA19 e CA20; mensagem que chega durante o histórico (CA12); falha automática de CA23 e sessão que vence de CA27, com o texto mantido e sem novas consultas
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 6: Conferência final
 > Atende: RN31 e o fluxo completo
 
-- [ ] No navegador, em ambiente separado do seu e com duas sessões: CA02, CA03, CA08, CA12, CA17, CA18 e CA19
-- [ ] CA28 com capturas em 1280, 960, 768, 375 e 320 px, e o teclado do celular sem cobrir o campo
-- [ ] Só com o teclado: do imóvel à conversa, enviar, ver as anteriores e voltar à lista
-- [ ] Avisos no topo das specs 002, 006 e 007
-- [ ] `README.md`: a feature na lista e na descrição, que hoje diz que o proprietário responde só por fora
-- [ ] `./scripts/check.sh` completo verde
+- [x] No navegador, em ambiente separado do seu e com duas sessões: CA02, CA03, CA08, CA12, CA17, CA18 e CA19, e também CA06, CA14, CA22, CA23, CA26 e CA27. A rolagem foi conferida em Chromium, Firefox e WebKit
+- [x] CA28 com capturas em 1280, 960, 768, 375 e 320 px, e o campo à vista com a janela do celular reduzida a 350 px de altura. O teclado de verdade e a aba escondida do CA19 foram só simulados
+- [x] Só com o teclado: do imóvel à conversa, enviar, ver as anteriores e voltar à lista
+- [x] Avisos no topo das specs 002, 006 e 007
+- [x] `README.md`: a feature na lista e na descrição, que hoje diz que o proprietário responde só por fora
+- [x] `./scripts/check.sh` completo verde
 
 ## Onde cada critério é provado
 | Critério | API | Tela |
@@ -197,9 +197,16 @@ A aplicação funciona ao fim de todas. O botão só aparece na fase 3, com a co
 | CA28 | | fase 6, no navegador, porque depende de layout |
 
 ## Verificação e colheita
-- [ ] `revisor-aceite`
-- [ ] `revisor-invariantes`
-- [ ] `colhedor`
+- [x] `revisor-aceite`: os 28 critérios atendem. Achou lacunas em RN11, RN23 e RN30, em casos que os critérios não cobrem
+- [x] `revisor-invariantes`: reprovou pela invariante 4 da `visual` e fez ressalvas às 9 e 10 da `backend` e à RN30
+- [x] Correções, com teste para tudo o que não é só estilo:
+  - o contorno de foco volta a aparecer nos blocos da lista e da conversa (`visual` 4);
+  - "Ver mensagens anteriores" com a sessão vencida não leva mais ao login, o que apagava o texto (RN30);
+  - tela e API contam os caracteres como o banco (RN11). Vale para todo campo de texto da API, em `api/src/comum/campos.ts`: antes, alguns emojis passavam na validação e a gravação falhava;
+  - a consulta das mensagens leva a conta logada na própria condição (`backend` 9), pelo mesmo índice: 30 linhas lidas em uma conversa de 60 mil;
+  - a lista aberta se atualiza sozinha (RN23, D12)
+- [x] `./scripts/check.sh` completo verde depois das correções
+- [x] `colhedor`: skills `backend` (com o `escala.md`), `frontend`, `visual` e `aluguel`, esta só em "Estado" e "Conceitos"
 
 Candidatos à colheita: a invariante 9 da skill `backend`, que só prevê um dono; numerar em vez de usar data quando a tela pergunta "o que veio depois" (D1); `for_no_key_update` para travar uma linha que outras tabelas referenciam (D4); limite de envio contado no banco (D6), hoje pendência do `escala.md` em outras operações; `voltar` com lista fixa (D8); e `app-contador` nas peças da skill `visual`.
 

@@ -80,7 +80,7 @@ O número da regra acompanha a feature do começo ao fim. Um exemplo da
 
 ### Features entregues
 
-São 8 features, com 173 regras de negócio e 158 critérios de aceite, e mais de 700 testes automatizados.
+São 9 features, com 204 regras de negócio e 186 critérios de aceite, e mais de 800 testes automatizados.
 
 | # | Feature | Regras | Critérios | Documentos |
 |---|---|---|---|---|
@@ -92,17 +92,20 @@ São 8 features, com 173 regras de negócio e 158 critérios de aceite, e mais d
 | 006 | Cadastro e perfil do proprietário | 19 | 17 | [spec](specai/006-cadastro-proprietario/spec.md) · [plano](specai/006-cadastro-proprietario/plan.md) |
 | 007 | Candidatos em um lugar só | 21 | 16 | [spec](specai/007-central-candidatos/spec.md) · [plano](specai/007-central-candidatos/plan.md) |
 | 008 | Paginação das listagens e dos candidatos | 25 | 20 | [spec](specai/008-paginacao/spec.md) · [plano](specai/008-paginacao/plan.md) |
+| 009 | Conversa com o proprietário | 31 | 28 | [spec](specai/009-chat/spec.md) · [plano](specai/009-chat/plan.md) |
 
 ## A aplicação
 
 O sistema aproxima quem tem imóvel de quem quer alugar. O visitante procura e demonstra interesse **sem criar conta**. O
-proprietário entra com login, cuida dos anúncios e responde aos candidatos.
+proprietário entra com login, cuida dos anúncios e responde aos candidatos. Para conversar por dentro do sistema, os dois
+usam o mesmo tipo de conta.
 
 ### Para quem procura
 
 - Listagem com filtros por município, bairro, tipo, quartos e preço, que ficam no endereço da página.
 - Tela do imóvel com galeria de fotos, mapa, detalhes e quem é o proprietário.
 - Botão "Alugar", que envia nome, contato e mensagem direto ao proprietário.
+- Botão "Conversar com o proprietário", para quem tem conta.
 
 ![Tela de um imóvel, com galeria, mapa, detalhes e proprietário](docs/prints/imovel.webp)
 
@@ -112,6 +115,9 @@ proprietário entra com login, cuida dos anúncios e responde aos candidatos.
 e-mail.
 
 ![Tela de candidatos, com filtro por imóvel, busca e botões de contato](docs/prints/candidatos.webp)
+
+**Conversas:** as mensagens sobre cada imóvel ficam no sistema, e o ícone do cabeçalho mostra quantas não foram lidas. A
+conversa aberta se atualiza sozinha.
 
 **Meus imóveis e notificações:** cada anúncio mostra quantos candidatos tem, e o sino avisa quando chega um novo.
 
@@ -176,7 +182,7 @@ vai para o git. Variável nova entra também no `.env.example`, com valor fictí
 
 ### Acesso
 
-Quem procura imóvel não precisa de login. Três proprietários de exemplo já vêm prontos, todos com a `SENHA_PANCHO` do
+Quem procura imóvel só precisa de login para conversar com o proprietário. Três proprietários de exemplo já vêm prontos, todos com a `SENHA_PANCHO` do
 seu `.env`:
 
 | E-mail | Imóveis | Candidatos |
@@ -188,7 +194,7 @@ seu `.env`:
 A senha vale quando cada um é criado, na primeira vez que a API sobe; trocar a variável depois não muda a de quem já
 existe.
 
-Para anunciar como outro proprietário, crie uma conta em "Cadastre-se", no cabeçalho. O sistema não envia e-mail, então o
+Para anunciar como outro proprietário ou conversar com um deles, crie uma conta em "Cadastre-se", no cabeçalho. O sistema não envia e-mail, então o
 endereço não é confirmado e não há como recuperar nem trocar a senha: quem a esquecer precisa criar outra conta, com
 outro e-mail.
 

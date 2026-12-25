@@ -4,6 +4,9 @@ Status: aprovada
 
 > Alterada em parte pela [spec 008](../008-paginacao/spec.md): a tela mostra 10 candidatos por página (RN02), e abrir
 > "Candidatos" desconta do sino só os pedidos mostrados (P2).
+>
+> Alterada em parte pela [spec 009](../009-chat/spec.md): o proprietário responde por dentro do sistema às conversas que
+> recebe, o que aqui estava fora do escopo. O contato por WhatsApp, telefone e e-mail continua nesta tela.
 
 ## Motivação
 Quem tem vários imóveis precisa abrir os candidatos de um por um para saber quem quer alugar. O único lugar que junta

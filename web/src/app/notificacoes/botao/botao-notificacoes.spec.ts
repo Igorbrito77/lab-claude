@@ -2,10 +2,11 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { CONTAGENS } from '../../contagens/contagens.query';
 import { Proprietario } from '../../sessao/sessao.query';
 import { SessaoService } from '../../sessao/sessao.service';
 import { MARCAR_COMO_LIDAS } from '../notificacoes.mutation';
-import { Notificacao, NOTIFICACOES, NOTIFICACOES_NAO_LIDAS } from '../notificacoes.query';
+import { Notificacao, NOTIFICACOES } from '../notificacoes.query';
 import { NotificacoesService } from '../notificacoes.service';
 import { BotaoNotificacoes } from './botao-notificacoes';
 
@@ -54,14 +55,14 @@ describe('BotaoNotificacoes', () => {
   });
 
   const tela = () => fixture.nativeElement as HTMLElement;
-  const contador = () => tela().querySelector('.contador')?.textContent;
+  const contador = () => tela().querySelector('app-contador:not([hidden])')?.textContent;
   async function passar(ms: number): Promise<void> {
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(ms);
     fixture.detectChanges();
   }
   async function responder(notificacoesNaoLidas: number): Promise<void> {
-    api.expectOne(NOTIFICACOES_NAO_LIDAS).flushData({ notificacoesNaoLidas });
+    api.expectOne(CONTAGENS).flushData({ notificacoesNaoLidas, mensagensNaoLidas: 0 });
     await passar(0);
   }
   async function mostrarAba(visivel: boolean): Promise<void> {
@@ -108,7 +109,7 @@ describe('BotaoNotificacoes', () => {
   it('CA04: o número muda em até 10 segundos, sem recarregar', async () => {
     await responder(0);
     await passar(4999);
-    api.expectNone(NOTIFICACOES_NAO_LIDAS);
+    api.expectNone(CONTAGENS);
     await passar(1);
     await responder(1);
 
@@ -119,7 +120,7 @@ describe('BotaoNotificacoes', () => {
   it('CA14: a falha não aparece, mantém o número e não impede a próxima verificação', async () => {
     await responder(2);
     await passar(5000);
-    api.expectOne(NOTIFICACOES_NAO_LIDAS).networkError(new Error('sem conexão'));
+    api.expectOne(CONTAGENS).networkError(new Error('sem conexão'));
     await passar(0);
     expect(contador()).toBe('2');
     expect(tela().textContent!.trim()).toBe('2');
@@ -132,9 +133,9 @@ describe('BotaoNotificacoes', () => {
   it('CA14: um pedido sem resposta é abandonado, e não há dois ao mesmo tempo', async () => {
     await responder(2);
     await passar(5000);
-    api.expectOne(NOTIFICACOES_NAO_LIDAS);
+    api.expectOne(CONTAGENS);
     await passar(5000);
-    api.expectNone(NOTIFICACOES_NAO_LIDAS);
+    api.expectNone(CONTAGENS);
 
     await passar(10_000);
     await responder(3);
@@ -145,7 +146,7 @@ describe('BotaoNotificacoes', () => {
     await responder(0);
     await mostrarAba(false);
     await passar(60_000);
-    api.expectNone(NOTIFICACOES_NAO_LIDAS);
+    api.expectNone(CONTAGENS);
 
     await mostrarAba(true);
     await responder(4);
@@ -156,7 +157,7 @@ describe('BotaoNotificacoes', () => {
     await responder(5);
     proprietario.set(null);
     await passar(60_000);
-    api.expectNone(NOTIFICACOES_NAO_LIDAS);
+    api.expectNone(CONTAGENS);
 
     proprietario.set({ id: 'p2', nome: 'Beto' });
     await passar(0);
@@ -242,14 +243,14 @@ describe('BotaoNotificacoes', () => {
   it('CA08: depois da leitura, a resposta que estava no caminho não traz o número antigo', async () => {
     await responder(3);
     await passar(5000);
-    const atrasada = api.expectOne(NOTIFICACOES_NAO_LIDAS);
+    const atrasada = api.expectOne(CONTAGENS);
     TestBed.inject(NotificacoesService).marcarComoLidas(['c1', 'c2']);
     await passar(0);
     api.expectOne(MARCAR_COMO_LIDAS).flushData({ marcarNotificacoesComoLidas: 1 });
     await passar(0);
     expect(contador()).toBe('1');
 
-    atrasada.flushData({ notificacoesNaoLidas: 3 });
+    atrasada.flushData({ notificacoesNaoLidas: 3, mensagensNaoLidas: 0 });
     await passar(0);
     expect(contador()).toBe('1');
   });

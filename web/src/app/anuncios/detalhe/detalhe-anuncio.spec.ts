@@ -9,6 +9,7 @@ import { ANUNCIO_ABERTO as EXEMPLO, FOTO, PROPRIETARIO } from '../../imoveis/imo
 import { AnuncioAberto } from '../../imoveis/imovel.model';
 import { REGISTRAR_INTERESSE } from '../anuncios.mutation';
 import { ANUNCIO } from '../anuncios.query';
+import { InteressesEnviados } from '../interesses-enviados';
 import { DetalheAnuncio } from './detalhe-anuncio';
 
 const foto = (id: string) => ({ ...FOTO, id, url: `/fotos/${id}` });
@@ -201,6 +202,32 @@ describe('DetalheAnuncio', () => {
       expect(texto()).toContain('Mapa indisponível no momento');
       clicar('Alugar');
       expect(tela().querySelector('form')).not.toBeNull();
+    });
+  });
+
+  describe('conversa (spec 009)', () => {
+    const conversar = () =>
+      [...tela().querySelectorAll('a')].find(
+        (link) => link.textContent!.trim() === 'Conversar com o proprietário',
+      );
+
+    it('CA01: quem não é o dono conversa ao lado de "Alugar", tenha ou não enviado interesse', async () => {
+      await abrir();
+      expect(conversar()!.getAttribute('href')).toBe('/imoveis/a1/conversa');
+      expect(conversar()!.closest('.acao')!.textContent).toContain('Alugar');
+
+      clicar('Alugar');
+      expect(conversar()).toBeDefined();
+      TestBed.inject(InteressesEnviados).incluir('a1');
+      entrarNaTela();
+      await abrir();
+      expect(texto()).toContain('Requisição já feita');
+      expect(conversar()).toBeDefined();
+    });
+
+    it('CA01: o dono não conversa consigo mesmo', async () => {
+      await abrir({ meu: true });
+      expect(conversar()).toBeUndefined();
     });
   });
 

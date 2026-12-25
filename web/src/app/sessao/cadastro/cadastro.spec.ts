@@ -14,6 +14,8 @@ const RITA = {
   'Confirme a senha': 'segredo-da-rita',
 };
 
+const CONVERSA = '/imoveis/0b8f1f6e-6a1d-4c57-9b43-6f1f0c9e2a11/conversa';
+
 describe('Cadastro', () => {
   let api: ApolloTestingController;
   let fixture: ComponentFixture<Cadastro>;
@@ -167,6 +169,45 @@ describe('Cadastro', () => {
     expect(texto()).toContain(
       'Nome e telefone ficam visíveis para qualquer pessoa, na tela dos seus imóveis. O e-mail não fica.',
     );
+  });
+
+  describe('pedido por uma conversa (spec 009)', () => {
+    const voltaAoLogin = `/entrar?voltar=${encodeURIComponent(CONVERSA)}`;
+    const linksDoLogin = () =>
+      [...tela().querySelectorAll('a')]
+        .map((link) => link.getAttribute('href'))
+        .filter((endereco) => endereco?.startsWith('/entrar'));
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('voltar', CONVERSA);
+      fixture.detectChanges();
+    });
+
+    it('CA02: diz o motivo, cria a conta e volta à conversa', async () => {
+      expect(texto()).toContain('Para conversar sobre um imóvel, é preciso ter uma conta.');
+      expect(linksDoLogin()).toEqual([voltaAoLogin]);
+
+      enviar();
+      api.expectOne(CADASTRAR).flushData({
+        cadastrarProprietario: { __typename: 'Proprietario', id: 'p2', nome: 'Rita Lima' } as never,
+      });
+      await ate(() =>
+        expect(navegar).toHaveBeenCalledExactlyOnceWith(CONVERSA, { replaceUrl: true }),
+      );
+    });
+
+    it('quem já tinha conta entra com ela sem perder a conversa', async () => {
+      enviar();
+      const mensagem = 'Já existe uma conta com este e-mail.';
+      recusar('EMAIL_JA_CADASTRADO', mensagem, [{ campo: 'email', mensagem }]);
+
+      await ate(() => expect(linksDoLogin()).toEqual([voltaAoLogin, voltaAoLogin]));
+    });
+
+    it('CA04: não diz que a conta é só para quem anuncia', () => {
+      expect(texto()).not.toContain('só para quem anuncia');
+      expect(texto()).toContain('para alugar, não é preciso ter conta');
+    });
   });
 
   it('RN01: leva ao login quem já tem conta', () => {

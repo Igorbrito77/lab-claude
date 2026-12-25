@@ -1,10 +1,16 @@
 <div class="capa">
-  <p>Faça login e cuide<br />dos seus imóveis</p>
+  <p>Faça login e cuide dos<br />seus imóveis e conversas</p>
 </div>
 
 <div class="painel">
   <form [formRoot]="formulario">
     <h1>Login</h1>
+    @if (voltar()) {
+      <p class="ajuda">
+        Para conversar sobre um imóvel, é preciso ter uma conta. Depois de entrar, você volta à
+        conversa.
+      </p>
+    }
     <app-campo rotulo="E-mail" [campo]="formulario.email">
       <input
         [formField]="formulario.email"
@@ -27,9 +33,17 @@
     <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
       {{ formulario().submitting() ? 'Entrando...' : 'Entrar' }}
     </button>
-    <p class="ajuda">Ainda não tem conta? <a routerLink="/cadastro">Cadastre-se</a>.</p>
     <p class="ajuda">
-      O login é só para quem anuncia imóveis. Para alugar, não é preciso ter conta:
+      Ainda não tem conta?
+      <a
+        routerLink="/cadastro"
+        [queryParams]="{ voltar: voltar() }"
+        [replaceUrl]="voltar() !== null"
+        >Cadastre-se</a
+      >.
+    </p>
+    <p class="ajuda">
+      Para ver os imóveis e pedir para alugar, não é preciso ter conta:
       <a routerLink="/imoveis">veja os imóveis</a>.
     </p>
   </form>

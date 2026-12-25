@@ -41,6 +41,14 @@ const DO_PROPRIETARIO = {
   notificacoes: '{ notificacoes { id } }',
   notificacoesNaoLidas: '{ notificacoesNaoLidas }',
   marcarNotificacoesComoLidas: `mutation { marcarNotificacoesComoLidas(ids: [${ID}]) }`,
+  conversas: '{ conversas { total } }',
+  mensagensNaoLidas: '{ mensagensNaoLidas }',
+  marcarConversaComoLida: `mutation { marcarConversaComoLida(conversaId: ${ID}, ate: 1) }`,
+  conversa: `{ conversa(id: ${ID}) { id } }`,
+  conversaSobreImovel: `{ conversaSobreImovel(imovelId: ${ID}) }`,
+  mensagens: `{ mensagens(conversaId: ${ID}) { numero } }`,
+  iniciarConversa: `mutation { iniciarConversa(imovelId: ${ID}, dados: { texto: "Oi" }) }`,
+  enviarMensagem: `mutation { enviarMensagem(conversaId: ${ID}, dados: { texto: "Oi" }) }`,
 };
 const PUBLICAS = [
   'anuncio',

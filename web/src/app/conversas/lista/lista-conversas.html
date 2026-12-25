@@ -1,0 +1,60 @@
+<div class="topo">
+  <div>
+    <h1>Conversas</h1>
+    <p>Combine os detalhes com quem quer alugar ou com quem anuncia.</p>
+  </div>
+</div>
+
+<div #painel class="painel" tabindex="-1">
+  <p #textoDaQuantidade role="status" class="quantidade" tabindex="-1">{{ quantidade() }}</p>
+
+  @if (consulta.error() && !consulta.isLoading()) {
+    <p role="alert" class="erro">Não foi possível carregar as conversas.</p>
+    <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
+  } @else if (lista(); as pagina) {
+    @if (pagina.itens.length) {
+      <ul [attr.aria-busy]="mudandoDePagina()">
+        @for (conversa of pagina.itens; track conversa.id) {
+          <li>
+            <a [class.nao-lida]="conversa.naoLidas" [routerLink]="['/conversas', conversa.id]">
+              <app-retrato [nome]="conversa.outro.nome" [url]="conversa.outro.foto?.url" />
+              <div>
+                <p class="nome">{{ conversa.outro.nome }}</p>
+                <p class="imovel">{{ nomearImovel(conversa.imovel) }}</p>
+                <p class="trecho">
+                  @if (conversa.ultimaMensagem.minha) {
+                    Você:
+                  }
+                  {{ conversa.ultimaMensagem.trecho }}
+                </p>
+              </div>
+              <div class="lado">
+                <time [attr.datetime]="conversa.ultimaMensagem.criadaEm">{{
+                  formatarDataHora(conversa.ultimaMensagem.criadaEm)
+                }}</time>
+                @if (conversa.naoLidas) {
+                  <span class="etiqueta nova">
+                    {{ abreviar(conversa.naoLidas) }}
+                    {{ conversa.naoLidas === 1 ? 'não lida' : 'não lidas' }}
+                  </span>
+                }
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+      <app-paginacao
+        [pagina]="pagina.pagina"
+        [paginas]="pagina.paginas"
+        (mudou)="mudarPagina($event)"
+      />
+    } @else {
+      <p class="vazio">
+        Nenhuma conversa ainda. <a routerLink="/imoveis">Veja os imóveis para alugar</a> e converse
+        com o proprietário pela tela de cada um.
+      </p>
+    }
+  } @else {
+    <p>Carregando conversas...</p>
+  }
+</div>

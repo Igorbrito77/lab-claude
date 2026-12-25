@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -15,8 +15,9 @@ import { lerErro } from '../../comum/erro-api';
 import { email, errosDaApi, OBRIGATORIO, telefone, textoObrigatorio } from '../../comum/regras';
 import { CONTA_CRIADA } from '../conta-criada';
 import { SessaoService } from '../sessao.service';
+import { lerVoltar } from '../voltar';
 
-/** Conta nova de proprietário. Quem termina já sai daqui logado. */
+/** Conta nova, para anunciar ou para conversar. Quem termina já sai daqui logado. */
 @Component({
   selector: 'app-cadastro',
   imports: [Campo, FormField, FormRoot, RouterLink],
@@ -26,6 +27,9 @@ import { SessaoService } from '../sessao.service';
 export class Cadastro {
   private readonly sessao = inject(SessaoService);
   private readonly router = inject(Router);
+
+  /** A conversa que pediu o login, vinda do endereço da página. */
+  readonly voltar = input(null, { transform: lerVoltar });
 
   protected readonly erro = signal('');
   /** O e-mail já tem conta, que pode ser da própria pessoa. */
@@ -79,8 +83,10 @@ export class Cadastro {
       else this.erro.set(mensagem);
       return errosDaApi(campos, this.formulario, this.dados());
     }
+    const voltar = this.voltar();
+    if (voltar) await this.router.navigateByUrl(voltar, { replaceUrl: true });
     // `info` não fica no histórico: o aviso some ao recarregar e ao voltar.
-    await this.router.navigateByUrl('/meu-perfil', { info: CONTA_CRIADA });
+    else await this.router.navigateByUrl('/meu-perfil', { info: CONTA_CRIADA });
     return undefined;
   }
 }

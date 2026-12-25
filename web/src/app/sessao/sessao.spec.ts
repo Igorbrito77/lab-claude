@@ -14,6 +14,8 @@ import { SessaoService } from './sessao.service';
 class Tela {}
 
 const PANCHO = { __typename: 'Proprietario', id: 'p1', nome: 'Pancho' };
+const CONVERSA = '/conversas/0b8f1f6e-6a1d-4c57-9b43-6f1f0c9e2a11';
+const LOGIN_DA_CONVERSA = `/entrar?voltar=${encodeURIComponent(CONVERSA)}`;
 
 describe('sessão', () => {
   let api: ApolloTestingController;
@@ -28,6 +30,7 @@ describe('sessão', () => {
           { path: 'cadastro', component: Tela, canActivate: [soVisitante] },
           { path: 'meus-imoveis', component: Tela },
           { path: 'publica', component: Tela },
+          { path: 'conversas/:id', component: Tela, canActivate: [exigirLogin] },
         ]),
       ],
     });
@@ -36,9 +39,12 @@ describe('sessão', () => {
 
   const url = () => TestBed.inject(Router).url;
 
-  async function abrirCadastro(responder: () => void): Promise<void> {
+  async function abrirCadastro(
+    responder: () => void,
+    endereco = '/meus-imoveis/novo',
+  ): Promise<void> {
     const harness = await RouterTestingHarness.create();
-    const navegacao = harness.navigateByUrl('/meus-imoveis/novo');
+    const navegacao = harness.navigateByUrl(endereco);
     await vi.waitFor(responder);
     await navegacao;
   }
@@ -85,6 +91,13 @@ describe('sessão', () => {
       expect(url()).toBe('/entrar');
     });
 
+    it('RN02 da 009: quando ela volta e não há login, a conversa o pede sabendo voltar', async () => {
+      await abrirCadastro(semResposta, CONVERSA);
+      await voltar(null);
+
+      expect(url()).toBe(LOGIN_DA_CONVERSA);
+    });
+
     it('quem já saiu da tela não é levado ao login', async () => {
       await abrirCadastro(semResposta);
       await TestBed.inject(Router).navigateByUrl('/publica');
@@ -111,6 +124,24 @@ describe('sessão', () => {
 
     await TestBed.inject(SessaoService).carregar();
     api.verify();
+  });
+
+  it('RN02 da 009: a conversa pede o login e diz para onde voltar', async () => {
+    await abrirCadastro(() => api.expectOne(EU).flushData({ eu: null }), CONVERSA);
+
+    expect(url()).toBe(LOGIN_DA_CONVERSA);
+  });
+
+  it.each([
+    [CONVERSA, CONVERSA],
+    ['//site-falso.example.com', '/meus-imoveis'],
+  ])('com login, o cadastro pedido por %s leva a %s', async (voltar, destino) => {
+    const harness = await RouterTestingHarness.create();
+    const navegacao = harness.navigateByUrl(`/cadastro?voltar=${encodeURIComponent(voltar)}`);
+    await vi.waitFor(() => api.expectOne(EU).flushData({ eu: PANCHO }));
+    await navegacao;
+
+    expect(url()).toBe(destino);
   });
 
   it.each([
@@ -155,6 +186,15 @@ describe('sessão', () => {
 
     await vi.waitFor(() => expect(url()).toBe('/entrar'));
     expect(TestBed.inject(SessaoService).proprietario()).toBeNull();
+  });
+
+  it('CA27 da 009: na conversa, o login sabe voltar a ela, mesmo com dois pedidos recusados', async () => {
+    await abrirCadastro(() => api.expectOne(EU).flushData({ eu: PANCHO }), CONVERSA);
+    const cliente = clienteQueRecebe('NAO_AUTENTICADO');
+    for (let vez = 0; vez < 2; vez++) {
+      await expect(cliente.query({ query: QUALQUER })).rejects.toThrow();
+      await vi.waitFor(() => expect(url()).toBe(LOGIN_DA_CONVERSA));
+    }
   });
 
   it('CA15 da 003: sessão vencida em pedido automático encerra sem trocar de tela', async () => {

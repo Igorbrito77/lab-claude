@@ -1,0 +1,19 @@
+<form [class.invalido]="erro()" (submit)="mandar($event)">
+  <label for="mensagem">Mensagem para {{ para() }}</label>
+  <textarea
+    #campo
+    id="mensagem"
+    rows="2"
+    placeholder="Escreva sua mensagem"
+    aria-describedby="erro-da-mensagem"
+    [attr.aria-invalid]="!!erro()"
+    [readonly]="enviando()"
+    [value]="texto()"
+    (input)="digitar(campo.value)"
+    (keydown.enter)="aoTeclarEnter($event)"
+  ></textarea>
+  <button type="submit" class="botao principal" [disabled]="enviando()">
+    {{ enviando() ? 'Enviando...' : 'Enviar' }}
+  </button>
+  <p id="erro-da-mensagem" role="alert" class="mensagem erro">{{ erro() }}</p>
+</form>

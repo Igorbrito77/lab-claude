@@ -1,0 +1,99 @@
+@use '../../comum/so-leitor' as *;
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  // Quem mantém o lugar é o componente. O ajuste do navegador se somaria ao dele.
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.anteriores {
+  padding: 1rem 1rem 0;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+
+li {
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: min(85%, 34rem);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  border-top-left-radius: 0;
+  background: var(--fundo);
+}
+
+.minha {
+  justify-self: end;
+  border-color: transparent;
+  border-radius: 0.75rem;
+  border-top-right-radius: 0;
+  background: var(--principal-suave);
+}
+
+li p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.quem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+// Mantém os espaços e as quebras de linha que a pessoa digitou.
+.texto {
+  margin-top: 0.2rem;
+  white-space: pre-wrap;
+}
+
+.nova {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: var(--sombra-forte);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.aviso {
+  @include so-leitor;
+}

@@ -24,6 +24,8 @@ describe('App', () => {
     (fixture.nativeElement as HTMLElement).querySelector('header')!.textContent!;
   const sino = () =>
     (fixture.nativeElement as HTMLElement).querySelector('header app-botao-notificacoes');
+  const conversas = () =>
+    (fixture.nativeElement as HTMLElement).querySelector('header app-botao-conversas');
   const ate = (conferir: () => void) =>
     vi.waitFor(() => {
       fixture.detectChanges();
@@ -43,6 +45,8 @@ describe('App', () => {
       ['Cadastre-se', '/cadastro'],
     ]);
     expect(sino()).toBeNull();
+    // CA15 da 009
+    expect(conversas()).toBeNull();
     expect(cabecalho()).toContain('Aluguel de imóveis');
     expect(cabecalho()).not.toContain('Meus imóveis');
     expect(cabecalho()).not.toContain('Candidatos');
@@ -67,6 +71,8 @@ describe('App', () => {
     await responder({ id: 'p1', nome: 'Pancho' });
     await ate(() => expect(sino()).not.toBeNull());
     expect(sino()!.matches('header > :last-child > :last-child')).toBe(true);
+    // RN16 da 009
+    expect(conversas()!.nextElementSibling).toBe(sino());
 
     await TestBed.inject(SessaoService).encerrada(false);
     await ate(() => expect(sino()).toBeNull());
