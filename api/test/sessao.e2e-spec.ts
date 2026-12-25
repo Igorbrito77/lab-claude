@@ -27,6 +27,7 @@ const ID = '"00000000-0000-4000-8000-000000000000"';
 /** Toda operação que exige login. Operação nova do proprietário entra aqui. */
 const DO_PROPRIETARIO = {
   meusImoveis: MEUS_IMOVEIS,
+  meusMunicipios: '{ meusMunicipios { cidade } }',
   meuImovel: `{ meuImovel(id: ${ID}) { id } }`,
   candidatos: `{ candidatos(imovelId: ${ID}) { id } }`,
   cadastrarImovel: `mutation { cadastrarImovel(dados: ${DADOS}) { id } }`,
@@ -42,6 +43,7 @@ const PUBLICAS = [
   'anuncios',
   'entrar',
   'eu',
+  'municipiosAnunciados',
   'registrarInteresse',
   'sair',
   'saude',

@@ -86,6 +86,8 @@ describe('FormularioImovel', () => {
 
   const tela = () => fixture.nativeElement as HTMLElement;
   const texto = () => tela().textContent!.replace(/\s+/g, ' ');
+  /** Para onde a tela mandou a pessoa, ou null se ela continua nela. */
+  const destino = () => navegar.mock.lastCall?.[0]?.toString() ?? null;
   const botaoSalvar = () => tela().querySelector<HTMLButtonElement>('button[type=submit]')!;
 
   const ate = (conferir: () => void) =>
@@ -221,7 +223,7 @@ describe('FormularioImovel', () => {
       });
       expect(navegar).not.toHaveBeenCalled();
       pedido.flushData({ cadastrarImovel: IMOVEL });
-      await ate(() => expect(navegar).toHaveBeenCalledWith('/meus-imoveis'));
+      await ate(() => expect(destino()).toBe('/meus-imoveis'));
     });
 
     it('CA02: logradouro só com espaços mostra o motivo e não envia', async () => {
@@ -743,7 +745,23 @@ describe('FormularioImovel', () => {
         },
       });
       pedido.flushData({ editarImovel: IMOVEL });
-      await ate(() => expect(navegar).toHaveBeenCalledWith('/meus-imoveis'));
+      await ate(() => expect(destino()).toBe('/meus-imoveis'));
+    });
+
+    it('CA18 da 005: salvar e cancelar voltam para a lista com os filtros', async () => {
+      navegar.mockRestore();
+      await TestBed.inject(Router).navigateByUrl('/?tipo=APARTAMENTO');
+      navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      await abrirEdicao(IMOVEL);
+      const cancelar = [...tela().querySelectorAll('a')].find(
+        (link) => link.textContent!.trim() === 'Cancelar',
+      )!;
+      expect(cancelar.getAttribute('href')).toBe('/meus-imoveis?tipo=APARTAMENTO');
+
+      salvar();
+      const pedido = await vi.waitFor(() => api.expectOne(EDITAR_IMOVEL));
+      pedido.flushData({ editarImovel: IMOVEL });
+      await ate(() => expect(destino()).toBe('/meus-imoveis?tipo=APARTAMENTO'));
     });
 
     it('CA06 da 004: não busca o CEP ao abrir, nem se ele só mudar de formato', async () => {

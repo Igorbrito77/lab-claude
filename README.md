@@ -68,7 +68,8 @@ O fluxo é spec, plano, execução, verificação e colheita.
 2. Anúncio de imóveis, com login do proprietário, fotos e interesse em alugar
 3. Notificações do proprietário, a cada novo interesse
 4. Localização dos imóveis, com endereço pelo CEP e mapa
-5. Cadastro de inquilinos
-6. Contrato de aluguel, com bloqueio de períodos sobrepostos
-7. Geração das cobranças mensais
-8. Pagamento e atraso
+5. Filtros nas listagens, por lugar, tipo, quartos e preço
+6. Cadastro de inquilinos
+7. Contrato de aluguel, com bloqueio de períodos sobrepostos
+8. Geração das cobranças mensais
+9. Pagamento e atraso

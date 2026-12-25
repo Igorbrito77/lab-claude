@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { Filtros } from '../../comum/filtros/filtros-da-url';
 import { IMOVEL } from '../imovel.exemplo';
-import { Imovel, SituacaoImovel } from '../imovel.model';
+import { Imovel, Municipio, SituacaoImovel } from '../imovel.model';
 import { INATIVAR_IMOVEL, REATIVAR_IMOVEL } from '../imoveis.mutation';
-import { MEUS_IMOVEIS } from '../imoveis.query';
+import { MEUS_IMOVEIS, MEUS_MUNICIPIOS } from '../imoveis.query';
 import { ListaImoveis } from './lista-imoveis';
 
 describe('ListaImoveis', () => {
@@ -23,6 +24,8 @@ describe('ListaImoveis', () => {
 
   afterEach(() => {
     try {
+      // Toda lista aberta pede também os municípios. Só os testes de filtro respondem.
+      api.match(MEUS_MUNICIPIOS);
       api.verify();
     } finally {
       // Sem isto, um teste que falha aqui derruba os seguintes.
@@ -51,11 +54,15 @@ describe('ListaImoveis', () => {
     fixture.detectChanges();
   }
 
-  /** Responde ao pedido de lista em aberto, conferindo qual situação foi pedida. */
-  async function responderLista(situacao: SituacaoImovel, imoveis: Imovel[]): Promise<void> {
+  /** Responde ao pedido de lista em aberto, conferindo a situação e os filtros pedidos. */
+  async function responderLista(
+    situacao: SituacaoImovel,
+    imoveis: Imovel[],
+    filtros: Filtros = {},
+  ): Promise<void> {
     await ate(() => {
       const pedido = api.expectOne(MEUS_IMOVEIS);
-      expect(pedido.operation.variables).toEqual({ situacao });
+      expect(pedido.operation.variables).toEqual({ situacao, filtros });
       pedido.flushData({ meusImoveis: imoveis });
     });
     await ate(() => expect(texto()).not.toContain('Carregando'));
@@ -185,5 +192,122 @@ describe('ListaImoveis', () => {
     clicar('Tentar de novo');
     await responderLista('ATIVO', [IMOVEL]);
     expect(cartoes()).toBe(1);
+  });
+
+  describe('filtros (spec 005)', () => {
+    const SP: Municipio = { cidade: 'São Paulo', uf: 'SP', bairros: ['Centro'] };
+    const RIO: Municipio = { cidade: 'Rio de Janeiro', uf: 'RJ', bairros: ['Lapa'] };
+    const endereco = () => decodeURIComponent(TestBed.inject(Router).url);
+
+    /** Abre a tela já com filtros no endereço, como quem recarrega ou volta. */
+    async function reabrir(consulta: string): Promise<void> {
+      api.match(MEUS_IMOVEIS);
+      api.match(MEUS_MUNICIPIOS);
+      fixture.destroy();
+      await TestBed.inject(Router).navigateByUrl(consulta);
+      fixture = TestBed.createComponent(ListaImoveis);
+      fixture.detectChanges();
+    }
+
+    const responderMunicipios = (situacao: SituacaoImovel, municipios: Municipio[]) =>
+      ate(() => {
+        const pedido = api.expectOne(MEUS_MUNICIPIOS);
+        expect(pedido.operation.variables).toEqual({ situacao });
+        pedido.flushData({ meusMunicipios: municipios });
+      });
+
+    const select = (rotulo: string) =>
+      [...tela().querySelectorAll('label')]
+        .find((label) => label.querySelector('.rotulo')!.textContent === rotulo)!
+        .querySelector('select')!;
+    const opcoes = (rotulo: string) =>
+      [...select(rotulo).options].map((opcao) => opcao.text.trim());
+
+    function escolher(rotulo: string, valor: string): void {
+      select(rotulo).value = valor;
+      select(rotulo).dispatchEvent(new Event('input', { bubbles: true }));
+      select(rotulo).dispatchEvent(new Event('change', { bubbles: true }));
+      fixture.detectChanges();
+    }
+
+    it('RN20: filtra e mostra quantos encontrou', async () => {
+      await responderLista('ATIVO', [IMOVEL, { ...IMOVEL, id: 'b2', tipo: 'CASA' }]);
+      expect(texto()).toContain('2 imóveis encontrados');
+
+      escolher('Tipo', 'CASA');
+      await responderLista('ATIVO', [{ ...IMOVEL, id: 'b2', tipo: 'CASA' }], { tipo: 'CASA' });
+      await ate(() => expect(texto()).toContain('1 imóvel encontrado'));
+      expect(endereco()).toBe('/?tipo=CASA');
+    });
+
+    it('CA17: trocar a situação e recarregar mantêm o filtro', async () => {
+      await reabrir('/?tipo=APARTAMENTO');
+      await responderLista('ATIVO', [IMOVEL], { tipo: 'APARTAMENTO' });
+      await responderMunicipios('ATIVO', [SP]);
+
+      clicar('Inativos');
+      // Os cartões dos ativos não ficam na tela com as ações deles.
+      await ate(() => expect(texto()).toContain('Carregando'));
+      expect(cartoes()).toBe(0);
+      await responderLista('INATIVO', [{ ...IMOVEL, ativo: false }], { tipo: 'APARTAMENTO' });
+      await responderMunicipios('INATIVO', [RIO]);
+      await ate(() => expect(opcoes('Município')).toEqual(['Todos', 'Rio de Janeiro/RJ']));
+      expect(endereco()).toBe('/?tipo=APARTAMENTO&situacao=INATIVO');
+
+      await reabrir(TestBed.inject(Router).url);
+      await responderLista('INATIVO', [], { tipo: 'APARTAMENTO' });
+      expect(botao('Inativos')!.getAttribute('aria-pressed')).toBe('true');
+      expect(select('Tipo').value).toBe('APARTAMENTO');
+      expect(texto()).toContain('Nenhum imóvel atende aos filtros');
+      expect(texto()).not.toContain('Nenhum imóvel inativo');
+
+      clicar('Ativos');
+      await responderLista('ATIVO', [IMOVEL], { tipo: 'APARTAMENTO' });
+      expect(endereco()).toBe('/?tipo=APARTAMENTO');
+    });
+
+    it('CA18: editar e candidatos levam os filtros; cadastrar e a tela pública, não', async () => {
+      await reabrir('/?tipo=APARTAMENTO');
+      await responderLista('ATIVO', [IMOVEL], { tipo: 'APARTAMENTO' });
+
+      const href = (rotulo: string) => botao(rotulo)!.getAttribute('href');
+      expect(href('Editar')).toBe('/meus-imoveis/a1/editar?tipo=APARTAMENTO');
+      expect(href('Candidatos')).toBe('/meus-imoveis/a1/candidatos?tipo=APARTAMENTO');
+      expect(href('Cadastrar imóvel')).toBe('/meus-imoveis/novo');
+      expect(tela().querySelector('a.foto')!.getAttribute('href')).toBe('/imoveis/a1');
+    });
+
+    it('CA19: inativar o único do município esvazia a lista e atualiza as opções', async () => {
+      const filtros = { cidade: 'São Paulo', uf: 'SP' };
+      await reabrir('/?cidade=São Paulo&uf=SP');
+      await responderLista('ATIVO', [IMOVEL], filtros);
+      await responderMunicipios('ATIVO', [RIO, SP]);
+
+      clicar('Inativar');
+      clicar('Confirmar');
+      api.expectOne(INATIVAR_IMOVEL).flushData({ inativarImovel: { ...IMOVEL, ativo: false } });
+      await responderMunicipios('ATIVO', [RIO]);
+      await ate(() => expect(texto()).toContain('Nenhum imóvel atende aos filtros'));
+      expect(texto()).toContain('Imóvel inativado.');
+
+      clicar('Limpar filtros');
+      await responderLista('ATIVO', [{ ...IMOVEL, id: 'rio' }]);
+      await ate(() => expect(opcoes('Município')).toEqual(['Todos', 'Rio de Janeiro/RJ']));
+    });
+
+    it('filtro trocado durante a inativação não trava a lista nem traz o imóvel de volta', async () => {
+      await responderLista('ATIVO', [IMOVEL, { ...IMOVEL, id: 'b2' }]);
+      clicar('Inativar');
+      clicar('Confirmar');
+      const inativacao = api.expectOne(INATIVAR_IMOVEL);
+      escolher('Tipo', 'APARTAMENTO');
+      // A resposta deste pedido foi montada antes da inativação.
+      await ate(() => expect(api.match(MEUS_IMOVEIS)).toHaveLength(1));
+      inativacao.flushData({ inativarImovel: { ...IMOVEL, ativo: false } });
+
+      await responderLista('ATIVO', [{ ...IMOVEL, id: 'b2' }], { tipo: 'APARTAMENTO' });
+      await ate(() => expect(texto()).toContain('1 imóvel encontrado'));
+      expect(cartoes()).toBe(1);
+    });
   });
 });

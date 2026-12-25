@@ -48,6 +48,12 @@ export function lerDecimal(texto: string): string | null {
     .replace(/^0+(?=\d)/, '');
 }
 
+/** "1234.1" vira 123410n, para comparar dinheiro sem ponto flutuante. Recebe o formato da API. */
+export function emCentavos(valor: string): bigint {
+  const [inteiros, centavos = ''] = valor.split('.');
+  return BigInt(inteiros + centavos.padEnd(2, '0'));
+}
+
 /** Caminho inverso de lerDecimal, para preencher o campo na edição. */
 export function escreverDecimal(valor: string): string {
   return valor.replace('.', ',');

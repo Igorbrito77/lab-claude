@@ -1,17 +1,21 @@
-import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { lerErro } from '../../comum/erro-api';
 import { CartaoImovel } from '../../comum/cartao-imovel/cartao-imovel';
+import { Filtros, FiltrosDaUrl } from '../../comum/filtros/filtros-da-url';
+import { FiltrosImoveis } from '../../comum/filtros/filtros-imoveis';
 import { formatarCep } from '../../comum/formato';
+import { manterEnquantoCarrega } from '../../comum/manter-enquanto-carrega';
 import { Imovel, SituacaoImovel } from '../imovel.model';
 import { ImoveisService } from '../imoveis.service';
 
 /** "Meus imóveis": só os do proprietário logado, com as ações dele. */
 @Component({
   selector: 'app-lista-imoveis',
-  imports: [CartaoImovel, RouterLink],
+  imports: [CartaoImovel, FiltrosImoveis, RouterLink],
+  providers: [FiltrosDaUrl],
   templateUrl: './lista-imoveis.html',
   styleUrl: './lista-imoveis.scss',
 })
@@ -24,10 +28,26 @@ export class ListaImoveis {
   ];
   protected readonly formatarCep = formatarCep;
 
-  protected readonly situacao = signal<SituacaoImovel>('ATIVO');
+  protected readonly url = inject(FiltrosDaUrl);
+  /** Fica no endereço da página, junto com os filtros. */
+  protected readonly situacao = computed<SituacaoImovel>(() =>
+    this.url.parametros().get('situacao') === 'INATIVO' ? 'INATIVO' : 'ATIVO',
+  );
+  /** Muda quando a consulta em andamento deixou de valer. */
+  private readonly versao = signal(0);
   protected readonly imoveis = rxResource({
+    params: () => ({
+      situacao: this.situacao(),
+      filtros: this.url.filtros(),
+      versao: this.versao(),
+    }),
+    stream: ({ params }) => this.servico.listar(params.situacao, params.filtros),
+  });
+  /** Trocar entre ativos e inativos não mantém os cartões: as ações de um não servem ao outro. */
+  protected readonly exibidos = manterEnquantoCarrega(this.imoveis, this.situacao);
+  protected readonly municipios = rxResource({
     params: () => this.situacao(),
-    stream: ({ params }) => this.servico.listar(params),
+    stream: ({ params }) => this.servico.listarMunicipios(params),
   });
 
   /** Id do imóvel com a pergunta de inativação aberta. */
@@ -44,7 +64,12 @@ export class ListaImoveis {
   }
 
   protected mostrar(situacao: SituacaoImovel): void {
-    this.situacao.set(situacao);
+    this.url.escrever({ situacao: situacao === 'INATIVO' ? situacao : null });
+    this.limparMensagens();
+  }
+
+  protected filtrar(filtros: Filtros): void {
+    this.url.mudar(filtros);
     this.limparMensagens();
   }
 
@@ -70,13 +95,22 @@ export class ListaImoveis {
       this.confirmando.set(null);
       this.aviso.set(nova === 'ATIVO' ? 'Imóvel reativado.' : 'Imóvel inativado.');
       // Se a pessoa trocou de lista durante o envio, a lista na tela já é a certa.
-      if (this.situacao() !== nova) {
-        this.imoveis.update((lista) => lista?.filter((imovel) => imovel.id !== id));
-      }
+      if (this.situacao() !== nova) this.tirarDaLista(id);
+      // O imóvel pode ter sido o único do lugar dele, ou o primeiro na outra situação.
+      this.municipios.reload();
     } catch (erro) {
       this.erro.set(lerErro(erro).mensagem);
     } finally {
       this.processando.set(null);
+    }
+  }
+
+  private tirarDaLista(id: string): void {
+    if (this.imoveis.isLoading()) {
+      // Um filtro mudou durante o envio, e a resposta a caminho ainda pode trazer o imóvel.
+      this.versao.update((versao) => versao + 1);
+    } else {
+      this.imoveis.update((lista) => lista?.filter((imovel) => imovel.id !== id));
     }
   }
 

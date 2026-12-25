@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { MARCAR_COMO_LIDAS } from '../../notificacoes/notificacoes.mutation';
 import { NotificacoesService } from '../../notificacoes/notificacoes.service';
@@ -46,6 +46,15 @@ describe('Candidatos', () => {
       expect(pedido.operation.variables).toEqual({ imovelId: 'a1' });
       pedido.flushData({ meuImovel: { ...IMOVEL, ativo }, candidatos });
     });
+
+  it('CA18 da 005: o link de volta mantém os filtros da lista', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?tipo=APARTAMENTO&situacao=INATIVO');
+    fixture.detectChanges();
+
+    expect(tela().querySelector('a')!.getAttribute('href')).toBe(
+      '/meus-imoveis?tipo=APARTAMENTO&situacao=INATIVO',
+    );
+  });
 
   it('CA23, RN26: mostra os dados de cada um, na ordem da API', async () => {
     await responder([RITA, { ...RITA, id: 'c2', nome: 'Beto', mensagem: null }]);

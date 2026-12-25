@@ -15,6 +15,8 @@ export class CartaoImovel {
   readonly imovel = input.required<Anuncio>();
   /** O imóvel inativo não tem tela pública, então a foto dele não leva a lugar nenhum. */
   readonly comLink = input(true);
+  /** Leva os filtros da lista no link, para a volta trazê-los de novo. */
+  readonly manterFiltros = input(false);
 
   protected readonly tipo = computed(() => ROTULOS_DE_TIPO[this.imovel().tipo]);
   protected readonly capa = computed(() => this.imovel().fotos[0]?.url ?? FOTO_PADRAO);

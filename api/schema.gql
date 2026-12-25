@@ -93,6 +93,28 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+"""Todos opcionais. Vale o imóvel que atende a todos os informados"""
+input FiltrosImovelInput {
+  """Exige cidade e UF. É comparado como a cidade"""
+  bairro: String
+
+  """Exige a UF. Não diferencia acentos, maiúsculas e espaços sobrando"""
+  cidade: String
+
+  """Decimal em texto, com ponto: "1234.10". O limite é incluído"""
+  precoMaximo: String
+
+  """Decimal em texto, com ponto: "1234.10". O limite é incluído"""
+  precoMinimo: String
+
+  """Imóvel sem quartos informados fica de fora"""
+  quartosMinimo: Int
+  tipo: TipoImovel
+
+  """Exige a cidade"""
+  uf: String
+}
+
 type Foto {
   id: ID!
 
@@ -127,6 +149,14 @@ type Imovel {
   Decimal em texto, com ponto: "1234.10"
   """
   valorAluguel: String!
+}
+
+"""Município com imóvel em uma listagem"""
+type Municipio {
+  """Só os que têm imóvel na listagem, em ordem alfabética"""
+  bairros: [String!]!
+  cidade: String!
+  uf: String!
 }
 
 type Mutation {
@@ -171,7 +201,7 @@ type Query {
   anuncio(id: ID!): Anuncio!
 
   """Do cadastro mais recente ao antigo"""
-  anuncios: [Anuncio!]!
+  anuncios(filtros: FiltrosImovelInput): [Anuncio!]!
 
   """Do mais recente ao mais antigo"""
   candidatos(imovelId: ID!): [Candidato!]!
@@ -181,7 +211,13 @@ type Query {
   meuImovel(id: ID!): Imovel!
 
   """Do cadastro mais recente ao antigo"""
-  meusImoveis(situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+  meusImoveis(filtros: FiltrosImovelInput, situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+
+  """Onde o proprietário logado tem imóvel, em ordem alfabética"""
+  meusMunicipios(situacao: SituacaoImovel! = ATIVO): [Municipio!]!
+
+  """Onde há imóvel ativo, em ordem alfabética"""
+  municipiosAnunciados: [Municipio!]!
 
   """As 20 mais recentes, da mais nova para a mais antiga"""
   notificacoes: [Notificacao!]!

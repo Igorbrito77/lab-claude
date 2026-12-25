@@ -41,6 +41,13 @@ export interface Imovel extends Anuncio {
   ativo: boolean;
 }
 
+/** Município com imóvel em uma listagem, e os bairros dele que têm. */
+export interface Municipio {
+  cidade: string;
+  uf: string;
+  bairros: string[];
+}
+
 /** O que a API recebe no cadastro e na edição. */
 export interface DadosImovel extends Omit<Imovel, 'id' | 'ativo' | 'fotos'> {
   /** Ids das fotos já enviadas, na ordem da galeria. */

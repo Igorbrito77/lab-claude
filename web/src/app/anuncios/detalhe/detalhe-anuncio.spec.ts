@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { GoogleMaps } from '../../comum/mapa/google-maps';
 import { GoogleMapsFalso, PAULISTA_1000, RESULTADOS } from '../../comum/mapa/google.exemplo';
@@ -51,6 +51,15 @@ describe('DetalheAnuncio', () => {
     });
   const recusa = (codigo: string, message: string, extra: object = {}) => ({
     errors: [{ message, extensions: { originalError: { codigo, message, ...extra } } }],
+  });
+
+  it('CA10 da 005: o link de volta mantém os filtros da lista', async () => {
+    await TestBed.inject(Router).navigate([], { queryParams: { tipo: 'CASA' } });
+    fixture.detectChanges();
+
+    const volta = tela().querySelector('a')!;
+    expect(volta.textContent).toContain('Voltar para a lista');
+    expect(volta.getAttribute('href')).toBe('/imoveis?tipo=CASA');
   });
 
   async function abrir(mudanca: Partial<AnuncioAberto> = {}): Promise<void> {

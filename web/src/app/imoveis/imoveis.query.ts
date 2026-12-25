@@ -1,5 +1,6 @@
 import { gql } from 'apollo-angular';
-import { Imovel, SituacaoImovel } from './imovel.model';
+import { Filtros } from '../comum/filtros/filtros-da-url';
+import { Imovel, Municipio, SituacaoImovel } from './imovel.model';
 
 export const CAMPOS_DO_IMOVEL = gql`
   fragment CamposDoImovel on Imovel {
@@ -24,13 +25,26 @@ export const CAMPOS_DO_IMOVEL = gql`
   }
 `;
 
-export const MEUS_IMOVEIS = gql<{ meusImoveis: Imovel[] }, { situacao: SituacaoImovel }>`
-  query MeusImoveis($situacao: SituacaoImovel!) {
-    meusImoveis(situacao: $situacao) {
+export const MEUS_IMOVEIS = gql<
+  { meusImoveis: Imovel[] },
+  { situacao: SituacaoImovel; filtros: Filtros }
+>`
+  query MeusImoveis($situacao: SituacaoImovel!, $filtros: FiltrosImovelInput) {
+    meusImoveis(situacao: $situacao, filtros: $filtros) {
       ...CamposDoImovel
     }
   }
   ${CAMPOS_DO_IMOVEL}
+`;
+
+export const MEUS_MUNICIPIOS = gql<{ meusMunicipios: Municipio[] }, { situacao: SituacaoImovel }>`
+  query MeusMunicipios($situacao: SituacaoImovel!) {
+    meusMunicipios(situacao: $situacao) {
+      cidade
+      uf
+      bairros
+    }
+  }
 `;
 
 export const MEU_IMOVEL = gql<{ meuImovel: Imovel }, { id: string }>`

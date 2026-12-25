@@ -16,20 +16,25 @@
   }
 </div>
 
+<app-filtros-imoveis
+  [filtros]="url.filtros()"
+  [municipios]="municipios.hasValue() ? municipios.value() : []"
+  [falhaNosMunicipios]="!!municipios.error()"
+  [encontrados]="exibidos()?.length ?? null"
+  (mudou)="filtrar($event)"
+/>
+
 <p role="status" class="mensagem">{{ aviso() }}</p>
 @if (erro()) {
   <p role="alert" class="mensagem erro">{{ erro() }}</p>
 }
 
-@if (imoveis.isLoading()) {
-  <p>Carregando imóveis...</p>
-} @else if (imoveis.error()) {
+@if (imoveis.error() && !imoveis.isLoading()) {
   <p role="alert" class="mensagem erro">Não foi possível carregar os imóveis.</p>
   <button type="button" class="botao" (click)="imoveis.reload()">Tentar de novo</button>
-} @else {
-  @let lista = imoveis.value() ?? [];
+} @else if (exibidos(); as lista) {
   @if (lista.length) {
-    <ul class="cartoes">
+    <ul class="cartoes" [attr.aria-busy]="imoveis.isLoading()">
       @for (imovel of lista; track imovel.id) {
         <li>
           <app-cartao-imovel [imovel]="imovel" [comLink]="imovel.ativo">
@@ -40,7 +45,11 @@
             </p>
             @let ocupado = processando() !== null;
             <div class="acoes">
-              <a class="botao" [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']">
+              <a
+                class="botao"
+                [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']"
+                queryParamsHandling="preserve"
+              >
                 Candidatos
               </a>
               @if (!imovel.ativo) {
@@ -67,7 +76,12 @@
                   Cancelar
                 </button>
               } @else {
-                <a class="botao" [routerLink]="['/meus-imoveis', imovel.id, 'editar']">Editar</a>
+                <a
+                  class="botao"
+                  [routerLink]="['/meus-imoveis', imovel.id, 'editar']"
+                  queryParamsHandling="preserve"
+                  >Editar</a
+                >
                 <button
                   type="button"
                   class="botao"
@@ -82,6 +96,8 @@
         </li>
       }
     </ul>
+  } @else if (url.algum()) {
+    <p>Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
   } @else if (situacao() === 'ATIVO') {
     <p>
       Nenhum imóvel ativo. <a routerLink="/meus-imoveis/novo">Cadastre um imóvel</a> para ele
@@ -90,4 +106,6 @@
   } @else {
     <p>Nenhum imóvel inativo.</p>
   }
+} @else {
+  <p>Carregando imóveis...</p>
 }

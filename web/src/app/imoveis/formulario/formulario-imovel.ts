@@ -218,7 +218,8 @@ export class FormularioImovel {
           fieldTree: this.formulario[campo as keyof DadosFormulario],
         }));
     }
-    await this.router.navigateByUrl('/meus-imoveis');
+    // De volta à lista como ela estava, com os filtros.
+    await this.router.navigate(['/meus-imoveis'], { queryParamsHandling: 'preserve' });
     return undefined;
   }
 

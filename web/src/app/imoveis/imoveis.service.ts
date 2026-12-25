@@ -1,26 +1,46 @@
 import { inject, Injectable } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { map, Observable } from 'rxjs';
+import { Filtros } from '../comum/filtros/filtros-da-url';
 import { CANDIDATOS, RespostaCandidatos } from './candidatos/candidatos.query';
-import { DadosImovel, Imovel, SituacaoImovel } from './imovel.model';
+import { DadosImovel, Imovel, Municipio, SituacaoImovel } from './imovel.model';
 import {
   CADASTRAR_IMOVEL,
   EDITAR_IMOVEL,
   INATIVAR_IMOVEL,
   REATIVAR_IMOVEL,
 } from './imoveis.mutation';
-import { MEU_IMOVEL, MEUS_IMOVEIS } from './imoveis.query';
+import { MEU_IMOVEL, MEUS_IMOVEIS, MEUS_MUNICIPIOS } from './imoveis.query';
 
 /** Imóveis do proprietário logado. */
 @Injectable({ providedIn: 'root' })
 export class ImoveisService {
   private readonly apollo = inject(Apollo);
 
-  /** Sempre busca na API: a lista muda a cada cadastro, edição ou inativação. */
-  listar(situacao: SituacaoImovel): Observable<Imovel[]> {
+  /**
+   * Sempre busca na API: a lista muda a cada cadastro, edição ou inativação. Por isso também não se
+   * junta a uma consulta igual que esteja a caminho, que pode trazer a situação de antes.
+   */
+  listar(situacao: SituacaoImovel, filtros: Filtros): Observable<Imovel[]> {
     return this.apollo
-      .query({ query: MEUS_IMOVEIS, variables: { situacao }, fetchPolicy: 'network-only' })
+      .query({
+        query: MEUS_IMOVEIS,
+        variables: { situacao, filtros },
+        fetchPolicy: 'network-only',
+        context: { queryDeduplication: false },
+      })
       .pipe(map(({ data }) => data!.meusImoveis));
+  }
+
+  listarMunicipios(situacao: SituacaoImovel): Observable<Municipio[]> {
+    return this.apollo
+      .query({
+        query: MEUS_MUNICIPIOS,
+        variables: { situacao },
+        fetchPolicy: 'network-only',
+        context: { queryDeduplication: false },
+      })
+      .pipe(map(({ data }) => data!.meusMunicipios));
   }
 
   buscar(id: string): Observable<Imovel> {

@@ -3,9 +3,11 @@ import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { ProprietarioLogado } from '../sessao/sessao.guard.js';
 import { DadosImovelInput } from './dto/dados-imovel.input.js';
+import { FiltrosImovelInput } from './dto/filtros-imovel.input.js';
 import { Imovel } from './imovel.entity.js';
 import { ImovelNaoEncontrado } from './imovel.erros.js';
 import { ImovelService } from './imovel.service.js';
+import { Municipio } from './municipio.model.js';
 import { SituacaoImovel } from './situacao-imovel.enum.js';
 
 /** Um id fora do formato não existe, então recebe a mesma resposta de um id inexistente. */
@@ -25,8 +27,24 @@ export class ImovelResolver {
       defaultValue: SituacaoImovel.ATIVO,
     })
     situacao: SituacaoImovel,
+    @Args('filtros', { type: () => FiltrosImovelInput, nullable: true })
+    filtros?: FiltrosImovelInput,
   ): Promise<Imovel[]> {
-    return this.imovelService.listar(donoId, situacao);
+    return this.imovelService.listar(donoId, situacao, filtros ?? {});
+  }
+
+  @Query(() => [Municipio], {
+    description: 'Onde o proprietário logado tem imóvel, em ordem alfabética',
+  })
+  meusMunicipios(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
+    @Args('situacao', {
+      type: () => SituacaoImovel,
+      defaultValue: SituacaoImovel.ATIVO,
+    })
+    situacao: SituacaoImovel,
+  ): Promise<Municipio[]> {
+    return this.imovelService.listarMunicipios(donoId, situacao);
   }
 
   @Query(() => Imovel)

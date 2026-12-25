@@ -1,4 +1,5 @@
 import {
+  emCentavos,
   escreverDecimal,
   formatarCep,
   formatarDataHora,
@@ -19,6 +20,15 @@ describe('formato', () => {
     ['9999999999.99', 'R$ 9.999.999.999,99'],
   ])('CA04: mostra %s como %s', (valor, esperado) => {
     expect(comEspacoComum(formatarReais(valor))).toBe(esperado);
+  });
+
+  it.each([
+    ['1980', 198000n],
+    ['1980.5', 198050n],
+    ['0.05', 5n],
+    ['9999999999.99', 999999999999n],
+  ])('converte %s para centavos', (valor, esperado) => {
+    expect(emCentavos(valor)).toBe(esperado);
   });
 
   it('mostra decimal sem zeros à toa', () => {

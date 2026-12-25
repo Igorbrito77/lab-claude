@@ -1,6 +1,10 @@
 <article>
   @if (comLink()) {
-    <a class="foto" [routerLink]="['/imoveis', imovel().id]">
+    <a
+      class="foto"
+      [routerLink]="['/imoveis', imovel().id]"
+      [queryParamsHandling]="manterFiltros() ? 'preserve' : null"
+    >
       <img [src]="capa()" [alt]="descricaoDaCapa()" loading="lazy" />
     </a>
   } @else {

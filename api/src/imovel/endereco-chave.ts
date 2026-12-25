@@ -1,3 +1,5 @@
+import { normalizar } from '../comum/texto.js';
+
 export interface EnderecoComparavel {
   cep: string;
   logradouro: string;
@@ -19,13 +21,4 @@ export function montarEnderecoChave(endereco: EnderecoComparavel): string {
     normalizar(endereco.numero),
     normalizar(endereco.complemento ?? ''),
   ]);
-}
-
-function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, ' ');
 }

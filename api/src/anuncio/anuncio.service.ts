@@ -5,8 +5,11 @@ import {
   type FindOptionsSelect,
   type FindOptionsWhere,
 } from 'typeorm';
+import type { FiltrosImovelInput } from '../imovel/dto/filtros-imovel.input.js';
+import { type Escopo, FiltroService } from '../imovel/filtro.service.js';
 import { Imovel } from '../imovel/imovel.entity.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
+import type { Municipio } from '../imovel/municipio.model.js';
 import { CAMPOS_PUBLICOS, type Anuncio } from './anuncio.model.js';
 
 /** Nem do banco saem o complemento e o CEP. O dono vem só para calcular `meu`, e não é exposto. */
@@ -16,15 +19,22 @@ const COLUNAS: FindOptionsSelect<Imovel> = {
   fotos: { id: true, ordem: true },
 };
 
+const ANUNCIADOS: Escopo = { ativo: true };
+
 @Injectable()
 export class AnuncioService {
   constructor(
     @InjectRepository(Imovel) private readonly imoveis: Repository<Imovel>,
+    private readonly filtroService: FiltroService,
   ) {}
 
   /** Imóveis ativos de todos os proprietários. */
-  listar(): Promise<Anuncio[]> {
-    return this.consultar({});
+  async listar(filtros: FiltrosImovelInput): Promise<Anuncio[]> {
+    return this.consultar(await this.filtroService.montar(ANUNCIADOS, filtros));
+  }
+
+  listarMunicipios(): Promise<Municipio[]> {
+    return this.filtroService.listarMunicipios(ANUNCIADOS);
   }
 
   async buscar(id: string): Promise<Anuncio> {

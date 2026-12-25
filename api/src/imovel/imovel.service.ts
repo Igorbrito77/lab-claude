@@ -4,13 +4,16 @@ import { type EntityManager, Repository } from 'typeorm';
 import { violaUnicidade } from '../database/erros.js';
 import { FotoService, semFoto } from '../foto/foto.service.js';
 import type { DadosImovelInput } from './dto/dados-imovel.input.js';
+import type { FiltrosImovelInput } from './dto/filtros-imovel.input.js';
 import { montarEnderecoChave } from './endereco-chave.js';
+import { type Escopo, FiltroService } from './filtro.service.js';
 import { Imovel, UQ_ENDERECO_CHAVE } from './imovel.entity.js';
 import {
   EnderecoDuplicado,
   ImovelInativo,
   ImovelNaoEncontrado,
 } from './imovel.erros.js';
+import type { Municipio } from './municipio.model.js';
 import { SituacaoImovel } from './situacao-imovel.enum.js';
 
 /**
@@ -22,17 +25,27 @@ export class ImovelService {
   constructor(
     @InjectRepository(Imovel) private readonly imoveis: Repository<Imovel>,
     private readonly fotoService: FotoService,
+    private readonly filtroService: FiltroService,
   ) {}
 
-  listar(donoId: string, situacao: SituacaoImovel): Promise<Imovel[]> {
+  async listar(
+    donoId: string,
+    situacao: SituacaoImovel,
+    filtros: FiltrosImovelInput,
+  ): Promise<Imovel[]> {
     return this.imoveis.find({
-      where: {
-        proprietarioId: donoId,
-        ativo: situacao === SituacaoImovel.ATIVO,
-      },
+      where: await this.filtroService.montar(doDono(donoId, situacao), filtros),
       relations: { fotos: true },
       order: { criadoEm: 'DESC', id: 'DESC', fotos: { ordem: 'ASC' } },
     });
+  }
+
+  /** Municípios e bairros dos imóveis dele na situação pedida. */
+  listarMunicipios(
+    donoId: string,
+    situacao: SituacaoImovel,
+  ): Promise<Municipio[]> {
+    return this.filtroService.listarMunicipios(doDono(donoId, situacao));
   }
 
   async buscar(donoId: string, id: string): Promise<Imovel> {
@@ -151,3 +164,8 @@ export class ImovelService {
     }
   }
 }
+
+const doDono = (proprietarioId: string, situacao: SituacaoImovel): Escopo => ({
+  proprietarioId,
+  ativo: situacao === SituacaoImovel.ATIVO,
+});

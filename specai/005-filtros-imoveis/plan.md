@@ -1,6 +1,6 @@
 # Plano 005: Filtros nas listagens de imóveis
 
-Status: em planejamento
+Status: aprovado
 Spec: `specai/005-filtros-imoveis/spec.md`
 
 ## Antes de começar
@@ -70,45 +70,45 @@ Nenhuma rota nova.
 ### Fase 1: Filtros na API
 > Atende: RN03, RN04, RN05 (opções), RN07, RN08, RN09, RN10, RN11 (API), RN17, RN20
 
-- [ ] `api/src/comum/texto.ts`: `normalizar` sai de `endereco-chave.ts` sem mudar, porque as chaves já gravadas dependem dela
-- [ ] `api/src/comum/decimal.ts`: decimal em texto para centavos inteiros, com teste
-- [ ] `api/src/imovel/dto/filtros-imovel.input.ts`: o input e as regras entre campos, com teste
-- [ ] `api/src/imovel/municipio.model.ts` e `filtro.service.ts`: lista os municípios e monta o filtro da consulta (D2, D3), sempre dentro de um escopo recebido: ativos, ou dono e situação
-- [ ] `imovel/` e `anuncio/`: `filtros` nas duas consultas, e `meusMunicipios` e `municipiosAnunciados`. O filtro nunca substitui o dono nem o "ativo" da consulta
-- [ ] Testes e2e em `api/test/filtros.e2e-spec.ts`: CA04, CA05, CA06, CA14 e CA16, e a parte de API de CA02, CA03, CA07, CA08 e CA17
-- [ ] `api/test/sessao.e2e-spec.ts`: as duas consultas novas entram nas listas de públicas e de restritas
-- [ ] `api/schema.gql`: gerado, só para conferência
-- [ ] `./scripts/check.sh api` verde
+- [x] `api/src/comum/texto.ts`: `normalizar` sai de `endereco-chave.ts` sem mudar, porque as chaves já gravadas dependem dela
+- [x] `api/src/comum/decimal.ts`: decimal em texto para centavos inteiros, com teste
+- [x] `api/src/imovel/dto/filtros-imovel.input.ts`: o input e as regras entre campos, com teste
+- [x] `api/src/imovel/municipio.model.ts` e `filtro.service.ts`: lista os municípios e monta o filtro da consulta (D2, D3), sempre dentro de um escopo recebido: ativos, ou dono e situação
+- [x] `imovel/` e `anuncio/`: `filtros` nas duas consultas, e `meusMunicipios` e `municipiosAnunciados`. O filtro nunca substitui o dono nem o "ativo" da consulta
+- [x] Testes e2e em `api/test/filtros.e2e-spec.ts`: CA04, CA05, CA06, CA14 e CA16, e a parte de API de CA02, CA03, CA07, CA08 e CA17
+- [x] `api/test/sessao.e2e-spec.ts`: as duas consultas novas entram nas listas de públicas e de restritas
+- [x] `api/schema.gql`: gerado, só para conferência
+- [x] `./scripts/check.sh api` verde
 
 ### Fase 2: Filtros na listagem pública
 > Atende: RN01, RN02, RN05, RN06, RN11 (tela), RN12, RN13, RN14, RN15, RN16, RN18, RN19
 
-- [ ] `web/src/app/comum/filtros/filtros-da-url.ts`: lê e escreve os filtros no endereço, ignorando valor inválido (D4), com teste
-- [ ] `web/src/app/comum/filtros/filtros-imoveis.ts`: o componente, com os seis campos, os motivos de recusa, o botão "Filtros" do celular e "Limpar filtros" (D6, D7, D10)
-- [ ] `web/src/app/comum/formato.ts`: comparação de decimais em centavos inteiros, com teste
-- [ ] `web/src/app/anuncios/`: consulta com filtros, consulta de municípios, quantidade, lista vazia com e sem filtros, e cartões mantidos durante a troca (D8)
-- [ ] `cartao-imovel` e `detalhe-anuncio`: ida e volta com os filtros (D5)
-- [ ] Testes: CA01, CA02, CA03, CA07, CA08, CA09, CA10, CA11, CA12 e CA13; e a digitação do preço que não se perde (D6)
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/comum/filtros/filtros-da-url.ts`: lê e escreve os filtros no endereço, ignorando valor inválido (D4), com teste
+- [x] `web/src/app/comum/filtros/filtros-imoveis.ts`: o componente, com os seis campos (a conversão do texto fica em `campos-dos-filtros.ts`), os motivos de recusa, o botão "Filtros" do celular e "Limpar filtros" (D6, D7, D10)
+- [x] `web/src/app/comum/formato.ts`: comparação de decimais em centavos inteiros, com teste
+- [x] `web/src/app/anuncios/`: consulta com filtros, consulta de municípios, quantidade, lista vazia com e sem filtros, e cartões mantidos durante a troca (D8), em `comum/manter-enquanto-carrega.ts`
+- [x] `cartao-imovel` e `detalhe-anuncio`: ida e volta com os filtros (D5)
+- [x] Testes: CA01, CA02, CA03, CA07, CA08, CA09, CA10, CA11, CA12 e CA13; e a digitação do preço que não se perde (D6)
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 3: Filtros em "Meus imóveis"
 > Atende: RN12, RN13, RN14, RN15, RN16, RN20, RN21, RN22
 
-- [ ] `web/src/app/imoveis/`: consulta com filtros, `meusMunicipios`, e a situação lida do endereço (RN21)
-- [ ] `imoveis/lista/`: componente de filtros abaixo de "Ativos" e "Inativos"; quantidade; lista vazia com filtros diferente de "Nenhum imóvel ativo"; municípios recarregados depois de inativar ou reativar
-- [ ] `imoveis/formulario/` e `imoveis/candidatos/`: salvar, cancelar e voltar mantêm os filtros (D5)
-- [ ] Testes: CA17, CA18 e CA19. Os testes atuais da lista passam a responder também à consulta de municípios, e o que eles conferem não muda
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/imoveis/`: consulta com filtros, `meusMunicipios`, e a situação lida do endereço (RN21)
+- [x] `imoveis/lista/`: componente de filtros abaixo de "Ativos" e "Inativos"; quantidade; lista vazia com filtros diferente de "Nenhum imóvel ativo"; municípios recarregados depois de inativar ou reativar
+- [x] `imoveis/formulario/` e `imoveis/candidatos/`: salvar, cancelar e voltar mantêm os filtros (D5)
+- [x] Testes: CA17, CA18 e CA19. Os testes atuais da lista passam a responder também à consulta de municípios, e o que eles conferem não muda
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 4: Conferência final
 > Atende: o fluxo completo
 
-- [ ] No navegador, em um ambiente separado do seu, para não inativar nem alterar os seus imóveis: CA02, CA07, CA10, CA17 e CA18
-- [ ] CA15 nas duas listagens, com capturas em 1280 px, 768 px e 375 px
-- [ ] Só com o teclado, preencher e limpar os filtros
-- [ ] `specai/002-anuncio-imoveis/spec.md`: aviso no topo de que a 005 mudou a RN16 e a RN21
-- [ ] `README.md`: filtros na lista de features
-- [ ] `./scripts/check.sh` completo verde
+- [x] No navegador, em um ambiente separado do seu, para não inativar nem alterar os seus imóveis: CA02, CA07, CA10, CA17 e CA18
+- [x] CA15 nas duas listagens, com capturas em 1280 px, 768 px e 375 px
+- [x] Só com o teclado, preencher e limpar os filtros
+- [x] `specai/002-anuncio-imoveis/spec.md`: aviso no topo de que a 005 mudou a RN16 e a RN21
+- [x] `README.md`: filtros na lista de features
+- [x] `./scripts/check.sh` completo verde
 
 ## Onde cada critério é provado
 | Critério | API | Tela |
@@ -127,7 +127,7 @@ Nenhuma rota nova.
 - [ ] `revisor-invariantes`
 - [ ] `colhedor`
 
-Candidatos à colheita: filtros no endereço da página como fonte única (D4), comparação sem acentos na API (D2) e consulta nova que precisa entrar nas listas do `sessao.e2e-spec.ts`.
+Candidatos à colheita: argumento de resolver com `| null` faz o `ValidationPipe` ignorar o input em silêncio, recurso do Angular que mantém o erro enquanto recarrega, filtros no endereço da página como fonte única (D4), comparação sem acentos na API (D2) e consulta nova que precisa entrar nas listas do `sessao.e2e-spec.ts`.
 
 Ressalvas aceitas:
 -

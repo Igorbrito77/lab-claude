@@ -4,10 +4,10 @@
   <p>Carregando imóvel...</p>
 } @else if (erroAoAbrir()) {
   <p role="alert" class="erro">{{ erroAoAbrir() }}</p>
-  <a class="botao" routerLink="/meus-imoveis">Voltar para a lista</a>
+  <a class="botao" routerLink="/meus-imoveis" queryParamsHandling="preserve">Voltar para a lista</a>
 } @else if (inativo()) {
   <p role="alert">Este imóvel está inativo. Reative-o na lista de inativos antes de editar.</p>
-  <a class="botao" routerLink="/meus-imoveis">Voltar para a lista</a>
+  <a class="botao" routerLink="/meus-imoveis" queryParamsHandling="preserve">Voltar para a lista</a>
 } @else {
   <form [formRoot]="formulario">
     <app-campo class="terco" rotulo="Tipo" [campo]="formulario.tipo">
@@ -88,7 +88,7 @@
       <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
         {{ formulario().submitting() ? 'Salvando...' : 'Salvar' }}
       </button>
-      <a class="botao" routerLink="/meus-imoveis">Cancelar</a>
+      <a class="botao" routerLink="/meus-imoveis" queryParamsHandling="preserve">Cancelar</a>
     </div>
   </form>
 }
