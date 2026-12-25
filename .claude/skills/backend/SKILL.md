@@ -31,8 +31,7 @@ https://docs.nestjs.com/llms.txt em vez de responder de memória.
    (`api/src/notificacao/notificacao.service.ts`).
 8. Texto do usuário em `LIKE` ou `ILIKE` SEMPRE tem `\`, `%` e `_` escapados com `\`, inclusive no `ILike()`
    do TypeORM, que evita injection mas não escapa curinga. Escape, não apague: apagar faz a busca não achar
-   o que a pessoa digitou. A primeira busca por texto cria a função em `api/src/comum/texto.ts`, com teste
-   para os três caracteres.
+   o que a pessoa digitou. Use `contendo`, de `api/src/comum/texto.ts`.
 9. Consulta ou gravação de dado privado do proprietário SEMPRE leva o `donoId` do login na própria condição,
    ou na do registro pai conferido antes na mesma transação. Id que vem do cliente só restringe, nunca amplia,
    e o de outro dono recebe a mesma resposta de um que não existe (`api/src/imovel/imovel.service.ts`).
@@ -64,3 +63,6 @@ Leia [escala.md](escala.md) antes de criar ou alterar listagem, filtro, contagem
    (`api/src/interesse/interesse.service.ts`).
 7. O TypeORM 1 lança erro com `undefined` ou `null` em uma condição `where`. Monte a condição só com o que
    existe (`api/src/imovel/filtro.service.ts`); para buscar nulo, use `IsNull()`.
+8. Busca que ignora acentos usa `normalizadoNoBanco` (`api/src/comum/texto.ts`) dos dois lados, na coluna e no
+   parâmetro: `\p{M}` e `\s` do JavaScript não têm o mesmo alcance no Postgres, e normalizar um lado na API
+   esconderia nomes. Ao mudar, teste escrita não latina e espaço U+00A0 (`api/test/texto.e2e-spec.ts`).

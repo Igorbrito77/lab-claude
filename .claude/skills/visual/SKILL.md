@@ -54,6 +54,9 @@ Procure aqui antes de criar outra.
 | `.filtros` | Painel de filtros de listagem, com `.rotulo` em cada campo. Após o `.topo`, fica metade sobre a foto |
 | `.resumo` | Quantidade e "Limpar filtros". Irmão logo depois do `.filtros`: o estilo depende disso |
 | `.etiqueta` | Marca curta de estado, como "Inativo". Com `.nova`, o que a pessoa ainda não viu |
+| `app-paginacao` | Controles de página, abaixo da lista. Só avisa a escolhida: quem guarda e consulta é a tela |
+| `levarAte` (`comum/levar-ate.ts`) | Ao mudar de página, leva tela e foco ao texto do `.resumo`, com `tabindex="-1"` |
+| `descreverPosicao` (`comum/paginacao/pagina.ts`) | " · página 2 de 3" depois da quantidade |
 
 ## Medidas
 - Conteúdo com no máximo `70rem`, que o `<main>` já garante. Formulário e texto corrido, `48rem`.
@@ -99,6 +102,9 @@ O `check.sh` não vê aparência: os testes rodam em jsdom, que não calcula lay
    cima da lista de notificações.
 5. Para mudar o fundo de um `<select>`, use `background-color`. Com `background`, a seta some.
 6. Tela sem cabeçalho não basta existir: inclua o seletor dela no `:host:has(...)` de `app.scss`.
-7. Botão ou link que some depois do clique, como "Limpar filtros" ou "Tentar de novo", leva o foco junto.
-   Mova o foco para um texto que fica, com `tabindex="-1"` (`web/src/app/candidatos/candidatos.ts`).
+7. Botão ou link que some depois do clique, como "Limpar filtros" ou "Tentar de novo", leva o foco junto; o
+   que fica desabilitado, como "Próxima" na última página, também o perde. Mova o foco para um texto
+   que fica, com `tabindex="-1"` (`web/src/app/candidatos/candidatos.ts`).
 8. Item novo no menu muda a conta de larguras do cabeçalho em `app.scss`. Confira também 320, 768 e 960 px.
+9. O `.filtros` em grade alinha os campos pela base. Aviso de falha dentro dele ganha linha própria, senão os
+   desalinha (`.falha`, em `web/src/app/candidatos/candidatos.scss`).

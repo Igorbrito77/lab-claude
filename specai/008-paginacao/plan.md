@@ -170,7 +170,7 @@ Cada fase entrega API e tela juntas, porque o formato da resposta muda. Assim a 
 ## Verificação e colheita
 - [x] `revisor-aceite`
 - [x] `revisor-invariantes`
-- [ ] `colhedor`
+- [x] `colhedor`
 
 Candidatos à colheita: a armadilha 3 da skill `frontend`, que manda filtrar no navegador e passa a ter a visita como saída (D5); o exemplo da armadilha 4, que cita código que sai na fase 4; `app-paginacao` nas peças da skill `visual`; as pendências do `escala.md` que esta feature resolve; e, na receita "Limite" dele, que com `take` a coluna da ordem precisa estar no `select`, senão a consulta falha.
 
