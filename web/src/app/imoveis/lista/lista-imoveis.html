@@ -22,7 +22,7 @@
   [filtros]="url.filtros()"
   [municipios]="municipios.hasValue() ? municipios.value() : []"
   [falhaNosMunicipios]="!!municipios.error()"
-  [encontrados]="exibidos()?.length ?? null"
+  [encontrados]="exibidos() ?? null"
   (mudou)="filtrar($event)"
 />
 
@@ -35,9 +35,9 @@
   <p role="alert" class="mensagem erro">Não foi possível carregar os imóveis.</p>
   <button type="button" class="botao" (click)="imoveis.reload()">Tentar de novo</button>
 } @else if (exibidos(); as lista) {
-  @if (lista.length) {
+  @if (lista.itens.length) {
     <ul class="cartoes" [attr.aria-busy]="imoveis.isLoading()">
-      @for (imovel of lista; track imovel.id) {
+      @for (imovel of lista.itens; track imovel.id) {
         <li>
           <app-cartao-imovel [imovel]="imovel" [comLink]="imovel.ativo">
             <p class="endereco">
@@ -107,6 +107,14 @@
         </li>
       }
     </ul>
+    <app-paginacao
+      [pagina]="lista.pagina"
+      [paginas]="lista.paginas"
+      (mudou)="mudarPagina($event)"
+    />
+  } @else if (lista.total && imoveis.isLoading()) {
+    <!-- Saiu o único da última página, e a anterior está a caminho. -->
+    <p>Carregando imóveis...</p>
   } @else if (url.algum()) {
     <p class="vazio">Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
   } @else if (situacao() === 'ATIVO') {

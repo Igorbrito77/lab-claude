@@ -2,6 +2,9 @@
 
 Status: aprovada
 
+> Alterada em parte pela [spec 008](../008-paginacao/spec.md): a tela mostra 10 candidatos por página (RN02), e abrir
+> "Candidatos" desconta do sino só os pedidos mostrados (P2).
+
 ## Motivação
 Quem tem vários imóveis precisa abrir os candidatos de um por um para saber quem quer alugar. O único lugar que junta
 todos é o sino, que mostra só os 20 pedidos mais recentes, sem telefone, e-mail nem mensagem. E a tela de candidatos é

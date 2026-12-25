@@ -1,4 +1,5 @@
 import { ObjectType, PickType } from '@nestjs/graphql';
+import { PaginaDe } from '../comum/pagina.js';
 import { Imovel } from '../imovel/imovel.entity.js';
 
 /**
@@ -22,3 +23,6 @@ export const CAMPOS_PUBLICOS = [
 
 @ObjectType({ description: 'Imóvel ativo, como o visitante vê' })
 export class Anuncio extends PickType(Imovel, CAMPOS_PUBLICOS) {}
+
+@ObjectType()
+export class PaginaDeAnuncios extends PaginaDe(Anuncio) {}

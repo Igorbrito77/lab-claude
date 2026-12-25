@@ -18,7 +18,7 @@ const CADASTRAR = `mutation ($dados: DadosImovelInput!) {
   cadastrarImovel(dados: $dados) { ${CAMPOS} }
 }`;
 const LISTAR = `query ($situacao: SituacaoImovel) {
-  meusImoveis(situacao: $situacao) { ${CAMPOS} }
+  meusImoveis(situacao: $situacao) { itens { ${CAMPOS} } }
 }`;
 const EDITAR = `mutation ($id: ID!, $dados: DadosImovelInput!) {
   editarImovel(id: $id, dados: $dados) { ${CAMPOS} }
@@ -83,13 +83,13 @@ describe('Imóvel (e2e)', () => {
   }
 
   async function listar(situacao?: string): Promise<Imovel[]> {
-    const { data, errors } = await enviar<{ meusImoveis: Imovel[] }>(
+    const { data, errors } = await enviar<{ meusImoveis: { itens: Imovel[] } }>(
       app,
       LISTAR,
       { situacao },
     );
     expect(errors).toBeUndefined();
-    return data!.meusImoveis;
+    return data!.meusImoveis.itens;
   }
 
   /** Mantém as fotos que o imóvel já tem, salvo se a mudança trouxer outras. */
@@ -405,7 +405,7 @@ describe('Imóvel (e2e)', () => {
     it('CA22: cada um lista só os seus', async () => {
       const daAna = await cadastrado({ numero: '1' });
       const { data: doBeto } = await cadastrar({ numero: '2' }, beto);
-      const { data } = await enviarComo<{ meusImoveis: Imovel[] }>(
+      const { data } = await enviarComo<{ meusImoveis: { itens: Imovel[] } }>(
         app,
         LISTAR,
         {},
@@ -413,7 +413,7 @@ describe('Imóvel (e2e)', () => {
       );
 
       expect(await listar()).toEqual([daAna]);
-      expect(data!.meusImoveis).toEqual([doBeto!.cadastrarImovel]);
+      expect(data!.meusImoveis.itens).toEqual([doBeto!.cadastrarImovel]);
     });
 
     it.each([false, true])(

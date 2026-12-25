@@ -8,6 +8,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { PaginaArgs } from '../comum/pagina.js';
 import { FiltrosImovelInput } from '../imovel/dto/filtros-imovel.input.js';
 import type { Imovel } from '../imovel/imovel.entity.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
@@ -18,7 +19,7 @@ import { lerToken } from '../sessao/cookie.js';
 import type { ContextoGraphql } from '../sessao/requisicao.js';
 import { Publico } from '../sessao/sessao.guard.js';
 import { SessaoService } from '../sessao/sessao.service.js';
-import { Anuncio } from './anuncio.model.js';
+import { Anuncio, PaginaDeAnuncios } from './anuncio.model.js';
 import { AnuncioService } from './anuncio.service.js';
 
 const idDeAnuncio = new ParseUUIDPipe({
@@ -34,12 +35,15 @@ export class AnuncioResolver {
     private readonly sessaoService: SessaoService,
   ) {}
 
-  @Query(() => [Anuncio], { description: 'Do cadastro mais recente ao antigo' })
+  @Query(() => PaginaDeAnuncios, {
+    description: 'Do cadastro mais recente ao antigo, 16 por página',
+  })
   anuncios(
+    @Args() { pagina }: PaginaArgs,
     @Args('filtros', { type: () => FiltrosImovelInput, nullable: true })
     filtros?: FiltrosImovelInput,
-  ): Promise<Anuncio[]> {
-    return this.anuncioService.listar(filtros ?? {});
+  ): Promise<PaginaDeAnuncios> {
+    return this.anuncioService.listar(filtros ?? {}, pagina);
   }
 
   @Query(() => [Municipio], {

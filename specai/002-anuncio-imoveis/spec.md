@@ -14,6 +14,9 @@ Status: aprovada
 >
 > Alterada em parte pela [spec 007](../007-central-candidatos/spec.md): os candidatos de todos os imóveis ficam em uma
 > tela só (RN26), e "Meus imóveis" mostra quantos cada um tem (RN21).
+>
+> Alterada em parte pela [spec 008](../008-paginacao/spec.md): as duas listagens mostram 16 imóveis por página (RN16 e
+> RN21), e os dados de exemplo ganham mais dois proprietários (RN33).
 
 ## Motivação
 Hoje qualquer pessoa que abre a aplicação pode cadastrar e alterar imóveis, e quem quer alugar não tem o que

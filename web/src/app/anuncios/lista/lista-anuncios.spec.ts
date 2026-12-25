@@ -1,9 +1,12 @@
+import { Location } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { Filtros } from '../../comum/filtros/filtros-da-url';
+import { Posicao } from '../../comum/paginacao/pagina';
+import { emPagina } from '../../comum/paginacao/pagina.exemplo';
 import { ANUNCIO_ABERTO as EXEMPLO } from '../../imoveis/imovel.exemplo';
 import { Municipio } from '../../imoveis/imovel.model';
 import { Proprietario } from '../../sessao/sessao.query';
@@ -64,7 +67,9 @@ describe('ListaAnuncios', () => {
   const opcoes = (rotulo: string) =>
     [...campo<HTMLSelectElement>(rotulo).options].map((opcao) => opcao.text.trim());
   const botao = (rotulo: string) =>
-    [...tela().querySelectorAll('button')].find((b) => b.textContent!.trim() === rotulo);
+    [...tela().querySelectorAll('button')].find(
+      (b) => (b.getAttribute('aria-label') ?? b.textContent!.trim()) === rotulo,
+    );
 
   function escolher(rotulo: string, opcao: string): void {
     const select = campo<HTMLSelectElement>(rotulo);
@@ -83,12 +88,17 @@ describe('ListaAnuncios', () => {
     navegador.detectChanges();
   }
 
-  /** Responde ao pedido em aberto, conferindo com quais filtros ele foi feito. */
-  const responder = (filtros: Filtros, anuncios: object[]) =>
+  /** Responde ao pedido em aberto, conferindo com quais filtros e para qual página ele foi feito. */
+  const responder = (
+    filtros: Filtros,
+    anuncios: object[],
+    posicao: Partial<Posicao> = {},
+    pedida = posicao.pagina ?? 1,
+  ) =>
     ate(() => {
       const pedido = api.expectOne(ANUNCIOS);
-      expect(pedido.operation.variables).toEqual({ filtros });
-      pedido.flushData({ anuncios });
+      expect(pedido.operation.variables).toEqual({ filtros, pagina: pedida });
+      pedido.flushData({ anuncios: emPagina(anuncios, posicao) });
     });
   const responderMunicipios = () =>
     ate(() => api.expectOne(MUNICIPIOS_ANUNCIADOS).flushData({ municipiosAnunciados: MUNICIPIOS }));
@@ -98,9 +108,11 @@ describe('ListaAnuncios', () => {
     consulta = '',
     filtros: Filtros = {},
     anuncios: object[] = [SAO_PAULO, RIO],
+    posicao: Partial<Posicao> = {},
+    pedida?: number,
   ): Promise<void> {
     await navegador.navigateByUrl(`/imoveis${consulta}`);
-    await responder(filtros, anuncios);
+    await responder(filtros, anuncios, posicao, pedida);
     await responderMunicipios();
     await ate(() => expect(texto()).not.toContain('Carregando'));
     expect(cartoes()).toBe(anuncios.length);
@@ -144,6 +156,108 @@ describe('ListaAnuncios', () => {
     expect(texto()).not.toContain('Não foi possível');
     await responder({}, [EXEMPLO]);
     await ate(() => expect(texto()).toContain('Centro'));
+  });
+
+  describe('páginas (spec 008)', () => {
+    const resumo = () => tela().querySelector('[role=status]')!;
+    const DE_TRES = { total: 40, paginas: 3 };
+    // O jsdom não tem rolagem.
+    const rolar = vi.fn<() => void>();
+    beforeEach(() => {
+      rolar.mockClear();
+      Element.prototype.scrollIntoView = rolar;
+      document.body.append(tela());
+    });
+    afterEach(() => tela().remove());
+
+    it('CA02: com uma página só, não há controles nem menção à página', async () => {
+      await abrir();
+      expect(tela().querySelector('nav')).toBeNull();
+      expect(resumo().textContent).toBe('2 imóveis encontrados');
+    });
+
+    it('CA03: mudar de página leva o foco ao começo da lista, que diz onde ela está', async () => {
+      await abrir('', {}, [SAO_PAULO], DE_TRES);
+      expect(resumo().textContent).toBe('40 imóveis encontrados · página 1 de 3');
+
+      botao('Próxima')!.click();
+      expect(document.activeElement).toBe(resumo());
+      expect(rolar).toHaveBeenCalledOnce();
+      // Os cartões de antes ficam na tela até a resposta (RN17).
+      expect(cartoes()).toBe(1);
+      await responder({}, [RIO, SAO_PAULO], { ...DE_TRES, pagina: 2 });
+
+      await ate(() => expect(resumo().textContent).toBe('40 imóveis encontrados · página 2 de 3'));
+      expect(cartoes()).toBe(2);
+      expect(endereco()).toBe('/imoveis?pagina=2');
+    });
+
+    it('CA04: mudar o filtro volta à página 1', async () => {
+      await abrir('?pagina=3', {}, [RIO], { ...DE_TRES, pagina: 3 });
+      escolher('Tipo', 'Apartamento');
+      await responder({ tipo: 'APARTAMENTO' }, [SAO_PAULO]);
+
+      await ate(() => expect(resumo().textContent).toBe('1 imóvel encontrado'));
+      expect(endereco()).toBe('/imoveis?tipo=APARTAMENTO');
+    });
+
+    it('CA05: o endereço guarda a página, e voltar retorna à anterior', async () => {
+      // No sistema, é o próprio roteador que liga isto ao começar.
+      TestBed.inject(Router).setUpLocationChangeListener();
+      const filtros: Filtros = { tipo: 'APARTAMENTO' };
+      await abrir('?tipo=APARTAMENTO', filtros, [SAO_PAULO], DE_TRES);
+      botao('Próxima')!.click();
+      await responder(filtros, [RIO], { ...DE_TRES, pagina: 2 });
+
+      await ate(() =>
+        expect(tela().querySelector('a.foto')!.getAttribute('href')).toBe(
+          '/imoveis/rio?tipo=APARTAMENTO&pagina=2',
+        ),
+      );
+      expect(endereco()).toBe('/imoveis?tipo=APARTAMENTO&pagina=2');
+      TestBed.inject(Location).back();
+      await responder(filtros, [SAO_PAULO], DE_TRES);
+      await ate(() => expect(resumo().textContent).toContain('página 1 de 3'));
+      expect(endereco()).toBe('/imoveis?tipo=APARTAMENTO');
+    });
+
+    it.each(['abc', '0', '-1', '1.5'])(
+      'CA06: a página "%s" do endereço vale como a primeira',
+      async (pagina) => {
+        await abrir(`?pagina=${pagina}`, {}, [SAO_PAULO], DE_TRES);
+        expect(resumo().textContent).toContain('página 1 de 3');
+      },
+    );
+
+    it.each([
+      ['99', 99],
+      // Passa do que cabe no `Int` da API.
+      ['99999999999', 2147483647],
+    ])(
+      'CA06: a página "%s", depois da última, vira a última no endereço',
+      async (pagina, pedida) => {
+        await abrir(`?pagina=${pagina}`, {}, [RIO], { ...DE_TRES, pagina: 3 }, pedida);
+        await responder({}, [RIO], { ...DE_TRES, pagina: 3 });
+
+        await ate(() => expect(endereco()).toBe('/imoveis?pagina=3'));
+        expect(resumo().textContent).toContain('página 3 de 3');
+        // Abrir um link não é mudar de página: o foco fica onde estava.
+        expect(rolar).not.toHaveBeenCalled();
+      },
+    );
+
+    it('CA15: falha ao mudar de página avisa, e tentar de novo mantém a página e o filtro', async () => {
+      const filtros: Filtros = { tipo: 'APARTAMENTO' };
+      await abrir('?tipo=APARTAMENTO', filtros, [SAO_PAULO], DE_TRES);
+      botao('Página 2')!.click();
+      await ate(() => api.expectOne(ANUNCIOS).networkError(new Error('sem conexão')));
+      await ate(() => expect(texto()).toContain('Não foi possível carregar os imóveis.'));
+      expect(endereco()).toBe('/imoveis?tipo=APARTAMENTO&pagina=2');
+
+      botao('Tentar de novo')!.click();
+      await responder(filtros, [RIO], { ...DE_TRES, pagina: 2 });
+      await ate(() => expect(resumo().textContent).toContain('página 2 de 3'));
+    });
   });
 
   describe('filtros (spec 005)', () => {

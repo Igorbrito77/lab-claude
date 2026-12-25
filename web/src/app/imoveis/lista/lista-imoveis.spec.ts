@@ -3,6 +3,8 @@ import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { CANDIDATOS_POR_IMOVEL } from '../../candidatos/candidatos.query';
 import { Filtros } from '../../comum/filtros/filtros-da-url';
+import { Posicao } from '../../comum/paginacao/pagina';
+import { emPagina } from '../../comum/paginacao/pagina.exemplo';
 import { IMOVEL } from '../imovel.exemplo';
 import { Imovel, Municipio, SituacaoImovel } from '../imovel.model';
 import { INATIVAR_IMOVEL, REATIVAR_IMOVEL } from '../imoveis.mutation';
@@ -56,16 +58,18 @@ describe('ListaImoveis', () => {
     fixture.detectChanges();
   }
 
-  /** Responde ao pedido de lista em aberto, conferindo a situação e os filtros pedidos. */
+  /** Responde ao pedido de lista em aberto, conferindo a situação, os filtros e a página pedidos. */
   async function responderLista(
     situacao: SituacaoImovel,
     imoveis: Imovel[],
     filtros: Filtros = {},
+    posicao: Partial<Posicao> = {},
+    pedida = posicao.pagina ?? 1,
   ): Promise<void> {
     await ate(() => {
       const pedido = api.expectOne(MEUS_IMOVEIS);
-      expect(pedido.operation.variables).toEqual({ situacao, filtros });
-      pedido.flushData({ meusImoveis: imoveis });
+      expect(pedido.operation.variables).toEqual({ situacao, filtros, pagina: pedida });
+      pedido.flushData({ meusImoveis: emPagina(imoveis, posicao) });
     });
     await ate(() => expect(texto()).not.toContain('Carregando'));
   }
@@ -168,6 +172,8 @@ describe('ListaImoveis', () => {
     await ate(() => expect(cartoes()).toBe(1));
     expect(texto()).toContain('Imóvel inativado.');
     expect(texto()).toContain('Rua São João, 20');
+    await responderLista('ATIVO', [{ ...IMOVEL, id: 'b2', numero: '20' }]);
+    expect(cartoes()).toBe(1);
   });
 
   it('CA12: cancelar mantém o imóvel ativo e não chama a API', async () => {
@@ -198,6 +204,7 @@ describe('ListaImoveis', () => {
 
     await ate(() => expect(texto()).toContain('Nenhum imóvel inativo.'));
     expect(texto()).toContain('Imóvel reativado.');
+    await responderLista('INATIVO', []);
   });
 
   it('não some com o imóvel se a lista foi trocada durante o envio', async () => {
@@ -232,20 +239,105 @@ describe('ListaImoveis', () => {
     expect(cartoes()).toBe(1);
   });
 
+  const endereco = () => decodeURIComponent(TestBed.inject(Router).url);
+
+  /** Abre a tela já com filtros ou página no endereço, como quem recarrega ou volta. */
+  async function reabrir(consulta: string): Promise<void> {
+    api.match(MEUS_IMOVEIS);
+    api.match(MEUS_MUNICIPIOS);
+    fixture.destroy();
+    await TestBed.inject(Router).navigateByUrl(consulta);
+    fixture = TestBed.createComponent(ListaImoveis);
+    fixture.detectChanges();
+  }
+
+  describe('páginas (spec 008)', () => {
+    const resumo = () => tela().querySelector('app-filtros-imoveis [role=status]')!;
+    const numerados = (primeiro: number, quantidade: number) =>
+      Array.from({ length: quantidade }, (_, indice) => ({
+        ...IMOVEL,
+        id: `n${primeiro + indice}`,
+        numero: String(primeiro + indice),
+      }));
+    const DUAS = { total: 17, paginas: 2 };
+
+    async function inativarPrimeiro(id: string): Promise<void> {
+      clicar('Inativar');
+      clicar('Confirmar');
+      const pedido = api.expectOne(INATIVAR_IMOVEL);
+      expect(pedido.operation.variables).toEqual({ id });
+      pedido.flushData({ inativarImovel: { ...IMOVEL, id, ativo: false } });
+    }
+
+    beforeEach(() => {
+      // O jsdom não tem rolagem.
+      Element.prototype.scrollIntoView = vi.fn<() => void>();
+    });
+
+    it('CA07: ao inativar na página 1, o cartão sai na hora e o seguinte ocupa a vaga', async () => {
+      await responderLista('ATIVO', numerados(1, 16), {}, DUAS);
+      expect(resumo().textContent).toBe('17 imóveis encontrados · página 1 de 2');
+      await inativarPrimeiro('n1');
+
+      await ate(() => expect(cartoes()).toBe(15));
+      await responderLista('ATIVO', numerados(2, 16), {}, { total: 16 });
+      await ate(() => expect(cartoes()).toBe(16));
+      expect(texto()).toContain('Rua São João, 17');
+      expect(resumo().textContent).toBe('16 imóveis encontrados');
+    });
+
+    it('CA07: ao inativar o único da página 2, volta a mostrar a 1', async () => {
+      await reabrir('/?pagina=2');
+      await responderLista('ATIVO', numerados(17, 1), {}, { ...DUAS, pagina: 2 });
+      await inativarPrimeiro('n17');
+
+      // Nem por um instante diz que não há imóvel.
+      await ate(() => expect(texto()).toContain('Imóvel inativado.'));
+      expect(texto()).toContain('Carregando imóveis');
+      expect(texto()).not.toContain('Nenhum imóvel');
+      await responderLista('ATIVO', numerados(1, 16), {}, { total: 16 }, 2);
+      await responderLista('ATIVO', numerados(1, 16));
+      await ate(() => expect(endereco()).toBe('/'));
+      expect(cartoes()).toBe(16);
+    });
+
+    it('CA04 e CA05: "Inativos" volta à página 1, e editar guarda a página', async () => {
+      await reabrir('/?pagina=2');
+      await responderLista('ATIVO', numerados(17, 1), {}, { ...DUAS, pagina: 2 });
+      expect(botao('Editar')!.getAttribute('href')).toBe('/meus-imoveis/n17/editar?pagina=2');
+
+      clicar('Inativos');
+      await responderLista('INATIVO', []);
+      await ate(() => expect(endereco()).toBe('/?situacao=INATIVO'));
+    });
+
+    it('CA15: falha ao mudar de página avisa, e tentar de novo mantém a página e o filtro', async () => {
+      const filtros: Filtros = { tipo: 'APARTAMENTO' };
+      await reabrir('/?tipo=APARTAMENTO');
+      await responderLista('ATIVO', numerados(1, 16), filtros, DUAS);
+      clicar('Próxima');
+      await ate(() => api.expectOne(MEUS_IMOVEIS).networkError(new Error('sem conexão')));
+      await ate(() => expect(texto()).toContain('Não foi possível carregar os imóveis.'));
+
+      clicar('Tentar de novo');
+      await responderLista('ATIVO', numerados(17, 1), filtros, { ...DUAS, pagina: 2 });
+      await ate(() => expect(resumo().textContent).toContain('página 2 de 2'));
+      expect(endereco()).toBe('/?tipo=APARTAMENTO&pagina=2');
+    });
+
+    it('mudar de página fecha a pergunta de inativação', async () => {
+      await responderLista('ATIVO', numerados(1, 16), {}, DUAS);
+      clicar('Inativar');
+      clicar('Próxima');
+      await responderLista('ATIVO', numerados(17, 1), {}, { ...DUAS, pagina: 2 });
+      await ate(() => expect(cartoes()).toBe(1));
+      expect(texto()).not.toContain('Inativar este imóvel?');
+    });
+  });
+
   describe('filtros (spec 005)', () => {
     const SP: Municipio = { cidade: 'São Paulo', uf: 'SP', bairros: ['Centro'] };
     const RIO: Municipio = { cidade: 'Rio de Janeiro', uf: 'RJ', bairros: ['Lapa'] };
-    const endereco = () => decodeURIComponent(TestBed.inject(Router).url);
-
-    /** Abre a tela já com filtros no endereço, como quem recarrega ou volta. */
-    async function reabrir(consulta: string): Promise<void> {
-      api.match(MEUS_IMOVEIS);
-      api.match(MEUS_MUNICIPIOS);
-      fixture.destroy();
-      await TestBed.inject(Router).navigateByUrl(consulta);
-      fixture = TestBed.createComponent(ListaImoveis);
-      fixture.detectChanges();
-    }
 
     const responderMunicipios = (situacao: SituacaoImovel, municipios: Municipio[]) =>
       ate(() => {
@@ -327,6 +419,7 @@ describe('ListaImoveis', () => {
       await responderMunicipios('ATIVO', [RIO]);
       await ate(() => expect(texto()).toContain('Nenhum imóvel atende aos filtros'));
       expect(texto()).toContain('Imóvel inativado.');
+      await responderLista('ATIVO', [], filtros);
 
       clicar('Limpar filtros');
       await responderLista('ATIVO', [{ ...IMOVEL, id: 'rio' }]);

@@ -19,7 +19,7 @@ import {
 
 const EU = '{ eu { id nome } }';
 const SAIR = 'mutation { sair }';
-const MEUS_IMOVEIS = '{ meusImoveis { id } }';
+const MEUS_IMOVEIS = '{ meusImoveis { total } }';
 const DADOS = `{ tipo: CASA, cep: "01000000", logradouro: "Rua A", numero: "1",
   bairro: "Centro", cidade: "São Paulo", uf: "SP", valorAluguel: "1000", fotos: [] }`;
 const ID = '"00000000-0000-4000-8000-000000000000"';
@@ -29,7 +29,8 @@ const DO_PROPRIETARIO = {
   meusImoveis: MEUS_IMOVEIS,
   meusMunicipios: '{ meusMunicipios { cidade } }',
   meuImovel: `{ meuImovel(id: ${ID}) { id } }`,
-  candidatos: '{ candidatos { id } }',
+  candidatos: '{ candidatos { total } }',
+  imoveisComCandidatos: '{ imoveisComCandidatos { id } }',
   candidatosPorImovel: '{ candidatosPorImovel { total } }',
   cadastrarImovel: `mutation { cadastrarImovel(dados: ${DADOS}) { id } }`,
   editarImovel: `mutation { editarImovel(id: ${ID}, dados: ${DADOS}) { id } }`,

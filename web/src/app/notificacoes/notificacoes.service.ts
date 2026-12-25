@@ -37,9 +37,6 @@ export class NotificacoesService {
   readonly naoLidas = this.contagem.asReadonly();
 
   private readonly leitura = new Subject<void>();
-  private readonly pedido = new Subject<void>();
-  /** Avisa a tela de candidatos, quando já está aberta, que a pessoa quer ver a lista atual. */
-  readonly candidatosPedidos = this.pedido.asObservable();
 
   constructor() {
     toObservable(inject(SessaoService).proprietario)
@@ -71,10 +68,6 @@ export class NotificacoesService {
       },
       error: () => undefined,
     });
-  }
-
-  pedirCandidatosDeNovo(): void {
-    this.pedido.next();
   }
 
   /** Uma consulta por vez. Com a aba escondida não pergunta, e ao voltar pergunta na hora. */

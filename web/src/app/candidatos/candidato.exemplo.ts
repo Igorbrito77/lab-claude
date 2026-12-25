@@ -45,7 +45,7 @@ export const RITA: CandidatoDaApi = {
   email: 'rita@example.com',
   mensagem: null,
   criadoEm: '2026-12-25T14:20:00.000Z',
-  lido: true,
+  novo: false,
   imovel: CASA,
 };
 
@@ -57,7 +57,7 @@ export const JOSE: CandidatoDaApi = {
   email: 'jose@example.com',
   mensagem: 'Aceita gato?',
   criadoEm: '2026-12-24T09:05:00.000Z',
-  lido: true,
+  novo: false,
   imovel: CASA,
 };
 

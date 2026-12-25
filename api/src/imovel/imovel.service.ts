@@ -1,12 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type EntityManager, Repository } from 'typeorm';
+import { paginar } from '../comum/pagina.js';
 import { violaUnicidade } from '../database/erros.js';
 import { FotoService, semFoto } from '../foto/foto.service.js';
+import { ordenarFotos } from '../foto/ordenar-fotos.js';
 import type { DadosImovelInput } from './dto/dados-imovel.input.js';
 import type { FiltrosImovelInput } from './dto/filtros-imovel.input.js';
 import { montarEnderecoChave } from './endereco-chave.js';
 import { type Escopo, FiltroService } from './filtro.service.js';
+import { IMOVEIS_POR_PAGINA } from './imoveis-por-pagina.js';
 import { Imovel, UQ_ENDERECO_CHAVE } from './imovel.entity.js';
 import {
   EnderecoDuplicado,
@@ -14,6 +17,7 @@ import {
   ImovelNaoEncontrado,
 } from './imovel.erros.js';
 import type { Municipio } from './municipio.model.js';
+import type { PaginaDeImoveis } from './pagina-de-imoveis.model.js';
 import { SituacaoImovel } from './situacao-imovel.enum.js';
 
 /**
@@ -32,12 +36,24 @@ export class ImovelService {
     donoId: string,
     situacao: SituacaoImovel,
     filtros: FiltrosImovelInput,
-  ): Promise<Imovel[]> {
-    return this.imoveis.find({
-      where: await this.filtroService.montar(doDono(donoId, situacao), filtros),
-      relations: { fotos: true },
-      order: { criadoEm: 'DESC', id: 'DESC', fotos: { ordem: 'ASC' } },
-    });
+    pagina: number,
+  ): Promise<PaginaDeImoveis> {
+    const escopo = doDono(donoId, situacao);
+    const where = await this.filtroService.montar(escopo, filtros);
+    return paginar(
+      pagina,
+      IMOVEIS_POR_PAGINA,
+      () => this.imoveis.countBy(where),
+      async (trecho) =>
+        ordenarFotos(
+          await this.imoveis.find({
+            where,
+            relations: { fotos: true },
+            order: { criadoEm: 'DESC', id: 'DESC' },
+            ...trecho,
+          }),
+        ),
+    );
   }
 
   /** Municípios e bairros dos imóveis dele na situação pedida. */

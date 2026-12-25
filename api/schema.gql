@@ -41,11 +41,11 @@ type Candidato {
 
   """Vem também quando está inativo"""
   imovel: Imovel!
-
-  """Se o dono já viu este candidato"""
-  lido: Boolean!
   mensagem: String
   nome: String!
+
+  """Se o dono ainda não o tinha visto quando a visita começou"""
+  novo: Boolean!
 
   """DDD e número, só dígitos"""
   telefone: String!
@@ -121,6 +121,13 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input FiltrosCandidatosInput {
+  """Parte do nome ou do e-mail, sem diferenciar acentos"""
+  busca: String
+  imovelId: ID
+  soNovos: Boolean
+}
+
 """Todos opcionais. Vale o imóvel que atende a todos os informados"""
 input FiltrosImovelInput {
   """Exige cidade e UF. É comparado como a cidade"""
@@ -179,6 +186,18 @@ type Imovel {
   valorAluguel: String!
 }
 
+type ImovelComCandidatos {
+  ativo: Boolean!
+  bairro: String!
+  cidade: String!
+  complemento: String
+  id: ID!
+  logradouro: String!
+  numero: String!
+  tipo: TipoImovel!
+  uf: String!
+}
+
 """Município com imóvel em uma listagem"""
 type Municipio {
   """Só os que têm imóvel na listagem, em ordem alfabética"""
@@ -204,7 +223,10 @@ type Mutation {
   inativarImovel(id: ID!): Imovel!
 
   """Devolve quantas notificações continuam não lidas"""
-  marcarNotificacoesComoLidas(ids: [ID!]!): Int!
+  marcarNotificacoesComoLidas(
+    """Os de uma página, no máximo 10"""
+    ids: [ID!]!
+  ): Int!
   reativarImovel(id: ID!): Imovel!
   registrarInteresse(dados: DadosInteresseInput!, imovelId: ID!): Boolean!
   sair: Boolean!
@@ -224,6 +246,48 @@ type Notificacao {
   """Nome do candidato"""
   nome: String!
   tipo: TipoImovel!
+}
+
+type PaginaDeAnuncios {
+  itens: [Anuncio!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
+}
+
+type PaginaDeCandidatos {
+  itens: [Candidato!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
+
+  """Quando a consulta começou. Envie nas páginas seguintes"""
+  visita: DateTime!
+}
+
+type PaginaDeImoveis {
+  itens: [Imovel!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
 }
 
 """Dados do proprietário logado, como só ele vê"""
@@ -267,22 +331,55 @@ type QuantidadeDeCandidatos {
 type Query {
   anuncio(id: ID!): Anuncio!
 
-  """Do cadastro mais recente ao antigo"""
-  anuncios(filtros: FiltrosImovelInput): [Anuncio!]!
+  """Do cadastro mais recente ao antigo, 16 por página"""
+  anuncios(
+    filtros: FiltrosImovelInput
 
-  """De todos os imóveis do dono, do mais recente ao mais antigo"""
-  candidatos: [Candidato!]!
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+  ): PaginaDeAnuncios!
+
+  """
+  De todos os imóveis do dono, do mais recente ao mais antigo, 10 por página
+  """
+  candidatos(
+    filtros: FiltrosCandidatosInput
+
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+
+    """
+    Id de um candidato: devolve a página em que ele está, no lugar de `pagina`. Se não for encontrado, a primeira
+    """
+    pedido: ID
+
+    """
+    A que veio na primeira resposta. Mantém os mesmos novos e deixa de fora quem chegou depois
+    """
+    visita: DateTime
+  ): PaginaDeCandidatos!
 
   """Só os imóveis que têm ao menos um candidato"""
   candidatosPorImovel: [QuantidadeDeCandidatos!]!
 
   """Proprietário logado, ou nulo se não houver login em vigor"""
   eu: Proprietario
+
+  """
+  As opções do filtro: todos os imóveis do dono com ao menos um candidato. Sem limite de propósito, porque cortar esconderia imóvel. É uma linha curta para cada um: não acrescente fotos nem listas
+  """
+  imoveisComCandidatos: [ImovelComCandidatos!]!
   meuImovel(id: ID!): Imovel!
   meuPerfil: Perfil!
 
-  """Do cadastro mais recente ao antigo"""
-  meusImoveis(filtros: FiltrosImovelInput, situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+  """Do cadastro mais recente ao antigo, 16 por página"""
+  meusImoveis(
+    filtros: FiltrosImovelInput
+
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+    situacao: SituacaoImovel! = ATIVO
+  ): PaginaDeImoveis!
 
   """Onde o proprietário logado tem imóvel, em ordem alfabética"""
   meusMunicipios(situacao: SituacaoImovel! = ATIVO): [Municipio!]!

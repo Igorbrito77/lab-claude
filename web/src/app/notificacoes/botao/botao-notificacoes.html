@@ -30,7 +30,7 @@
             <a
               [class.nao-lida]="!notificacao.lida"
               routerLink="/candidatos"
-              [queryParams]="{ imovel: notificacao.imovelId }"
+              [queryParams]="{ imovel: notificacao.imovelId, pedido: notificacao.id }"
               (click)="escolher($event)"
             >
               @if (!notificacao.lida) {

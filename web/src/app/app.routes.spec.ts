@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { routes } from './app.routes';
 import { CANDIDATOS } from './candidatos/candidatos.query';
+import { emPagina } from './comum/paginacao/pagina.exemplo';
 import { IMOVEL } from './imoveis/imovel.exemplo';
 import { MEUS_IMOVEIS } from './imoveis/imoveis.query';
 import { EU } from './sessao/sessao.query';
@@ -72,7 +73,11 @@ describe('rotas', () => {
       expect(url()).toBe('/candidatos');
 
       tela().querySelector('button')!.click();
-      await ate(() => api.expectOne(CANDIDATOS).flushData({ candidatos: [] }));
+      await ate(() =>
+        api
+          .expectOne(CANDIDATOS)
+          .flushData({ candidatos: { ...emPagina([]), visita: '2026-12-25T15:00:00.000Z' } }),
+      );
       await ate(() => expect(tela().textContent).toContain('Nenhum candidato ainda.'));
     });
 
@@ -90,7 +95,7 @@ describe('rotas', () => {
       await ate(() =>
         TestBed.inject(ApolloTestingController)
           .expectOne(MEUS_IMOVEIS)
-          .flushData({ meusImoveis: [IMOVEL] }),
+          .flushData({ meusImoveis: emPagina([IMOVEL]) }),
       );
       await ate(() =>
         navegador

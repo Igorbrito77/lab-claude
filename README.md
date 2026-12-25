@@ -80,7 +80,7 @@ O número da regra acompanha a feature do começo ao fim. Um exemplo da
 
 ### Features entregues
 
-São 7 features, com 148 regras de negócio e 138 critérios de aceite, e mais de 400 testes automatizados.
+São 8 features, com 173 regras de negócio e 158 critérios de aceite, e mais de 700 testes automatizados.
 
 | # | Feature | Regras | Critérios | Documentos |
 |---|---|---|---|---|
@@ -91,6 +91,7 @@ São 7 features, com 148 regras de negócio e 138 critérios de aceite, e mais d
 | 005 | Filtros nas listagens | 22 | 19 | [spec](specai/005-filtros-imoveis/spec.md) · [plano](specai/005-filtros-imoveis/plan.md) |
 | 006 | Cadastro e perfil do proprietário | 19 | 17 | [spec](specai/006-cadastro-proprietario/spec.md) · [plano](specai/006-cadastro-proprietario/plan.md) |
 | 007 | Candidatos em um lugar só | 21 | 16 | [spec](specai/007-central-candidatos/spec.md) · [plano](specai/007-central-candidatos/plan.md) |
+| 008 | Paginação das listagens e dos candidatos | 25 | 20 | [spec](specai/008-paginacao/spec.md) · [plano](specai/008-paginacao/plan.md) |
 
 ## A aplicação
 
@@ -175,9 +176,17 @@ vai para o git. Variável nova entra também no `.env.example`, com valor fictí
 
 ### Acesso
 
-Quem procura imóvel não precisa de login. O proprietário de exemplo, Pancho, já vem com 5 imóveis: entre com
-`pancho@example.com` e a `SENHA_PANCHO` do seu `.env`. Ela vale na primeira vez que a API sobe; trocar a variável depois
-não muda a senha dele.
+Quem procura imóvel não precisa de login. Três proprietários de exemplo já vêm prontos, todos com a `SENHA_PANCHO` do
+seu `.env`:
+
+| E-mail | Imóveis | Candidatos |
+|---|---|---|
+| `pancho@example.com` | 5 | nenhum |
+| `marina@example.com` | 18 | 24, sendo 12 ainda não vistos |
+| `tobias@example.com` | 6 | 4, sendo 1 ainda não visto |
+
+A senha vale quando cada um é criado, na primeira vez que a API sobe; trocar a variável depois não muda a de quem já
+existe.
 
 Para anunciar como outro proprietário, crie uma conta em "Cadastre-se", no cabeçalho. O sistema não envia e-mail, então o
 endereço não é confirmado e não há como recuperar nem trocar a senha: quem a esquecer precisa criar outra conta, com
@@ -201,7 +210,7 @@ O mapa é do Google. Sem chave, o lugar dele mostra "Mapa indisponível no momen
 2. Preencha `CHAVE_GOOGLE_MAPS` no `.env` e rode `docker compose up -d`, que recria o front com a chave.
 
 São 100 pedidos por dia para cada API do Google, e abrir a tela de um imóvel gasta 1 mapa e de 1 a 3 buscas de endereço.
-A chave é só para testes: para publicar o sistema, seria preciso outra. Os 5 imóveis de exemplo têm ruas fictícias, então
+A chave é só para testes: para publicar o sistema, seria preciso outra. Os imóveis de exemplo têm ruas fictícias, então
 aparecem com "Localização aproximada", sem marcador.
 
 O preenchimento do endereço pelo CEP usa o ViaCEP e não precisa de chave.

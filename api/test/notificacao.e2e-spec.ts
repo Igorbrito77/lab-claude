@@ -158,19 +158,46 @@ describe('Notificações (e2e)', () => {
     const candidatos = async () =>
       (
         await enviar<{
-          candidatos: { id: string; lido: boolean; imovel: { id: string } }[];
-        }>(app, '{ candidatos { id lido imovel { id } } }', {}, ana.cookie)
-      ).data!.candidatos.filter(({ imovel }) => imovel.id === centro);
+          candidatos: {
+            itens: { id: string; novo: boolean; imovel: { id: string } }[];
+          };
+        }>(
+          app,
+          '{ candidatos { itens { id novo imovel { id } } } }',
+          {},
+          ana.cookie,
+        )
+      ).data!.candidatos.itens.filter(({ imovel }) => imovel.id === centro);
     const mostrados = await candidatos();
 
-    expect(mostrados.map(({ lido }) => lido)).toEqual([false, false]);
+    expect(mostrados.map(({ novo }) => novo)).toEqual([true, true]);
     await expect(
       marcar(
         ana,
         mostrados.map(({ id }) => id),
       ),
     ).resolves.toEqual({ data: { marcarNotificacoesComoLidas: 1 } });
-    expect((await candidatos()).map(({ lido }) => lido)).toEqual([true, true]);
+    expect((await candidatos()).map(({ novo }) => novo)).toEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it('CA16 da 008: recusa marcar mais de 10 de uma vez, e não marca nenhuma', async () => {
+    const id = await criarImovel(ana);
+    for (let numero = 1; numero <= 11; numero++) {
+      await registrar(id, `P${numero}`);
+    }
+    const { notificacoes } = await consultar(ana);
+    const ids = notificacoes.map((notificacao) => notificacao.id);
+
+    expect(recusa(await marcar(ana, ids))).toMatchObject({
+      codigo: 'DADOS_INVALIDOS',
+      campos: [{ campo: 'ids' }],
+    });
+    expect((await consultar(ana)).notificacoesNaoLidas).toBe(11);
+    await marcar(ana, ids.slice(0, 10));
+    expect((await consultar(ana)).notificacoesNaoLidas).toBe(1);
   });
 
   it('RN09: a que chega depois da consulta continua não lida', async () => {

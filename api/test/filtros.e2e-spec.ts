@@ -13,10 +13,10 @@ import {
 } from './apoio.js';
 
 const ANUNCIOS = `query ($filtros: FiltrosImovelInput) {
-  anuncios(filtros: $filtros) { id cidade }
+  anuncios(filtros: $filtros) { itens { id cidade } }
 }`;
 const MEUS_IMOVEIS = `query ($situacao: SituacaoImovel, $filtros: FiltrosImovelInput) {
-  meusImoveis(situacao: $situacao, filtros: $filtros) { id cidade }
+  meusImoveis(situacao: $situacao, filtros: $filtros) { itens { id cidade } }
 }`;
 const MUNICIPIOS = '{ municipiosAnunciados { cidade uf bairros } }';
 const MEUS_MUNICIPIOS = `query ($situacao: SituacaoImovel) {
@@ -103,27 +103,22 @@ describe('Filtros das listagens (e2e, spec 005)', () => {
   type Encontrado = { id: string; cidade: string };
 
   async function anuncios(filtros?: object | null): Promise<Encontrado[]> {
-    const { data, errors } = await enviar<{ anuncios: Encontrado[] }>(
-      app,
-      ANUNCIOS,
-      { filtros },
-    );
+    const { data, errors } = await enviar<{
+      anuncios: { itens: Encontrado[] };
+    }>(app, ANUNCIOS, { filtros });
     expect(errors).toBeUndefined();
-    return data!.anuncios;
+    return data!.anuncios.itens;
   }
 
   async function meusImoveis(
     dono: Dono,
     variaveis: object = {},
   ): Promise<Encontrado[]> {
-    const { data, errors } = await enviar<{ meusImoveis: Encontrado[] }>(
-      app,
-      MEUS_IMOVEIS,
-      variaveis,
-      dono.cookie,
-    );
+    const { data, errors } = await enviar<{
+      meusImoveis: { itens: Encontrado[] };
+    }>(app, MEUS_IMOVEIS, variaveis, dono.cookie);
     expect(errors).toBeUndefined();
-    return data!.meusImoveis;
+    return data!.meusImoveis.itens;
   }
 
   async function municipios(): Promise<Municipio[]> {

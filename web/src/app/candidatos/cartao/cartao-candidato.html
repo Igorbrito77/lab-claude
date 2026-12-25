@@ -5,7 +5,7 @@
       <div>
         <h2>
           {{ candidato().nome }}
-          @if (!candidato().lido) {
+          @if (candidato().novo) {
             <span class="etiqueta nova">Novo</span>
           }
         </h2>

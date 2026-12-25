@@ -24,7 +24,7 @@ const MEU_PERFIL = `{ meuPerfil { ${CAMPOS} } }`;
 const EDITAR = `mutation ($dados: DadosPerfilInput!) {
   editarPerfil(dados: $dados) { ${CAMPOS} }
 }`;
-const MEUS_IMOVEIS = '{ meusImoveis { bairro } }';
+const MEUS_IMOVEIS = '{ meusImoveis { itens { bairro } } }';
 const CADASTRAR_IMOVEL = `mutation ($dados: DadosImovelInput!) {
   cadastrarImovel(dados: $dados) { id }
 }`;
@@ -96,11 +96,11 @@ describe('Conta e perfil do proprietário (e2e)', () => {
         },
       });
       await expect(enviar(app, MEUS_IMOVEIS, {}, cookie)).resolves.toEqual({
-        data: { meusImoveis: [] },
+        data: { meusImoveis: { itens: [] } },
       });
       await cadastrarImovel(cookie, '2');
       await expect(enviar(app, MEUS_IMOVEIS, {}, cookie)).resolves.toEqual({
-        data: { meusImoveis: [{ bairro: 'Lapa' }] },
+        data: { meusImoveis: { itens: [{ bairro: 'Lapa' }] } },
       });
 
       await enviar(app, 'mutation { sair }', {}, cookie);

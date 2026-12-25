@@ -26,13 +26,13 @@ const DADOS = {
 };
 const CAMPOS = `id tipo logradouro numero bairro cidade uf valorAluguel quartos areaM2 descricao
   fotos { id url }`;
-const ANUNCIOS = `{ anuncios { ${CAMPOS} } }`;
+const ANUNCIOS = `{ anuncios { itens { ${CAMPOS} } } }`;
 const ANUNCIO = `query ($id: ID!) { anuncio(id: $id) { ${CAMPOS} } }`;
 const REGISTRAR = `mutation ($id: ID!, $dados: DadosInteresseInput!) {
   registrarInteresse(imovelId: $id, dados: $dados)
 }`;
 const CANDIDATOS = `{
-  candidatos { nome telefone email mensagem criadoEm imovel { id } }
+  candidatos { itens { nome telefone email mensagem criadoEm imovel { id } } }
 }`;
 const RITA = {
   nome: 'Rita',
@@ -93,13 +93,13 @@ describe('Anúncio e interesse (e2e)', () => {
   /** Os de um imóvel, entre todos os que o dono recebe. */
   const candidatos = async (dono: Dono, id: string) =>
     (
-      await enviar<{ candidatos: Interesse[] }>(
+      await enviar<{ candidatos: { itens: Interesse[] } }>(
         app,
         CANDIDATOS,
         {},
         dono.cookie,
       )
-    ).data!.candidatos.filter(({ imovel }) => imovel!.id === id);
+    ).data!.candidatos.itens.filter(({ imovel }) => imovel!.id === id);
   const gravados = () => banco.getRepository(Interesse).count();
 
   describe('listagem pública', () => {
@@ -110,11 +110,11 @@ describe('Anúncio e interesse (e2e)', () => {
       const ultimo = await cadastrar(ana, '4');
       await inativar(ana, inativo);
 
-      const { data } = await enviar<{ anuncios: { id: string }[] }>(
+      const { data } = await enviar<{ anuncios: { itens: { id: string }[] } }>(
         app,
         ANUNCIOS,
       );
-      expect(data!.anuncios.map(({ id }) => id)).toEqual([
+      expect(data!.anuncios.itens.map(({ id }) => id)).toEqual([
         ultimo,
         doBeto,
         daAna,
@@ -123,7 +123,7 @@ describe('Anúncio e interesse (e2e)', () => {
 
     it('RN18: a consulta por id traz os mesmos dados da listagem', async () => {
       const id = await cadastrar(ana, '1');
-      const { data: lista } = await enviar<{ anuncios: object[] }>(
+      const { data: lista } = await enviar<{ anuncios: { itens: object[] } }>(
         app,
         ANUNCIOS,
       );
@@ -148,14 +148,17 @@ describe('Anúncio e interesse (e2e)', () => {
           },
         ],
       });
-      expect(lista!.anuncios).toEqual([data!.anuncio]);
+      expect(lista!.anuncios.itens).toEqual([data!.anuncio]);
     });
 
     it.each(['complemento', 'cep', 'ativo'])(
       'CA16 da 004: não oferece %s ao visitante',
       async (campo) => {
         await cadastrar(ana, '1');
-        const resposta = await enviar(app, `{ anuncios { ${campo} } }`);
+        const resposta = await enviar(
+          app,
+          `{ anuncios { itens { ${campo} } } }`,
+        );
 
         expect(resposta.data).toBeUndefined();
         expect(resposta.errors![0].message).toContain('Cannot query field');
@@ -441,7 +444,7 @@ describe('Anúncio e interesse (e2e)', () => {
       await registrar(id);
 
       expect(await enviar(app, CANDIDATOS, {}, beto.cookie)).toEqual({
-        data: { candidatos: [] },
+        data: { candidatos: { itens: [] } },
       });
     });
   });

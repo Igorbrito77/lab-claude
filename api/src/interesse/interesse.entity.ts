@@ -28,7 +28,7 @@ export class Interesse {
   @Column({ name: 'imovel_id', type: 'uuid' })
   imovelId!: string;
 
-  /** Só vem preenchido em `listar`, que é a única consulta que o expõe. */
+  /** Só vem preenchido em `listar`, que é a única consulta que o expõe. O mesmo vale para `novo`. */
   @Field(() => Imovel, { description: 'Vem também quando está inativo' })
   @ManyToOne(() => Imovel, { nullable: false })
   @JoinColumn({
@@ -58,7 +58,13 @@ export class Interesse {
   @CreateDateColumn({ name: 'criado_em', type: 'timestamptz' })
   criadoEm!: Date;
 
-  /** Quando o dono viu o candidato. Nulo é notificação não lida. A API expõe só se foi lido. */
+  /** Quando o dono viu o candidato. Nulo é notificação não lida. A API expõe só se é novo. */
   @Column({ name: 'lido_em', type: 'timestamptz', nullable: true })
   lidoEm!: Date | null;
+
+  /** Não é coluna: depende da visita em que a lista foi pedida. */
+  @Field(() => Boolean, {
+    description: 'Se o dono ainda não o tinha visto quando a visita começou',
+  })
+  novo?: boolean;
 }

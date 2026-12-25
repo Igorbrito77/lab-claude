@@ -212,33 +212,20 @@ describe('BotaoNotificacoes', () => {
     expect(texto()).toContain('Rita');
   });
 
-  it('CA08, CA09 da 007: o clique fecha a lista e leva aos candidatos do imóvel', async () => {
-    await abrir();
-    await responderLista([RITA, CAIO], 1);
-    await clicar(links()[1]);
+  it.each(['/', '/candidatos', '/candidatos?imovel=b2'])(
+    'CA13 da 008: em %s, o clique fecha a lista e leva ao pedido, com o imóvel escolhido',
+    async (endereco) => {
+      await TestBed.inject(Router).navigateByUrl(endereco);
+      await abrir();
+      await responderLista([RITA, CAIO], 1);
+      await clicar(links()[1]);
 
-    expect(TestBed.inject(Router).url).toBe('/candidatos?imovel=b2');
-    expect(lista()).toBeNull();
-  });
+      expect(TestBed.inject(Router).url).toBe('/candidatos?imovel=b2&pedido=c2');
+      expect(lista()).toBeNull();
+    },
+  );
 
-  it.each([
-    ['com o mesmo imóvel escolhido', '/candidatos?imovel=a1'],
-    ['com todos os imóveis', '/candidatos'],
-  ])('CA09, CA10 da 007: em Candidatos %s, o clique pede a lista de novo', async (_, endereco) => {
-    const pedidos = vi.fn();
-    TestBed.inject(NotificacoesService).candidatosPedidos.subscribe(pedidos);
-    await TestBed.inject(Router).navigateByUrl(endereco);
-    await abrir();
-    await responderLista([RITA], 1);
-    await clicar(links()[0]);
-
-    expect(pedidos).toHaveBeenCalledTimes(1);
-    expect(lista()).toBeNull();
-  });
-
-  it('RN12 da 007: Ctrl+clique, que abre outra aba, não mexe na lista desta', async () => {
-    const pedidos = vi.fn();
-    TestBed.inject(NotificacoesService).candidatosPedidos.subscribe(pedidos);
+  it('RN12 da 007: Ctrl+clique, que abre outra aba, não mexe nesta', async () => {
     await abrir();
     await responderLista([RITA], 1);
     // O jsdom não abre abas.
@@ -248,7 +235,7 @@ describe('BotaoNotificacoes', () => {
     );
     await passar(0);
 
-    expect(pedidos).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).url).toBe('/');
     expect(lista()).not.toBeNull();
   });
 

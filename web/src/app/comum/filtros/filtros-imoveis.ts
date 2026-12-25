@@ -12,6 +12,8 @@ import {
 } from '@angular/core';
 import { debounce, disabled, form, FormField, validate } from '@angular/forms/signals';
 import { Municipio, ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
+import { levarAte } from '../levar-ate';
+import { descreverPosicao, Posicao } from '../paginacao/pagina';
 import { normalizar } from '../texto';
 import {
   CAMPOS_VAZIOS,
@@ -43,8 +45,8 @@ export class FiltrosImoveis {
   readonly filtros = input.required<Filtros>();
   readonly municipios = input<readonly Municipio[]>([]);
   readonly falhaNosMunicipios = input(false);
-  /** Quantos imóveis a lista mostra, ou null se ela ainda não carregou. */
-  readonly encontrados = input<number | null>(null);
+  /** Quantos imóveis foram encontrados e em que página a lista está, ou null se ela ainda não carregou. */
+  readonly encontrados = input<Posicao | null>(null);
   readonly mudou = output<Filtros>();
 
   protected readonly tipos = Object.entries(ROTULOS_DE_TIPO);
@@ -86,9 +88,11 @@ export class FiltrosImoveis {
   );
   protected readonly resumo = computed(() => {
     const encontrados = this.encontrados();
-    if (encontrados === null || (!encontrados && !this.preenchidos())) return '';
-    if (!encontrados) return 'Nenhum imóvel encontrado';
-    return encontrados === 1 ? '1 imóvel encontrado' : `${encontrados} imóveis encontrados`;
+    if (!encontrados || (!encontrados.total && !this.preenchidos())) return '';
+    const { total } = encontrados;
+    if (!total) return 'Nenhum imóvel encontrado';
+    const quantidade = total === 1 ? '1 imóvel encontrado' : `${total} imóveis encontrados`;
+    return quantidade + descreverPosicao(encontrados);
   });
 
   /** Só vale em tela estreita: nas outras, os campos estão sempre à vista. */
@@ -104,6 +108,11 @@ export class FiltrosImoveis {
         if (!iguais(novos, this.filtros())) this.mudou.emit(novos);
       });
     });
+  }
+
+  /** Leva a tela e o foco ao texto da quantidade, que fica logo acima da lista. */
+  irParaOComeco(): void {
+    levarAte(this.textoDoResumo().nativeElement);
   }
 
   /** Só quando a pessoa troca o município: abrir um link não pode apagar o bairro dele. */

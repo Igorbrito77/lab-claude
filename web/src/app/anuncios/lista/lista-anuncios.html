@@ -12,7 +12,7 @@
   [filtros]="url.filtros()"
   [municipios]="municipios.hasValue() ? municipios.value() : []"
   [falhaNosMunicipios]="!!municipios.error()"
-  [encontrados]="exibidos()?.length ?? null"
+  [encontrados]="exibidos() ?? null"
   (mudou)="url.mudar($event)"
 />
 
@@ -20,12 +20,17 @@
   <p role="alert" class="erro">Não foi possível carregar os imóveis.</p>
   <button type="button" class="botao" (click)="anuncios.reload()">Tentar de novo</button>
 } @else if (exibidos(); as lista) {
-  @if (lista.length) {
+  @if (lista.itens.length) {
     <ul class="cartoes" [attr.aria-busy]="anuncios.isLoading()">
-      @for (anuncio of lista; track anuncio.id) {
+      @for (anuncio of lista.itens; track anuncio.id) {
         <li><app-cartao-imovel [imovel]="anuncio" [manterFiltros]="true" /></li>
       }
     </ul>
+    <app-paginacao
+      [pagina]="lista.pagina"
+      [paginas]="lista.paginas"
+      (mudou)="mudarPagina($event)"
+    />
   } @else if (url.algum()) {
     <p class="vazio">Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
   } @else {
