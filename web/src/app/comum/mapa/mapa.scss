@@ -8,7 +8,7 @@
   // Quem usa o mapa pode deixá-lo crescer ou encolher com --flex-do-mapa.
   flex: var(--flex-do-mapa, 0 0 20rem);
   grid-template: minmax(0, 1fr) / 100%;
-  background: #f1f3f5;
+  background: var(--apagado);
 
   > * {
     grid-area: 1 / 1;

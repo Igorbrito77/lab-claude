@@ -1,13 +1,21 @@
 :root {
   --texto: #1f2933;
   --texto-suave: #52606d;
-  --borda: #d9dde3;
-  --principal: #1d4ed8;
-  --perigo: #b42318;
+  --borda: #e5ddd7;
+  --fundo: #fffaf8;
+  --apagado: #f5f0ed;
+  --principal: #c2410c;
+  --principal-forte: #9a3412;
+  --principal-suave: #fff1ea;
+  --perigo: #be123c;
+  --foco: #ea580c;
+  --sombra: 0 1px 2px rgb(31 41 51 / 8%), 0 4px 14px rgb(31 41 51 / 7%);
+  --sombra-forte: 0 2px 4px rgb(31 41 51 / 8%), 0 12px 28px rgb(31 41 51 / 14%);
 }
 
 body {
   margin: 0;
+  background: var(--fundo);
   font-family: system-ui, sans-serif;
   color: var(--texto);
 }
@@ -42,6 +50,11 @@ a {
     border-color: var(--principal);
     background: var(--principal);
     color: #fff;
+
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      border-color: var(--principal-forte);
+      background: var(--principal-forte);
+    }
   }
 
   &.perigo {
@@ -52,7 +65,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #93b4fd;
+  outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 
@@ -64,22 +77,85 @@ a {
   color: var(--perigo);
 }
 
+// Abre as listagens. Vai de ponta a ponta da janela, com o conteúdo alinhado ao do <main>.
 .topo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
+  margin: -1.5rem calc(50% - 50vw) 0;
+  padding: clamp(1.5rem, 4vw, 2.5rem) calc(50vw - 50%) 5.5rem;
+  // Multiplicado, o laranja é o tom mais claro que a foto alcança, e o texto branco sempre contrasta. A
+  // camada de cima clareia o que ficaria quase preto.
+  background:
+    linear-gradient(rgb(194 65 12 / 45%) 0 0),
+    var(--principal) url('/login.webp') center 62% / cover;
+  background-blend-mode: normal, multiply;
+  color: #fff;
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.2;
+  }
+
+  p {
+    margin-top: 0.4rem;
+  }
+
+  > :first-child {
+    flex: 1 1 20rem;
+  }
+
+  > .botao {
+    border-color: #fff;
+    color: var(--principal);
+    font-weight: 600;
+
+    &:hover {
+      background: var(--principal-suave);
+    }
+  }
+
+  :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+// O painel de filtros fica metade sobre a foto.
+.topo + app-filtros-imoveis {
+  position: relative;
+  margin-top: -3.5rem;
 }
 
 // Cabem no máximo 4 colunas na largura do <main>, e menos conforme a tela diminui.
 .cartoes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 2rem 1.5rem;
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  transition: opacity 0.2s;
+
+  // A espera evita piscar quando a resposta é rápida.
+  &[aria-busy='true'] {
+    opacity: 0.6;
+    transition-delay: 0.2s;
+  }
+}
+
+.vazio {
+  margin: 0;
+  padding: 3rem 1.5rem;
+  border: 1px dashed #d3c4ba;
+  border-radius: 0.9rem;
+  color: var(--texto-suave);
+  text-align: center;
 }
 
 input,
@@ -93,6 +169,16 @@ textarea {
   background: #fff;
   color: inherit;
   font: inherit;
+}
+
+// Sem a aparência do navegador, a lista fica com a mesma altura do campo de texto.
+select {
+  padding-right: 2rem;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2352606d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.7rem;
+  appearance: none;
+  text-overflow: ellipsis;
 }
 
 .invalido :is(input, select, textarea) {

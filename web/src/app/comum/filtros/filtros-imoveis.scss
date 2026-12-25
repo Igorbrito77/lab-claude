@@ -3,15 +3,16 @@
 }
 
 .painel {
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: #f8fafc;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: var(--sombra-forte);
 }
 
 // No celular, os seis campos abertos empurrariam os imóveis para fora da primeira tela.
 .abrir {
   width: 100%;
+  font-weight: 600;
 }
 
 .campos {
@@ -30,6 +31,10 @@
 }
 
 @media (min-width: 48rem) {
+  .painel {
+    padding: 1.25rem;
+  }
+
   .abrir {
     display: none;
   }
@@ -68,7 +73,7 @@
 }
 
 select:disabled {
-  background: #eef1f5;
+  background-color: var(--apagado);
   color: var(--texto-suave);
 }
 

@@ -1,10 +1,7 @@
 :host {
-  --principal: #c2410c;
-
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(22rem, 2fr);
   min-height: 100dvh;
-  background: #fffaf8;
 }
 
 // O laranja multiplicado é o tom mais claro que a foto alcança, e por isso o texto branco sempre contrasta.
@@ -63,15 +60,6 @@ input {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-
-  &:hover:not(:disabled) {
-    border-color: #9a3412;
-    background: #9a3412;
-  }
-}
-
-:focus-visible {
-  outline-color: #fb923c;
 }
 
 p.erro {

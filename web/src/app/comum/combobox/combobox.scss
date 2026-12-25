@@ -24,7 +24,7 @@ li {
   cursor: pointer;
 
   &:hover {
-    background: #eef2f7;
+    background: var(--principal-suave);
   }
 
   &[aria-selected='true'] {
