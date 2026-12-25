@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { MARCAR_COMO_LIDAS } from '../../notificacoes/notificacoes.mutation';
+import { NotificacoesService } from '../../notificacoes/notificacoes.service';
 import { IMOVEL } from '../imovel.exemplo';
 import { Candidatos } from './candidatos';
 import { Candidato, CANDIDATOS } from './candidatos.query';
@@ -13,6 +15,7 @@ const RITA: Candidato & { __typename: 'Candidato' } = {
   email: 'rita@example.com',
   mensagem: 'Aceita gato?',
   criadoEm: '2026-12-24T15:30:00.000Z',
+  lido: true,
 };
 
 describe('Candidatos', () => {
@@ -61,6 +64,44 @@ describe('Candidatos', () => {
 
     await ate(() => expect(texto()).toContain('(inativo)'));
     expect(texto()).toContain('Rita');
+  });
+
+  it('CA10 da 003: ao abrir, marca como lidos só os que ainda não eram', async () => {
+    await responder([{ ...RITA, id: 'c3', lido: false }, { ...RITA, id: 'c2', lido: false }, RITA]);
+
+    await ate(() => {
+      const pedido = api.expectOne(MARCAR_COMO_LIDAS);
+      expect(pedido.operation.variables).toEqual({ ids: ['c3', 'c2'] });
+      pedido.flushData({ marcarNotificacoesComoLidas: 4 });
+    });
+    await ate(() => expect(TestBed.inject(NotificacoesService).naoLidas()).toBe(4));
+  });
+
+  it('RN09 da 003: sem nenhum novo, não chama a API', async () => {
+    await responder([RITA]);
+
+    await ate(() => expect(texto()).toContain('Rita'));
+    await fixture.whenStable();
+    api.expectNone(MARCAR_COMO_LIDAS);
+  });
+
+  it('a falha ao marcar como lido não atrapalha a lista', async () => {
+    await responder([{ ...RITA, lido: false }]);
+    await ate(() => api.expectOne(MARCAR_COMO_LIDAS).networkError(new Error('sem conexão')));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('Rita');
+    expect(tela().querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('CA09 da 003: com a tela aberta, o clique na notificação busca a lista de novo', async () => {
+    await responder([RITA]);
+    await ate(() => expect(texto()).toContain('Rita'));
+
+    TestBed.inject(NotificacoesService).pedirCandidatosDeNovo();
+    await responder([{ ...RITA, id: 'c2', nome: 'Caio' }, RITA]);
+    await ate(() => expect(texto()).toMatch(/Caio.*Rita/));
   });
 
   it('avisa quando ainda não há candidato', async () => {

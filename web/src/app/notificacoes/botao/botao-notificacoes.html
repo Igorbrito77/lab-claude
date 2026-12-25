@@ -1,0 +1,49 @@
+<button
+  #botao
+  type="button"
+  class="botao sino"
+  aria-controls="lista-de-notificacoes"
+  [attr.aria-expanded]="aberta()"
+  [attr.aria-label]="rotulo()"
+  [title]="rotulo()"
+  (click)="aberta.set(!aberta())"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </svg>
+  @if (contador()) {
+    <span class="contador" aria-hidden="true">{{ contador() }}</span>
+  }
+</button>
+@if (aberta()) {
+  <section id="lista-de-notificacoes" aria-label="Notificações">
+    @if (consulta.isLoading()) {
+      <p>Carregando notificações...</p>
+    } @else if (erro()) {
+      <p role="alert" class="erro">{{ erro() }}</p>
+      <button type="button" class="botao" (click)="consulta.reload()">Tentar de novo</button>
+    } @else {
+      <ul>
+        @for (notificacao of consulta.value(); track notificacao.id) {
+          <li>
+            <a
+              [class.nao-lida]="!notificacao.lida"
+              [routerLink]="rotaDe(notificacao)"
+              (click)="escolher(notificacao)"
+            >
+              @if (!notificacao.lida) {
+                <span class="marca">Não lida</span>
+              }
+              <span class="nome">{{ notificacao.nome }}</span>
+              <span>{{ rotulosDeTipo[notificacao.tipo] }}, {{ notificacao.bairro }}</span>
+              <span class="data">{{ formatarDataHora(notificacao.criadaEm) }}</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="vazia">Nenhuma notificação ainda.</li>
+        }
+      </ul>
+    }
+  </section>
+}

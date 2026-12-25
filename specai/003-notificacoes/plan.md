@@ -1,10 +1,9 @@
 # Plano 003: Notificações do proprietário
 
-Status: em planejamento
+Status: aprovado
 Spec: `specai/003-notificacoes/spec.md`
 
 ## Antes de começar
-- **A fase 8 da 002 está sem commit neste branch.** O ideal é commitá-la antes, porque esta feature altera alguns dos mesmos arquivos (`interesse.entity.ts`, `interesse.resolver.ts`, `migrations/index.ts`).
 - **A API em execução aplica a migration assim que ela é registrada**, no banco de desenvolvimento. A fase 1 começa com uma cópia dele.
 - Nenhuma variável nova no `.env` e nenhuma dependência nova.
 
@@ -68,43 +67,43 @@ Nenhuma rota nova.
 ### Fase 1: API de notificações
 > Atende: RN02, RN04, RN06, RN09, RN10, RN11, RN12, RN15
 
-- [ ] Cópia do banco de desenvolvimento com `pg_dump`, fora do repositório
-- [ ] `api/src/interesse/interesse.entity.ts`: `lidoEm`, fora do contrato; `interesse.resolver.ts`: campo `lido` em `Candidato`
-- [ ] Migration `MarcaInteresseLido`: gerar, completar com o preenchimento dos interesses existentes, ler o SQL e só então registrar no `index.ts`
-- [ ] `api/src/notificacao/`: tipo `Notificacao`, service, resolver e módulo, registrado no `app.module.ts`; ids validados como uuid
-- [ ] O dono vai na própria gravação do `UPDATE`, e não em uma consulta antes (RN11). Notificação já lida mantém a data da primeira leitura
-- [ ] Testes e2e em `api/test/notificacao.e2e-spec.ts`: CA05, CA11, CA12, CA13 e a parte de API de CA04, CA06 e CA08; e um interesse que chega depois da consulta continua não lido (RN09)
-- [ ] `sessao.e2e-spec.ts` (CA02) e `imovel.e2e-spec.ts`: as listas de operações ganham as três novas
-- [ ] Migration testada em banco temporário com interesses já gravados (CA16), revertida e reaplicada
-- [ ] `./scripts/check.sh api` verde
+- [x] Cópia do banco de desenvolvimento com `pg_dump`, fora do repositório
+- [x] `api/src/interesse/interesse.entity.ts`: `lidoEm`, fora do contrato; `interesse.resolver.ts`: campo `lido` em `Candidato`
+- [x] Migration `MarcaInteresseLido`: gerar, completar com o preenchimento dos interesses existentes, ler o SQL e só então registrar no `index.ts`
+- [x] `api/src/notificacao/`: tipo `Notificacao`, service, resolver e módulo, registrado no `app.module.ts`; ids validados como uuid
+- [x] O dono vai na própria gravação do `UPDATE`, e não em uma consulta antes (RN11). Notificação já lida mantém a data da primeira leitura
+- [x] Testes e2e em `api/test/notificacao.e2e-spec.ts`: CA05, CA11, CA12, CA13 e a parte de API de CA04, CA06 e CA08; e um interesse que chega depois da consulta continua não lido (RN09)
+- [x] `sessao.e2e-spec.ts` (CA02) e `imovel.e2e-spec.ts`: as listas de operações ganham as três novas
+- [x] Migration testada em banco temporário com interesses já gravados (CA16), revertida e reaplicada
+- [x] `./scripts/check.sh api` verde
 
 ### Fase 2: Botão com contador
 > Atende: RN01, RN02, RN03, RN05, RN13, RN14
 
-- [ ] `web/src/app/notificacoes/`: `notificacoes.query.ts` e `notificacoes.service.ts`, com o número em `signal` e a verificação ligada só enquanto há proprietário logado (D4, D5). Sair ou trocar de conta zera o número
-- [ ] `web/src/app/notificacoes/botao/`: sino em SVG no próprio template, contador até "99+" e nome para leitor de tela com a quantidade
-- [ ] `app.html`: botão depois de "Sair", dentro do bloco de quem está logado
-- [ ] `sessao-encerrada.ts` e `sessao.service.ts`: encerrar sem navegar quando o pedido é automático (D6)
-- [ ] Testes: CA01, CA03, CA04, CA14 e CA15, com relógio simulado; aba escondida não consulta e volta a consultar ao aparecer; o CA07 da 002 continua passando sem mudança
-- [ ] `./scripts/check.sh web` verde
+- [x] `web/src/app/notificacoes/`: `notificacoes.query.ts` e `notificacoes.service.ts`, com o número em `signal` e a verificação ligada só enquanto há proprietário logado (D4, D5). Sair ou trocar de conta zera o número
+- [x] `web/src/app/notificacoes/botao/`: sino em SVG no próprio template, contador até "99+" e nome para leitor de tela com a quantidade
+- [x] `app.html`: botão depois de "Sair", dentro do bloco de quem está logado
+- [x] `sessao-encerrada.ts` e `sessao.service.ts`: encerrar sem navegar quando o pedido é automático (D6)
+- [x] Testes: CA01, CA03, CA04, CA14 e CA15, com relógio simulado; aba escondida não consulta e volta a consultar ao aparecer; o CA07 da 002 continua passando sem mudança
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 3: Lista, clique e leitura
 > Atende: RN06, RN07, RN08, RN09, RN10, RN12
 
-- [ ] `notificacoes/botao/`: lista com carregando, vazio, erro com "Tentar de novo" e sucesso; não lidas em destaque por mais que a cor; fecha com Esc, clique fora e escolha
-- [ ] `notificacoes.mutation.ts` e service: marcar como lidas, atualizar o número com a resposta e descartar a verificação que estava no caminho, para o número antigo não voltar
-- [ ] `imoveis/candidatos/`: `lido` na consulta; depois de mostrar a lista, marca só os não lidos, e não chama a API se não houver nenhum; recarrega a pedido do service (D7)
-- [ ] Testes: CA06, CA07, CA08, CA09 e CA10; falha ao marcar não atrapalha a lista (D3)
-- [ ] `./scripts/check.sh web` verde
+- [x] `notificacoes/botao/`: lista com carregando, vazio, erro com "Tentar de novo" e sucesso; não lidas em destaque por mais que a cor; fecha com Esc, clique fora e escolha
+- [x] `notificacoes.mutation.ts` e service: marcar como lidas, atualizar o número com a resposta e descartar a verificação que estava no caminho, para o número antigo não voltar
+- [x] `imoveis/candidatos/`: `lido` na consulta; depois de mostrar a lista, marca só os não lidos, e não chama a API se não houver nenhum; recarrega a pedido do service (D7)
+- [x] Testes: CA06, CA07, CA08, CA09 e CA10; falha ao marcar não atrapalha a lista (D3)
+- [x] `./scripts/check.sh web` verde
 
 ### Fase 4: Conferência final
 > Atende: o fluxo completo
 
-- [ ] No navegador, com duas sessões: o visitante envia interesse, o número muda na tela do Pancho em até 10 segundos (CA04), e o clique leva ao candidato no topo
-- [ ] Clique com a tela de candidatos já aberta (CA09) e sessão vencida durante o cadastro (CA15)
-- [ ] Capturas de tela com 1280 px e 375 px: botão no canto superior direito e lista sem rolagem horizontal
-- [ ] `README.md`: notificações na lista de features
-- [ ] `./scripts/check.sh` completo verde
+- [x] No navegador, com duas sessões: o visitante envia interesse, o número muda na tela do Pancho em até 10 segundos (CA04), e o clique leva ao candidato no topo
+- [x] Clique com a tela de candidatos já aberta (CA09) e sessão vencida durante o cadastro (CA15)
+- [x] Capturas de tela com 1280 px e 375 px: botão no canto superior direito e lista sem rolagem horizontal
+- [x] `README.md`: notificações na lista de features
+- [x] `./scripts/check.sh` completo verde
 
 ## Onde cada critério é provado
 | Critério | API | Tela |
@@ -124,7 +123,7 @@ O CA16 não tem teste automatizado porque o banco de teste já sobe com todas as
 - [ ] `revisor-invariantes`
 - [ ] `colhedor`
 
-Candidatos à colheita: navegação para o mesmo endereço não recarrega a tela (D7), pedido automático não pode levar ao login (D6), marcar por id e não por data (D2).
+Candidatos à colheita: navegação para o mesmo endereço não recarrega a tela (D7), pedido automático não pode levar ao login (D6), marcar por id e não por data (D2), e o Apollo junta uma consulta nova a uma igual que ficou sem resposta, o que se evita com `queryDeduplication: false`.
 
 Ressalvas aceitas:
 -

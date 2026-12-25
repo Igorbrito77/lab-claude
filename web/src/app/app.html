@@ -12,6 +12,7 @@
     @if (sessao.proprietario(); as proprietario) {
       <span>{{ proprietario.nome }}</span>
       <button type="button" class="botao" (click)="sessao.sair()">Sair</button>
+      <app-botao-notificacoes />
     } @else if (sessao.proprietario() === null) {
       <a routerLink="/entrar">Entrar</a>
     }

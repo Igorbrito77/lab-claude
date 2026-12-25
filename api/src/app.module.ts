@@ -9,6 +9,7 @@ import { opcoesDoBanco } from './database/opcoes.js';
 import { ExemplosModule } from './exemplos/exemplos.module.js';
 import { ImovelModule } from './imovel/imovel.module.js';
 import { InteresseModule } from './interesse/interesse.module.js';
+import { NotificacaoModule } from './notificacao/notificacao.module.js';
 import { SaudeModule } from './saude/saude.module.js';
 import type { ContextoGraphql } from './sessao/requisicao.js';
 import { SessaoGuard } from './sessao/sessao.guard.js';
@@ -35,6 +36,7 @@ import { SessaoModule } from './sessao/sessao.module.js';
     ImovelModule,
     AnuncioModule,
     InteresseModule,
+    NotificacaoModule,
     ExemplosModule,
   ],
   providers: [

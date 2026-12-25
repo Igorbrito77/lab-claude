@@ -461,6 +461,7 @@ describe('Imóvel (e2e)', () => {
       'editarImovel',
       'entrar',
       'inativarImovel',
+      'marcarNotificacoesComoLidas',
       'reativarImovel',
       'registrarInteresse',
       'sair',

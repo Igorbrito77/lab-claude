@@ -33,6 +33,9 @@ const DO_PROPRIETARIO = {
   editarImovel: `mutation { editarImovel(id: ${ID}, dados: ${DADOS}) { id } }`,
   inativarImovel: `mutation { inativarImovel(id: ${ID}) { id } }`,
   reativarImovel: `mutation { reativarImovel(id: ${ID}) { id } }`,
+  notificacoes: '{ notificacoes { id } }',
+  notificacoesNaoLidas: '{ notificacoesNaoLidas }',
+  marcarNotificacoesComoLidas: `mutation { marcarNotificacoesComoLidas(ids: [${ID}]) }`,
 };
 const PUBLICAS = [
   'anuncio',

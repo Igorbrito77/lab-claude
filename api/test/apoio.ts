@@ -85,6 +85,7 @@ export const ENTRAR = `mutation ($dados: CredenciaisInput!) {
 
 export interface Dono {
   id: string;
+  nome: string;
   email: string;
   /** Cookie de um login em vigor. */
   cookie: string;
@@ -106,7 +107,7 @@ export async function criarDono(
     .getRepository(Proprietario)
     .save({ nome, email, senhaHash: await gerarHash(SENHA) });
   const resposta = await pedir(app, ENTRAR, { dados: { email, senha: SENHA } });
-  return { id, email, cookie: lerCookie(resposta.headers) };
+  return { id, nome, email, cookie: lerCookie(resposta.headers) };
 }
 
 /** O cookie que a API mandou gravar, só com nome e valor. */

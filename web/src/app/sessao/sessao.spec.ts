@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { ApolloClient, ApolloLink, gql, InMemoryCache, Observable } from '@apollo/client';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { exigirLogin } from './exigir-login';
-import { linkDeSessaoEncerrada } from './sessao-encerrada';
+import { EM_SEGUNDO_PLANO, linkDeSessaoEncerrada } from './sessao-encerrada';
 import { EU } from './sessao.query';
 import { SessaoService } from './sessao.service';
 
@@ -82,6 +82,17 @@ describe('sessão', () => {
 
     await vi.waitFor(() => expect(url()).toBe('/entrar'));
     expect(TestBed.inject(SessaoService).proprietario()).toBeNull();
+  });
+
+  it('CA15 da 003: sessão vencida em pedido automático encerra sem trocar de tela', async () => {
+    const eu = { __typename: 'Proprietario', id: 'p1', nome: 'Pancho' };
+    await abrirCadastro(() => api.expectOne(EU).flushData({ eu }));
+    await expect(
+      clienteQueRecebe('NAO_AUTENTICADO').query({ query: QUALQUER, context: EM_SEGUNDO_PLANO }),
+    ).rejects.toThrow();
+
+    await vi.waitFor(() => expect(TestBed.inject(SessaoService).proprietario()).toBeNull());
+    expect(url()).toBe('/meus-imoveis/novo');
   });
 
   it('outras recusas não encerram a sessão', async () => {

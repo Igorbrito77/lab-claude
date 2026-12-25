@@ -53,7 +53,8 @@ O fluxo é spec, plano, execução, verificação e colheita.
 ## Ordem sugerida das features
 1. Cadastro de imóveis
 2. Anúncio de imóveis, com login do proprietário, fotos e interesse em alugar
-3. Cadastro de inquilinos
-4. Contrato de aluguel, com bloqueio de períodos sobrepostos
-5. Geração das cobranças mensais
-6. Pagamento e atraso
+3. Notificações do proprietário, a cada novo interesse
+4. Cadastro de inquilinos
+5. Contrato de aluguel, com bloqueio de períodos sobrepostos
+6. Geração das cobranças mensais
+7. Pagamento e atraso

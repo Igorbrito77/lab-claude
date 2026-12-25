@@ -1,5 +1,14 @@
 import { ParseUUIDPipe } from '@nestjs/common';
-import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  ID,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import {
   ImovelIndisponivel,
   ImovelNaoEncontrado,
@@ -49,5 +58,12 @@ export class InteresseResolver {
     imovelId: string,
   ): Promise<Interesse[]> {
     return this.interesseService.listar(donoId, imovelId);
+  }
+
+  @ResolveField(() => Boolean, {
+    description: 'Se o dono já viu este candidato',
+  })
+  lido(@Parent() { lidoEm }: Interesse): boolean {
+    return lidoEm !== null;
   }
 }

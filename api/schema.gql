@@ -33,6 +33,9 @@ type Candidato {
   criadoEm: DateTime!
   email: String!
   id: ID!
+
+  """Se o dono já viu este candidato"""
+  lido: Boolean!
   mensagem: String
   nome: String!
 
@@ -133,9 +136,28 @@ type Mutation {
   """Grava o cookie de sessão, válido por 8 horas"""
   entrar(dados: CredenciaisInput!): Proprietario!
   inativarImovel(id: ID!): Imovel!
+
+  """Devolve quantas notificações continuam não lidas"""
+  marcarNotificacoesComoLidas(ids: [ID!]!): Int!
   reativarImovel(id: ID!): Imovel!
   registrarInteresse(dados: DadosInteresseInput!, imovelId: ID!): Boolean!
   sair: Boolean!
+}
+
+"""Aviso de que alguém quer alugar um imóvel"""
+type Notificacao {
+  """Bairro do imóvel"""
+  bairro: String!
+  criadaEm: DateTime!
+
+  """O mesmo id do candidato"""
+  id: ID!
+  imovelId: ID!
+  lida: Boolean!
+
+  """Nome do candidato"""
+  nome: String!
+  tipo: TipoImovel!
 }
 
 type Proprietario {
@@ -158,6 +180,12 @@ type Query {
 
   """Do cadastro mais recente ao antigo"""
   meusImoveis(situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+
+  """As 20 mais recentes, da mais nova para a mais antiga"""
+  notificacoes: [Notificacao!]!
+
+  """Todas, e não só as que cabem na lista"""
+  notificacoesNaoLidas: Int!
   saude: Saude!
 }
 

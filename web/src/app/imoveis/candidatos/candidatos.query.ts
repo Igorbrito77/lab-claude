@@ -11,6 +11,8 @@ export interface Candidato {
   mensagem: string | null;
   /** Data e hora em ISO 8601. */
   criadoEm: string;
+  /** Se a notificação dele já foi lida. */
+  lido: boolean;
 }
 
 export interface RespostaCandidatos {
@@ -30,6 +32,7 @@ export const CANDIDATOS = gql<RespostaCandidatos, { imovelId: string }>`
       email
       mensagem
       criadoEm
+      lido
     }
   }
   ${CAMPOS_DO_IMOVEL}

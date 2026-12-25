@@ -37,9 +37,9 @@ export class SessaoService {
   }
 
   /** A API avisou que o login não vale mais. */
-  async encerrada(): Promise<void> {
+  async encerrada(irParaLogin = true): Promise<void> {
     await this.trocar(null);
-    await this.router.navigateByUrl('/entrar');
+    if (irParaLogin) await this.router.navigateByUrl('/entrar');
   }
 
   private async consultar(): Promise<void> {

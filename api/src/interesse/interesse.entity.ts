@@ -55,4 +55,8 @@ export class Interesse {
   @Field(() => Date)
   @CreateDateColumn({ name: 'criado_em', type: 'timestamptz' })
   criadoEm!: Date;
+
+  /** Quando o dono viu o candidato. Nulo é notificação não lida. A API expõe só se foi lido. */
+  @Column({ name: 'lido_em', type: 'timestamptz', nullable: true })
+  lidoEm!: Date | null;
 }

@@ -4,6 +4,7 @@ import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/tes
 import { App } from './app';
 import { SAIR } from './sessao/sessao.mutation';
 import { EU, Proprietario } from './sessao/sessao.query';
+import { SessaoService } from './sessao/sessao.service';
 
 describe('App', () => {
   let api: ApolloTestingController;
@@ -21,6 +22,8 @@ describe('App', () => {
 
   const cabecalho = () =>
     (fixture.nativeElement as HTMLElement).querySelector('header')!.textContent!;
+  const sino = () =>
+    (fixture.nativeElement as HTMLElement).querySelector('header app-botao-notificacoes');
   const ate = (conferir: () => void) =>
     vi.waitFor(() => {
       fixture.detectChanges();
@@ -33,9 +36,20 @@ describe('App', () => {
     await responder(null);
 
     await ate(() => expect(cabecalho()).toContain('Entrar'));
+    expect(sino()).toBeNull();
     expect(cabecalho()).toContain('Aluguel de imóveis');
     expect(cabecalho()).not.toContain('Meus imóveis');
     expect(cabecalho()).not.toContain('Sair');
+  });
+
+  it('CA01 da 003: com login, o sino fica no fim do cabeçalho, e some ao sair', async () => {
+    await responder({ id: 'p1', nome: 'Pancho' });
+    await ate(() => expect(sino()).not.toBeNull());
+    expect(sino()!.matches('header > :last-child > :last-child')).toBe(true);
+
+    await TestBed.inject(SessaoService).encerrada(false);
+    await ate(() => expect(sino()).toBeNull());
+    expect(cabecalho()).toContain('Entrar');
   });
 
   it('CA06: ao recarregar a página, o proprietário continua logado até sair', async () => {
