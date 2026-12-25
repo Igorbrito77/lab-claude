@@ -161,6 +161,12 @@ a {
     p {
       margin: 0;
       color: var(--texto-suave);
+      // Mudar de página traz a tela até aqui, abaixo do cabeçalho, que nesta largura fica fixo.
+      scroll-margin-top: 1rem;
+
+      @media (min-width: 48rem) {
+        scroll-margin-top: 5rem;
+      }
     }
   }
 }

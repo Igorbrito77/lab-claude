@@ -1,5 +1,6 @@
 import { gql } from 'apollo-angular';
 import { Filtros } from '../comum/filtros/filtros-da-url';
+import { Pagina } from '../comum/paginacao/pagina';
 import { Anuncio, AnuncioAberto, Municipio } from '../imoveis/imovel.model';
 
 const CAMPOS_DO_ANUNCIO = gql`
@@ -20,10 +21,15 @@ const CAMPOS_DO_ANUNCIO = gql`
   }
 `;
 
-export const ANUNCIOS = gql<{ anuncios: Anuncio[] }, { filtros: Filtros }>`
-  query Anuncios($filtros: FiltrosImovelInput) {
-    anuncios(filtros: $filtros) {
-      ...CamposDoAnuncio
+export const ANUNCIOS = gql<{ anuncios: Pagina<Anuncio> }, { filtros: Filtros; pagina: number }>`
+  query Anuncios($filtros: FiltrosImovelInput, $pagina: Int!) {
+    anuncios(filtros: $filtros, pagina: $pagina) {
+      itens {
+        ...CamposDoAnuncio
+      }
+      total
+      pagina
+      paginas
     }
   }
   ${CAMPOS_DO_ANUNCIO}

@@ -2,7 +2,8 @@ import { linkedSignal, Resource, Signal } from '@angular/core';
 
 /**
  * O valor do recurso, com o anterior no lugar enquanto o próximo não chega, para a tela não piscar. Se o
- * `contexto` mudar, o anterior não serve mais e o valor fica vazio até a resposta. Com erro, também.
+ * `contexto` mudar, o anterior não serve mais e o valor fica vazio até a resposta. Com erro, também. Ao
+ * recarregar, o recurso ainda tem valor, que pode ter sido alterado na tela, e é ele que vale.
  */
 export function manterEnquantoCarrega<T>(
   recurso: Resource<T | undefined>,
@@ -15,7 +16,7 @@ export function manterEnquantoCarrega<T>(
       contexto: contexto(),
     }),
     computation: (atual, anterior) =>
-      atual.carregando && anterior && anterior.source.contexto === atual.contexto
+      !atual.valor && atual.carregando && anterior && anterior.source.contexto === atual.contexto
         ? anterior.value
         : atual.valor,
   }).asReadonly();

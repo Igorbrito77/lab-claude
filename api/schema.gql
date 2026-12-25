@@ -41,14 +41,24 @@ type Candidato {
 
   """Vem também quando está inativo"""
   imovel: Imovel!
-
-  """Se o dono já viu este candidato"""
-  lido: Boolean!
   mensagem: String
   nome: String!
 
+  """Se o dono ainda não o tinha visto quando a visita começou"""
+  novo: Boolean!
+
   """DDD e número, só dígitos"""
   telefone: String!
+}
+
+type Conversa {
+  id: ID!
+  imovel: ImovelDaConversa!
+
+  """As que o outro enviou e quem consulta ainda não viu"""
+  naoLidas: Int!
+  outro: Participante!
+  ultimaMensagem: UltimaMensagem!
 }
 
 input CredenciaisInput {
@@ -105,6 +115,10 @@ input DadosInteresseInput {
   telefone: String!
 }
 
+input DadosMensagemInput {
+  texto: String!
+}
+
 input DadosPerfilInput {
   apresentacao: String
 
@@ -120,6 +134,13 @@ input DadosPerfilInput {
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+input FiltrosCandidatosInput {
+  """Parte do nome ou do e-mail, sem diferenciar acentos"""
+  busca: String
+  imovelId: ID
+  soNovos: Boolean
+}
 
 """Todos opcionais. Vale o imóvel que atende a todos os informados"""
 input FiltrosImovelInput {
@@ -179,6 +200,38 @@ type Imovel {
   valorAluguel: String!
 }
 
+type ImovelComCandidatos {
+  ativo: Boolean!
+  bairro: String!
+  cidade: String!
+  complemento: String
+  id: ID!
+  logradouro: String!
+  numero: String!
+  tipo: TipoImovel!
+  uf: String!
+}
+
+type ImovelDaConversa {
+  ativo: Boolean!
+  bairro: String!
+  capa: Foto
+  cidade: String!
+  id: ID!
+  tipo: TipoImovel!
+}
+
+type Mensagem {
+  criadaEm: DateTime!
+
+  """Se quem consulta é quem a enviou"""
+  minha: Boolean!
+
+  """Ordem na conversa: 1, 2, 3, sem pular nenhum"""
+  numero: Int!
+  texto: String!
+}
+
 """Município com imóvel em uma listagem"""
 type Municipio {
   """Só os que têm imóvel na listagem, em ordem alfabética"""
@@ -201,10 +254,28 @@ type Mutation {
 
   """Grava o cookie de sessão, válido por 8 horas"""
   entrar(dados: CredenciaisInput!): Proprietario!
+  enviarMensagem(conversaId: ID!, dados: DadosMensagemInput!): Boolean!
   inativarImovel(id: ID!): Imovel!
 
+  """
+  Devolve o id da conversa. Se já existir uma da mesma pessoa sobre o imóvel, a mensagem entra nela
+  """
+  iniciarConversa(dados: DadosMensagemInput!, imovelId: ID!): ID!
+
+  """
+  Marca todas até o número informado. Devolve quantas continuam não lidas, em todas as conversas
+  """
+  marcarConversaComoLida(
+    """Número da última mostrada"""
+    ate: Int!
+    conversaId: ID!
+  ): Int!
+
   """Devolve quantas notificações continuam não lidas"""
-  marcarNotificacoesComoLidas(ids: [ID!]!): Int!
+  marcarNotificacoesComoLidas(
+    """Os de uma página, no máximo 10"""
+    ids: [ID!]!
+  ): Int!
   reativarImovel(id: ID!): Imovel!
   registrarInteresse(dados: DadosInteresseInput!, imovelId: ID!): Boolean!
   sair: Boolean!
@@ -224,6 +295,67 @@ type Notificacao {
   """Nome do candidato"""
   nome: String!
   tipo: TipoImovel!
+}
+
+type PaginaDeAnuncios {
+  itens: [Anuncio!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
+}
+
+type PaginaDeCandidatos {
+  itens: [Candidato!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
+
+  """Quando a consulta começou. Envie nas páginas seguintes"""
+  visita: DateTime!
+}
+
+type PaginaDeConversas {
+  itens: [Conversa!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
+}
+
+type PaginaDeImoveis {
+  itens: [Imovel!]!
+
+  """A devolvida, que pode não ser a pedida"""
+  pagina: Int!
+
+  """No mínimo 1, mesmo sem nenhum item"""
+  paginas: Int!
+
+  """De todas as páginas"""
+  total: Int!
+}
+
+"""A outra pessoa da conversa"""
+type Participante {
+  foto: Foto
+  nome: String!
 }
 
 """Dados do proprietário logado, como só ele vê"""
@@ -267,22 +399,84 @@ type QuantidadeDeCandidatos {
 type Query {
   anuncio(id: ID!): Anuncio!
 
-  """Do cadastro mais recente ao antigo"""
-  anuncios(filtros: FiltrosImovelInput): [Anuncio!]!
+  """Do cadastro mais recente ao antigo, 16 por página"""
+  anuncios(
+    filtros: FiltrosImovelInput
 
-  """De todos os imóveis do dono, do mais recente ao mais antigo"""
-  candidatos: [Candidato!]!
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+  ): PaginaDeAnuncios!
+
+  """
+  De todos os imóveis do dono, do mais recente ao mais antigo, 10 por página
+  """
+  candidatos(
+    filtros: FiltrosCandidatosInput
+
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+
+    """
+    Id de um candidato: devolve a página em que ele está, no lugar de `pagina`. Se não for encontrado, a primeira
+    """
+    pedido: ID
+
+    """
+    A que veio na primeira resposta. Mantém os mesmos novos e deixa de fora quem chegou depois
+    """
+    visita: DateTime
+  ): PaginaDeCandidatos!
 
   """Só os imóveis que têm ao menos um candidato"""
   candidatosPorImovel: [QuantidadeDeCandidatos!]!
+  conversa(id: ID!): Conversa!
+
+  """Id da conversa que a pessoa logada começou sobre o imóvel, ou nulo"""
+  conversaSobreImovel(imovelId: ID!): ID
+
+  """
+  As dos próprios imóveis e as que a pessoa logada começou, da mensagem mais nova à mais antiga, 10 por página
+  """
+  conversas(
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+  ): PaginaDeConversas!
 
   """Proprietário logado, ou nulo se não houver login em vigor"""
   eu: Proprietario
+
+  """
+  As opções do filtro: todos os imóveis do dono com ao menos um candidato. Sem limite de propósito, porque cortar esconderia imóvel. É uma linha curta para cada um: não acrescente fotos nem listas
+  """
+  imoveisComCandidatos: [ImovelComCandidatos!]!
+
+  """
+  Até 30, da mais antiga à mais nova. Sem antesDe nem depoisDe, as últimas
+  """
+  mensagens(
+    """Número da mais antiga que já se tem: traz as de antes dela"""
+    antesDe: Int
+    conversaId: ID!
+
+    """
+    Número da mais nova que já se tem, ou 0: traz as que vieram depois. Se vierem 30, pode haver mais
+    """
+    depoisDe: Int
+  ): [Mensagem!]!
+
+  """De todas as conversas"""
+  mensagensNaoLidas: Int!
   meuImovel(id: ID!): Imovel!
   meuPerfil: Perfil!
 
-  """Do cadastro mais recente ao antigo"""
-  meusImoveis(filtros: FiltrosImovelInput, situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+  """Do cadastro mais recente ao antigo, 16 por página"""
+  meusImoveis(
+    filtros: FiltrosImovelInput
+
+    """A partir de 1. Depois da última, vem a última"""
+    pagina: Int! = 1
+    situacao: SituacaoImovel! = ATIVO
+  ): PaginaDeImoveis!
 
   """Onde o proprietário logado tem imóvel, em ordem alfabética"""
   meusMunicipios(situacao: SituacaoImovel! = ATIVO): [Municipio!]!
@@ -314,4 +508,14 @@ enum TipoImovel {
   CASA
   SALA_COMERCIAL
   TERRENO
+}
+
+type UltimaMensagem {
+  criadaEm: DateTime!
+
+  """Se quem consulta é quem a enviou"""
+  minha: Boolean!
+
+  """Os 120 primeiros caracteres"""
+  trecho: String!
 }

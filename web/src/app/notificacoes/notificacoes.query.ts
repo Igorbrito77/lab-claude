@@ -34,9 +34,3 @@ export const NOTIFICACOES = gql<RespostaNotificacoes, Record<string, never>>`
     notificacoesNaoLidas
   }
 `;
-
-export const NOTIFICACOES_NAO_LIDAS = gql<{ notificacoesNaoLidas: number }, Record<string, never>>`
-  query NotificacoesNaoLidas {
-    notificacoesNaoLidas
-  }
-`;

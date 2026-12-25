@@ -2,6 +2,9 @@
 
 Status: aprovada
 
+> Alterada em parte pela [spec 009](../009-chat/spec.md): a mesma conta serve a quem quer alugar, o que aqui estava fora
+> do escopo, e o cadastro pedido por uma conversa volta a ela, e não a "Meu perfil" (RN02).
+
 ## Motivação
 Hoje só o Pancho anuncia: não há como criar outra conta. E quem procura imóvel não sabe de quem é o anúncio que está
 vendo. Esta feature deixa qualquer pessoa criar uma conta de proprietário e mostra, na tela de cada imóvel, quem o

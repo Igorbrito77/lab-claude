@@ -1,0 +1,35 @@
+<div #area class="area" role="region" aria-label="Mensagens" tabindex="0" (scroll)="aoRolar()">
+  @if (temAnteriores()) {
+    <div class="anteriores">
+      @if (falhaNasAnteriores()) {
+        <p role="alert" class="erro">Não foi possível carregar as mensagens anteriores.</p>
+      }
+      <button type="button" class="botao" (click)="verAnteriores.emit()">
+        {{ buscandoAnteriores() ? 'Carregando mensagens...' : 'Ver mensagens anteriores' }}
+      </button>
+    </div>
+  }
+  <ol>
+    @for (mensagem of mensagens(); track mensagem.numero) {
+      <li [class.minha]="mensagem.minha">
+        <p class="quem">
+          <strong>{{ mensagem.minha ? 'Você' : outro() }}</strong>
+          <time [attr.datetime]="mensagem.criadaEm">{{ formatarDataHora(mensagem.criadaEm) }}</time>
+        </p>
+        <p class="texto">{{ mensagem.texto }}</p>
+      </li>
+    }
+  </ol>
+</div>
+@if (temNova()) {
+  <button type="button" class="botao nova" (click)="irParaNova()">
+    Nova mensagem
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+  </button>
+}
+<p role="status" class="aviso">
+  <!-- Outro elemento a cada aviso, para dois textos iguais serem lidos duas vezes. -->
+  @for (novo of [aviso()]; track novo?.numero) {
+    <span>{{ novo?.texto }}</span>
+  }
+</p>

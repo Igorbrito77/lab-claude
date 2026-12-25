@@ -1,0 +1,42 @@
+@if (paginas() > 1) {
+  <nav aria-label="Páginas">
+    <button
+      type="button"
+      class="botao"
+      [disabled]="pagina() === 1"
+      (click)="escolher(pagina() - 1)"
+    >
+      Anterior
+    </button>
+
+    <ol>
+      @for (numero of numeros(); track $index) {
+        <li>
+          @if (numero) {
+            <button
+              type="button"
+              class="botao"
+              [attr.aria-label]="'Página ' + numero"
+              [attr.aria-current]="numero === pagina() ? 'page' : null"
+              (click)="escolher(numero)"
+            >
+              {{ numero }}
+            </button>
+          } @else {
+            <span aria-hidden="true">…</span>
+          }
+        </li>
+      }
+    </ol>
+    <p>Página {{ pagina() }} de {{ paginas() }}</p>
+
+    <button
+      type="button"
+      class="botao"
+      [disabled]="pagina() === paginas()"
+      (click)="escolher(pagina() + 1)"
+    >
+      Próxima
+    </button>
+  </nav>
+}

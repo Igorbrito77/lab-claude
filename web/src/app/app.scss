@@ -86,7 +86,7 @@ nav {
 
   // O nome pode ter 120 caracteres: ocupa o que sobra da linha, sem empurrar as ações para baixo.
   .nome {
-    max-width: min(100vw - 50rem, 12rem);
+    max-width: min(100vw - 53.25rem, 12rem);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

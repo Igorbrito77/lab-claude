@@ -22,6 +22,22 @@ export const routes: Routes = [
     loadComponent: () => import('./anuncios/detalhe/detalhe-anuncio').then((m) => m.DetalheAnuncio),
   },
   {
+    path: 'imoveis/:id/conversa',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./conversas/nova/nova-conversa').then((m) => m.NovaConversa),
+  },
+  {
+    path: 'conversas',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./conversas/lista/lista-conversas').then((m) => m.ListaConversas),
+  },
+  {
+    path: 'conversas/:id',
+    canActivate: [exigirLogin],
+    loadComponent: () =>
+      import('./conversas/detalhe/detalhe-conversa').then((m) => m.DetalheConversa),
+  },
+  {
     path: 'candidatos',
     canActivate: [exigirLogin],
     loadComponent: () => import('./candidatos/candidatos').then((m) => m.Candidatos),

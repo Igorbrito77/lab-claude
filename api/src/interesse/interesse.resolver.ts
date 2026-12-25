@@ -1,23 +1,18 @@
 import { ParseUUIDPipe } from '@nestjs/common';
-import {
-  Args,
-  Context,
-  ID,
-  Mutation,
-  Parent,
-  Query,
-  ResolveField,
-  Resolver,
-} from '@nestjs/graphql';
+import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { lerToken } from '../sessao/cookie.js';
 import type { ContextoGraphql } from '../sessao/requisicao.js';
 import { ProprietarioLogado, Publico } from '../sessao/sessao.guard.js';
 import { SessaoService } from '../sessao/sessao.service.js';
+import { CandidatosArgs } from './dto/candidatos.args.js';
 import { DadosInteresseInput } from './dto/dados-interesse.input.js';
+import { FiltrosCandidatosInput } from './dto/filtros-candidatos.input.js';
+import { ImovelComCandidatos } from './imovel-com-candidatos.model.js';
 import { Interesse } from './interesse.entity.js';
 import { InteresseService } from './interesse.service.js';
+import { PaginaDeCandidatos } from './pagina-de-candidatos.model.js';
 import { QuantidadeDeCandidatos } from './quantidade-de-candidatos.model.js';
 
 @Resolver(() => Interesse)
@@ -45,13 +40,27 @@ export class InteresseResolver {
     return true;
   }
 
-  @Query(() => [Interesse], {
-    description: 'De todos os imóveis do dono, do mais recente ao mais antigo',
+  @Query(() => PaginaDeCandidatos, {
+    description:
+      'De todos os imóveis do dono, do mais recente ao mais antigo, 10 por página',
   })
   candidatos(
     @ProprietarioLogado() { id: donoId }: Proprietario,
-  ): Promise<Interesse[]> {
-    return this.interesseService.listar(donoId);
+    @Args() args: CandidatosArgs,
+    @Args('filtros', { type: () => FiltrosCandidatosInput, nullable: true })
+    filtros?: FiltrosCandidatosInput,
+  ): Promise<PaginaDeCandidatos> {
+    return this.interesseService.listar(donoId, filtros ?? {}, args);
+  }
+
+  @Query(() => [ImovelComCandidatos], {
+    description:
+      'As opções do filtro: todos os imóveis do dono com ao menos um candidato. Sem limite de propósito, porque cortar esconderia imóvel. É uma linha curta para cada um: não acrescente fotos nem listas',
+  })
+  imoveisComCandidatos(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
+  ): Promise<ImovelComCandidatos[]> {
+    return this.interesseService.listarImoveis(donoId);
   }
 
   @Query(() => [QuantidadeDeCandidatos], {
@@ -61,12 +70,5 @@ export class InteresseResolver {
     @ProprietarioLogado() { id: donoId }: Proprietario,
   ): Promise<QuantidadeDeCandidatos[]> {
     return this.interesseService.contarPorImovel(donoId);
-  }
-
-  @ResolveField(() => Boolean, {
-    description: 'Se o dono já viu este candidato',
-  })
-  lido(@Parent() { lidoEm }: Interesse): boolean {
-    return lidoEm !== null;
   }
 }

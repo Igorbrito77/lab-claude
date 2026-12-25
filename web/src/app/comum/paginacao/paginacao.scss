@@ -1,0 +1,66 @@
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-top: 2rem;
+
+  // Estreito para "Página 10 de 20" caber em uma linha a 320 px.
+  > .botao {
+    padding-inline: 0.5rem;
+  }
+}
+
+p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+// No celular não há largura para os números, e a frase diz o mesmo.
+ol {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .botao {
+    min-width: 2.5rem;
+  }
+
+  span {
+    display: block;
+    min-width: 1.5rem;
+    color: var(--texto-suave);
+    text-align: center;
+  }
+}
+
+[aria-current='page'] {
+  border-color: var(--principal);
+  background: var(--principal-suave);
+  color: var(--principal-forte);
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  nav {
+    justify-content: center;
+    gap: 0.5rem;
+
+    > .botao {
+      padding-inline: 0.8rem;
+    }
+  }
+
+  ol {
+    display: flex;
+  }
+
+  p {
+    display: none;
+  }
+}

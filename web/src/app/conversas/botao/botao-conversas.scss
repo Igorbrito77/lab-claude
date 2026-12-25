@@ -1,0 +1,13 @@
+@use '../../comum/botao-de-icone' as *;
+
+:host {
+  display: block;
+}
+
+.botao {
+  @include botao-de-icone;
+}
+
+.atual {
+  color: var(--principal);
+}

@@ -1,0 +1,31 @@
+@use '../../comum/so-leitor' as *;
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+label {
+  @include so-leitor;
+}
+
+textarea {
+  resize: none;
+}
+
+.botao {
+  // A largura não muda com "Enviando...".
+  min-width: 7rem;
+}
+
+.erro {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 29.99rem) {
+  .botao {
+    min-width: 0;
+  }
+}

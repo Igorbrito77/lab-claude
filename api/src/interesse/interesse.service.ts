@@ -1,15 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { isUUID } from 'class-validator';
+import { Repository, type SelectQueryBuilder } from 'typeorm';
+import { paginar } from '../comum/pagina.js';
+import { contendo, normalizadoNoBanco } from '../comum/texto.js';
 import { violaUnicidade } from '../database/erros.js';
+import { ordenarFotos } from '../foto/ordenar-fotos.js';
 import { Imovel } from '../imovel/imovel.entity.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
+import { CANDIDATOS_POR_PAGINA } from './candidatos-por-pagina.js';
+import type { CandidatosArgs } from './dto/candidatos.args.js';
 import type { DadosInteresseInput } from './dto/dados-interesse.input.js';
+import type { FiltrosCandidatosInput } from './dto/filtros-candidatos.input.js';
+import {
+  CAMPOS_DA_OPCAO,
+  type ImovelComCandidatos,
+} from './imovel-com-candidatos.model.js';
 import { Interesse, UQ_IMOVEL_EMAIL } from './interesse.entity.js';
 import {
   InteresseNoProprioImovel,
   InteresseRepetido,
 } from './interesse.erros.js';
+import type { PaginaDeCandidatos } from './pagina-de-candidatos.model.js';
 import type { QuantidadeDeCandidatos } from './quantidade-de-candidatos.model.js';
 
 @Injectable()
@@ -61,17 +73,116 @@ export class InteresseService {
     });
   }
 
-  /** Os de todos os imóveis do dono, ativos e inativos. */
-  listar(donoId: string): Promise<Interesse[]> {
-    return this.interesses.find({
-      where: { imovel: { proprietarioId: donoId } },
-      relations: { imovel: { fotos: true } },
-      order: {
-        criadoEm: 'DESC',
-        id: 'DESC',
-        imovel: { fotos: { ordem: 'ASC' } },
-      },
-    });
+  /**
+   * Os de todos os imóveis do dono, ativos e inativos. A `visita` congela a lista: mostrar uma página marca
+   * os candidatos dela como vistos, e sem isso eles sairiam de "Só novos" e deslocariam as outras páginas.
+   */
+  async listar(
+    donoId: string,
+    filtros: FiltrosCandidatosInput,
+    { pagina, pedido, visita: emCurso }: CandidatosArgs,
+  ): Promise<PaginaDeCandidatos> {
+    const visita = emCurso ?? (await this.agora());
+    const consulta = this.filtrar(donoId, filtros, visita);
+    const resultado = await paginar(
+      pedido ? await this.localizar(consulta, pedido) : pagina,
+      CANDIDATOS_POR_PAGINA,
+      () => consulta.getCount(),
+      ({ skip, take }) =>
+        consulta
+          .leftJoinAndSelect('imovel.fotos', 'foto')
+          .orderBy('interesse.criadoEm', 'DESC')
+          .addOrderBy('interesse.id', 'DESC')
+          .skip(skip)
+          .take(take)
+          .getMany(),
+    );
+    ordenarFotos(resultado.itens.map(({ imovel }) => imovel!));
+    for (const candidato of resultado.itens) {
+      const { lidoEm } = candidato;
+      candidato.novo = lidoEm === null || lidoEm >= visita;
+    }
+    return { ...resultado, visita };
+  }
+
+  private filtrar(
+    donoId: string,
+    { imovelId, soNovos, busca }: FiltrosCandidatosInput,
+    visita: Date,
+  ): SelectQueryBuilder<Interesse> {
+    const consulta = this.interesses
+      .createQueryBuilder('interesse')
+      .innerJoinAndSelect('interesse.imovel', 'imovel')
+      .where('imovel.proprietarioId = :donoId', { donoId })
+      .andWhere('interesse.criadoEm <= :visita', { visita });
+    if (imovelId) {
+      consulta.andWhere('interesse.imovelId = :imovelId', { imovelId });
+    }
+    if (soNovos) {
+      consulta.andWhere(
+        '(interesse.lidoEm IS NULL OR interesse.lidoEm >= :visita)',
+      );
+    }
+    if (busca) {
+      const [nome, email, procurado] = [
+        'interesse.nome',
+        'interesse.email',
+        ':busca',
+      ].map(normalizadoNoBanco);
+      consulta.andWhere(
+        `(${nome} LIKE ${procurado} OR ${email} LIKE ${procurado})`,
+        { busca: contendo(busca) },
+      );
+    }
+    return consulta;
+  }
+
+  /** A página do pedido na consulta. O de outro dono, o que não existe e o que ela não traz dão a primeira. */
+  private async localizar(
+    consulta: SelectQueryBuilder<Interesse>,
+    pedido: string,
+  ): Promise<number> {
+    const encontrado =
+      isUUID(pedido) &&
+      (await consulta
+        .clone()
+        .andWhere('interesse.id = :pedido', { pedido })
+        .getExists());
+    if (!encontrado) return 1;
+    // Comparado no banco: o Date do JavaScript perderia os microssegundos.
+    const posicao = await consulta
+      .clone()
+      .andWhere(
+        `(interesse.criadoEm, interesse.id) >=
+          (SELECT alvo.criado_em, alvo.id FROM interesse alvo WHERE alvo.id = :pedido)`,
+        { pedido },
+      )
+      .getCount();
+    return Math.ceil(posicao / CANDIDATOS_POR_PAGINA);
+  }
+
+  /** A hora do banco, a mesma que grava `criadoEm` e `lidoEm`. */
+  private async agora(): Promise<Date> {
+    const [{ agora }] = await this.interesses.manager.query<{ agora: Date }[]>(
+      'SELECT now() AS agora',
+    );
+    return agora;
+  }
+
+  /** Só os imóveis do dono que têm ao menos um candidato, ativos e inativos. */
+  listarImoveis(donoId: string): Promise<ImovelComCandidatos[]> {
+    const comCandidato = this.interesses
+      .createQueryBuilder('interesse')
+      .select('1')
+      .where('interesse.imovelId = imovel.id');
+    return this.interesses.manager
+      .createQueryBuilder(Imovel, 'imovel')
+      .select(CAMPOS_DA_OPCAO.map((campo) => `imovel.${campo}`))
+      .where('imovel.proprietarioId = :donoId', { donoId })
+      .andWhere(`EXISTS (${comCandidato.getQuery()})`)
+      .orderBy('imovel.criadoEm', 'DESC')
+      .addOrderBy('imovel.id', 'DESC')
+      .getMany();
   }
 
   /** Só os imóveis do dono que têm ao menos um candidato, ativos e inativos. */

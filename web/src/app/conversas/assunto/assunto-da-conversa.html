@@ -1,0 +1,16 @@
+<div class="pessoa">
+  <app-retrato [nome]="assunto().outro.nome" [url]="assunto().outro.foto?.url" />
+  <h1>{{ assunto().outro.nome }}</h1>
+</div>
+<div class="imovel">
+  <img [src]="capa()" alt="" />
+  <p>
+    <!-- O imóvel inativo não tem tela pública. -->
+    @if (imovel().ativo) {
+      <a [routerLink]="['/imoveis', imovel().id]">{{ nomeDoImovel() }}</a>
+    } @else {
+      {{ nomeDoImovel() }} <span class="etiqueta">Inativo</span>
+    }
+    <small>{{ imovel().cidade }}</small>
+  </p>
+</div>

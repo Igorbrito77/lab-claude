@@ -18,7 +18,7 @@ const CADASTRAR = `mutation ($dados: DadosImovelInput!) {
   cadastrarImovel(dados: $dados) { ${CAMPOS} }
 }`;
 const LISTAR = `query ($situacao: SituacaoImovel) {
-  meusImoveis(situacao: $situacao) { ${CAMPOS} }
+  meusImoveis(situacao: $situacao) { itens { ${CAMPOS} } }
 }`;
 const EDITAR = `mutation ($id: ID!, $dados: DadosImovelInput!) {
   editarImovel(id: $id, dados: $dados) { ${CAMPOS} }
@@ -83,13 +83,13 @@ describe('Imóvel (e2e)', () => {
   }
 
   async function listar(situacao?: string): Promise<Imovel[]> {
-    const { data, errors } = await enviar<{ meusImoveis: Imovel[] }>(
+    const { data, errors } = await enviar<{ meusImoveis: { itens: Imovel[] } }>(
       app,
       LISTAR,
       { situacao },
     );
     expect(errors).toBeUndefined();
-    return data!.meusImoveis;
+    return data!.meusImoveis.itens;
   }
 
   /** Mantém as fotos que o imóvel já tem, salvo se a mudança trouxer outras. */
@@ -405,7 +405,7 @@ describe('Imóvel (e2e)', () => {
     it('CA22: cada um lista só os seus', async () => {
       const daAna = await cadastrado({ numero: '1' });
       const { data: doBeto } = await cadastrar({ numero: '2' }, beto);
-      const { data } = await enviarComo<{ meusImoveis: Imovel[] }>(
+      const { data } = await enviarComo<{ meusImoveis: { itens: Imovel[] } }>(
         app,
         LISTAR,
         {},
@@ -413,7 +413,7 @@ describe('Imóvel (e2e)', () => {
       );
 
       expect(await listar()).toEqual([daAna]);
-      expect(data!.meusImoveis).toEqual([doBeto!.cadastrarImovel]);
+      expect(data!.meusImoveis.itens).toEqual([doBeto!.cadastrarImovel]);
     });
 
     it.each([false, true])(
@@ -453,7 +453,7 @@ describe('Imóvel (e2e)', () => {
     }>(app, '{ __schema { mutationType { fields { name } } } }');
 
     // Mutation nova entra aqui de propósito: é a hora de conferir que ela não apaga imóvel (RN13)
-    // nem interesse (RN27 da spec 002).
+    // nem interesse (RN27 da spec 002), e que não altera nem apaga conversa ou mensagem (RN14 da 009).
     expect(
       data!.__schema.mutationType.fields.map(({ name }) => name).sort(),
     ).toEqual([
@@ -462,7 +462,10 @@ describe('Imóvel (e2e)', () => {
       'editarImovel',
       'editarPerfil',
       'entrar',
+      'enviarMensagem',
       'inativarImovel',
+      'iniciarConversa',
+      'marcarConversaComoLida',
       'marcarNotificacoesComoLidas',
       'reativarImovel',
       'registrarInteresse',

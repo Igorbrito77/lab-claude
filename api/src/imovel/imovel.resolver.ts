@@ -1,5 +1,6 @@
 import { ParseUUIDPipe } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { PaginaArgs } from '../comum/pagina.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { ProprietarioLogado } from '../sessao/sessao.guard.js';
 import { DadosImovelInput } from './dto/dados-imovel.input.js';
@@ -8,6 +9,7 @@ import { Imovel } from './imovel.entity.js';
 import { ImovelNaoEncontrado } from './imovel.erros.js';
 import { ImovelService } from './imovel.service.js';
 import { Municipio } from './municipio.model.js';
+import { PaginaDeImoveis } from './pagina-de-imoveis.model.js';
 import { SituacaoImovel } from './situacao-imovel.enum.js';
 
 /** Um id fora do formato não existe, então recebe a mesma resposta de um id inexistente. */
@@ -19,9 +21,12 @@ const idDeImovel = new ParseUUIDPipe({
 export class ImovelResolver {
   constructor(private readonly imovelService: ImovelService) {}
 
-  @Query(() => [Imovel], { description: 'Do cadastro mais recente ao antigo' })
+  @Query(() => PaginaDeImoveis, {
+    description: 'Do cadastro mais recente ao antigo, 16 por página',
+  })
   meusImoveis(
     @ProprietarioLogado() { id: donoId }: Proprietario,
+    @Args() { pagina }: PaginaArgs,
     @Args('situacao', {
       type: () => SituacaoImovel,
       defaultValue: SituacaoImovel.ATIVO,
@@ -29,8 +34,8 @@ export class ImovelResolver {
     situacao: SituacaoImovel,
     @Args('filtros', { type: () => FiltrosImovelInput, nullable: true })
     filtros?: FiltrosImovelInput,
-  ): Promise<Imovel[]> {
-    return this.imovelService.listar(donoId, situacao, filtros ?? {});
+  ): Promise<PaginaDeImoveis> {
+    return this.imovelService.listar(donoId, situacao, filtros ?? {}, pagina);
   }
 
   @Query(() => [Municipio], {

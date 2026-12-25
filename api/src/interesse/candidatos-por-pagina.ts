@@ -1,0 +1,1 @@
+export const CANDIDATOS_POR_PAGINA = 10;

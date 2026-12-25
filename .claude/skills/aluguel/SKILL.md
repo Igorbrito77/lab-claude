@@ -8,12 +8,15 @@ description: >-
 
 # Aluguel de imóveis
 
-Estado: imóveis e pedidos de quem quer alugar já existem; inquilino, contrato, cobrança e pagamento, não.
+Estado: imóveis, pedidos de quem quer alugar e conversas com o proprietário já existem; inquilino, contrato,
+cobrança e pagamento, não.
 
 ## Conceitos
 | Termo | O que é |
 |---|---|
 | Imóvel | Unidade que pode ser alugada, com endereço e valor anunciado |
+| Conta | Cadastro com e-mail e senha, de quem anuncia ou quer alugar. No código, é `Proprietario` |
+| Conversa | Mensagens entre o dono de um imóvel e outra conta, o interessado, sobre ele. No máximo uma por imóvel e interessado. Não se edita nem se apaga |
 | Inquilino | Pessoa que aluga |
 | Contrato | Liga um imóvel a um inquilino por um período, com valor e dia de vencimento |
 | Cobrança | Valor devido de um contrato em uma competência (mês/ano) |

@@ -18,6 +18,19 @@
       }
     </select>
   </label>
+  @if (imoveis.error()) {
+    <div class="falha">
+      <small role="alert" class="erro">Não foi possível carregar os imóveis.</small>
+      <button
+        type="button"
+        class="botao"
+        aria-label="Tentar de novo carregar os imóveis"
+        (click)="imoveis.reload(); campoImovel.focus()"
+      >
+        Tentar de novo
+      </button>
+    </div>
+  }
 
   <label>
     <span class="rotulo">Nome ou e-mail</span>
@@ -26,8 +39,10 @@
       type="search"
       autocomplete="off"
       placeholder="Buscar candidato"
+      maxlength="254"
       [value]="busca()"
       (input)="busca.set(campoBusca.value)"
+      (change)="buscarAgora()"
     />
   </label>
 
@@ -49,14 +64,14 @@
   }
 </div>
 
-@if (falhou()) {
-  <p role="alert" class="mensagem erro">Não foi possível carregar os candidatos.</p>
-  <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
-} @else if (naoEncontrado()) {
+@if (naoEncontrado()) {
   <p role="alert" class="vazio">
     Imóvel não encontrado.
     <a routerLink="/candidatos" (click)="focarNaQuantidade()">Ver todos os candidatos</a>
   </p>
+} @else if (falhou()) {
+  <p role="alert" class="mensagem erro">Não foi possível carregar os candidatos.</p>
+  <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
 } @else if (!pronto()) {
   <p>Carregando candidatos...</p>
 } @else {
@@ -77,12 +92,17 @@
     }
     @default {
       <ul [attr.aria-busy]="consulta.isLoading()">
-        @for (candidato of exibidos(); track candidato.id) {
+        @for (candidato of lista()?.itens; track candidato.id) {
           <li>
             <app-cartao-candidato [candidato]="candidato" [comImovel]="!escolhido()" />
           </li>
         }
       </ul>
+      <app-paginacao
+        [pagina]="lista()!.pagina"
+        [paginas]="lista()!.paginas"
+        (mudou)="mudarPagina($event)"
+      />
     }
   }
 }

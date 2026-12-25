@@ -5,7 +5,7 @@ import {
   IsNotEmpty,
   IsOptional,
   Matches,
-  MaxLength,
+  ValidateBy,
 } from 'class-validator';
 
 export function aparar({ value }: TransformFnParams): unknown {
@@ -17,21 +17,35 @@ export function apararOpcional(parametros: TransformFnParams): unknown {
   return valor === '' ? null : valor;
 }
 
+/**
+ * Conta como o `varchar(n)` do Postgres. O `MaxLength` do class-validator não conta o caractere invisível que
+ * acompanha alguns emojis, e o texto que ele deixasse passar seria recusado só na gravação.
+ */
+function Ate(maximo: number): PropertyDecorator {
+  return ValidateBy(
+    {
+      name: 'ate',
+      constraints: [maximo],
+      validator: {
+        validate: (valor: unknown) =>
+          typeof valor === 'string' && [...valor].length <= maximo,
+      },
+    },
+    { message: `Use até ${maximo} caracteres` },
+  );
+}
+
 /** Só espaços conta como vazio. */
 export function TextoObrigatorio(maximo: number): PropertyDecorator {
   return applyDecorators(
     Transform(aparar),
     IsNotEmpty({ message: 'Campo obrigatório' }),
-    MaxLength(maximo, { message: `Use até ${maximo} caracteres` }),
+    Ate(maximo),
   );
 }
 
 export function TextoOpcional(maximo: number): PropertyDecorator {
-  return applyDecorators(
-    Transform(apararOpcional),
-    IsOptional(),
-    MaxLength(maximo, { message: `Use até ${maximo} caracteres` }),
-  );
+  return applyDecorators(Transform(apararOpcional), IsOptional(), Ate(maximo));
 }
 
 export function Email(): PropertyDecorator {

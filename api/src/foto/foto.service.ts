@@ -4,7 +4,7 @@ import { access, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, type EntityManager, Repository } from 'typeorm';
+import { In, IsNull, type EntityManager, Repository } from 'typeorm';
 import { DadosInvalidos } from '../comum/validacao.js';
 import { reconhecerFoto } from './assinatura.js';
 import { Foto } from './foto.entity.js';
@@ -91,6 +91,28 @@ export class FotoService {
 
   buscarDePerfil(donoId: string): Promise<Foto | null> {
     return this.fotos.findOneBy({ proprietarioId: donoId, dePerfil: true });
+  }
+
+  /**
+   * A capa de cada imóvel e a foto do perfil de cada conta, em uma consulta só, para quem monta uma lista.
+   * Quem não tem foto fica de fora do mapa.
+   */
+  async buscarPrincipais(
+    imoveis: string[],
+    contas: string[],
+  ): Promise<{ capas: Map<string, Foto>; retratos: Map<string, Foto> }> {
+    const fotos = await this.fotos.findBy([
+      { imovelId: In(imoveis), ordem: 0 },
+      { proprietarioId: In(contas), dePerfil: true },
+    ]);
+    const capas = new Map<string, Foto>();
+    const retratos = new Map<string, Foto>();
+    // A mesma foto pode ser as duas coisas.
+    for (const foto of fotos) {
+      if (foto.imovelId && foto.ordem === 0) capas.set(foto.imovelId, foto);
+      if (foto.dePerfil) retratos.set(foto.proprietarioId, foto);
+    }
+    return { capas, retratos };
   }
 
   /**

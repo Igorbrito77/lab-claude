@@ -9,13 +9,14 @@ import { Filtros, FiltrosDaUrl } from '../../comum/filtros/filtros-da-url';
 import { FiltrosImoveis } from '../../comum/filtros/filtros-imoveis';
 import { formatarCep } from '../../comum/formato';
 import { manterEnquantoCarrega } from '../../comum/manter-enquanto-carrega';
+import { Paginacao } from '../../comum/paginacao/paginacao';
 import { Imovel, SituacaoImovel } from '../imovel.model';
 import { ImoveisService } from '../imoveis.service';
 
 /** "Meus imóveis": só os do proprietário logado, com as ações dele. */
 @Component({
   selector: 'app-lista-imoveis',
-  imports: [CartaoImovel, FiltrosImoveis, RouterLink],
+  imports: [CartaoImovel, FiltrosImoveis, Paginacao, RouterLink],
   providers: [FiltrosDaUrl],
   templateUrl: './lista-imoveis.html',
   styleUrl: './lista-imoveis.scss',
@@ -41,9 +42,10 @@ export class ListaImoveis {
     params: () => ({
       situacao: this.situacao(),
       filtros: this.url.filtros(),
+      pagina: this.url.pagina(),
       versao: this.versao(),
     }),
-    stream: ({ params }) => this.servico.listar(params.situacao, params.filtros),
+    stream: ({ params }) => this.servico.listar(params.situacao, params.filtros, params.pagina),
   });
   /** Trocar entre ativos e inativos não mantém os cartões: as ações de um não servem ao outro. */
   protected readonly exibidos = manterEnquantoCarrega(this.imoveis, this.situacao);
@@ -72,11 +74,13 @@ export class ListaImoveis {
   protected readonly aviso = signal('');
   protected readonly erro = signal('');
 
+  private readonly filtros = viewChild.required(FiltrosImoveis);
   private readonly botaoCancelar = viewChild<ElementRef<HTMLButtonElement>>('cancelar');
 
   constructor() {
     // O botão "Inativar" some ao abrir a pergunta. Sem isto, quem usa teclado perde o foco.
     effect(() => this.botaoCancelar()?.nativeElement.focus());
+    this.url.seguir(this.imoveis);
   }
 
   protected mostrar(situacao: SituacaoImovel): void {
@@ -87,6 +91,12 @@ export class ListaImoveis {
   protected filtrar(filtros: Filtros): void {
     this.url.mudar(filtros);
     this.limparMensagens();
+  }
+
+  protected mudarPagina(pagina: number): void {
+    this.url.irPara(pagina);
+    this.limparMensagens();
+    this.filtros().irParaOComeco();
   }
 
   protected perguntar(imovel: Imovel): void {
@@ -121,12 +131,20 @@ export class ListaImoveis {
     }
   }
 
+  /** O cartão sai na hora, e a página é pedida de novo, para o próximo imóvel ocupar a vaga. */
   private tirarDaLista(id: string): void {
-    if (this.imoveis.isLoading()) {
-      // Um filtro mudou durante o envio, e a resposta a caminho ainda pode trazer o imóvel.
-      this.versao.update((versao) => versao + 1);
+    if (this.imoveis.hasValue()) {
+      const { itens, total, ...posicao } = this.imoveis.value();
+      const restantes = itens.filter((imovel) => imovel.id !== id);
+      this.imoveis.set({
+        ...posicao,
+        itens: restantes,
+        total: total - (itens.length - restantes.length),
+      });
+      this.imoveis.reload();
     } else {
-      this.imoveis.update((lista) => lista?.filter((imovel) => imovel.id !== id));
+      // A página ou um filtro mudou durante o envio, e a resposta a caminho ainda pode trazer o imóvel.
+      this.versao.update((versao) => versao + 1);
     }
   }
 

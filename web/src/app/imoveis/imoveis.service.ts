@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { map, Observable } from 'rxjs';
 import { Filtros } from '../comum/filtros/filtros-da-url';
+import { Pagina } from '../comum/paginacao/pagina';
 import { DadosImovel, Imovel, Municipio, SituacaoImovel } from './imovel.model';
 import {
   CADASTRAR_IMOVEL,
@@ -20,11 +21,11 @@ export class ImoveisService {
    * Sempre busca na API: a lista muda a cada cadastro, edição ou inativação. Por isso também não se
    * junta a uma consulta igual que esteja a caminho, que pode trazer a situação de antes.
    */
-  listar(situacao: SituacaoImovel, filtros: Filtros): Observable<Imovel[]> {
+  listar(situacao: SituacaoImovel, filtros: Filtros, pagina: number): Observable<Pagina<Imovel>> {
     return this.apollo
       .query({
         query: MEUS_IMOVEIS,
-        variables: { situacao, filtros },
+        variables: { situacao, filtros, pagina },
         fetchPolicy: 'network-only',
         context: { queryDeduplication: false },
       })

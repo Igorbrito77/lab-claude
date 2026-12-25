@@ -5,6 +5,8 @@ import { ENTRAR } from '../sessao.mutation';
 import { SessaoService } from '../sessao.service';
 import { Entrar } from './entrar';
 
+const CONVERSA = '/imoveis/0b8f1f6e-6a1d-4c57-9b43-6f1f0c9e2a11/conversa';
+
 describe('Entrar', () => {
   let api: ApolloTestingController;
   let fixture: ComponentFixture<Entrar>;
@@ -22,6 +24,9 @@ describe('Entrar', () => {
   });
 
   const tela = () => fixture.nativeElement as HTMLElement;
+  const texto = () => tela().textContent!.replace(/\s+/g, ' ');
+  const cadastro = () =>
+    [...tela().querySelectorAll('a')].find((link) => link.textContent === 'Cadastre-se')!;
   const ate = (conferir: () => void) =>
     vi.waitFor(() => {
       fixture.detectChanges();
@@ -68,10 +73,46 @@ describe('Entrar', () => {
   });
 
   it('CA01 da 006: leva ao cadastro quem ainda não tem conta', () => {
-    const caminho = [...tela().querySelectorAll('a')].find(
-      (link) => link.textContent === 'Cadastre-se',
-    );
-    expect(caminho!.getAttribute('href')).toBe('/cadastro');
+    expect(cadastro().getAttribute('href')).toBe('/cadastro');
+  });
+
+  describe('pedido por uma conversa (spec 009)', () => {
+    function pedirPor(voltar: string): void {
+      fixture.componentRef.setInput('voltar', voltar);
+      fixture.detectChanges();
+    }
+    async function entrarComoRita(): Promise<void> {
+      entrar('rita@example.com', 'segredo');
+      api
+        .expectOne(ENTRAR)
+        .flushData({ entrar: { __typename: 'Proprietario', id: 'p2', nome: 'Rita' } as never });
+      await ate(() => expect(navegar).toHaveBeenCalled());
+    }
+
+    it('CA02: diz o motivo, leva ao cadastro sem perder a conversa e volta a ela', async () => {
+      pedirPor(CONVERSA);
+      expect(texto()).toContain('Para conversar sobre um imóvel, é preciso ter uma conta.');
+      expect(cadastro().getAttribute('href')).toBe(
+        `/cadastro?voltar=${encodeURIComponent(CONVERSA)}`,
+      );
+
+      await entrarComoRita();
+      expect(navegar).toHaveBeenCalledExactlyOnceWith(CONVERSA, { replaceUrl: true });
+    });
+
+    it('um endereço que não é de conversa é ignorado', async () => {
+      pedirPor('https://site-falso.example.com/conversas');
+      expect(texto()).not.toContain('Para conversar');
+      expect(cadastro().getAttribute('href')).toBe('/cadastro');
+
+      await entrarComoRita();
+      expect(navegar).toHaveBeenCalledExactlyOnceWith('/meus-imoveis');
+    });
+
+    it('CA04: não diz que a conta é só para quem anuncia', () => {
+      expect(texto()).not.toContain('só para quem anuncia');
+      expect(texto()).toContain('para alugar, não é preciso ter conta');
+    });
   });
 
   it('não envia sem e-mail e senha', () => {

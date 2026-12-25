@@ -1,8 +1,9 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable, Resource, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { ROTULOS_DE_TIPO, TipoImovel, UFS } from '../../imoveis/imovel.model';
 import { emCentavos } from '../formato';
+import { Posicao } from '../paginacao/pagina';
 
 /** Só com o que foi informado, como a API recebe em `FiltrosImovelInput`. */
 export interface Filtros {
@@ -59,13 +60,22 @@ export function lerFiltros(parametros: ParamMap): Filtros {
   });
 }
 
+/** O maior `Int` da API. */
+const MAIOR_PAGINA = 2 ** 31 - 1;
+
+/** O que não for um número de 1 em diante vale como a primeira. O que passar da última, a API resolve. */
+export function lerPagina(parametros: ParamMap): number {
+  const texto = parametros.get('pagina') ?? '';
+  return /^[1-9]\d*$/.test(texto) ? Math.min(Number(texto), MAIOR_PAGINA) : 1;
+}
+
 /** O nulo tira do endereço o parâmetro que não foi informado. */
 export function escreverFiltros(filtros: Filtros): Params {
   return Object.fromEntries(NOMES.map((nome) => [PARAMETROS[nome], filtros[nome] ?? null]));
 }
 
 /**
- * Filtros guardados no endereço da página, que é a única fonte deles: recarregar, voltar e enviar o
+ * Filtros e página da lista guardados no endereço, que é a única fonte deles: recarregar, voltar e enviar o
  * link funcionam sem mais nada. Cada listagem declara o seu em `providers`.
  */
 @Injectable()
@@ -76,18 +86,41 @@ export class FiltrosDaUrl {
   readonly parametros = toSignal(this.rota.queryParamMap, { requireSync: true });
   readonly filtros = computed(() => lerFiltros(this.parametros()), { equal: iguais });
   readonly algum = computed(() => Object.keys(this.filtros()).length > 0);
+  readonly pagina = computed(() => lerPagina(this.parametros()));
 
   mudar(filtros: Filtros): void {
     this.escrever(escreverFiltros(filtros));
   }
 
-  /** Substitui a entrada do histórico: "voltar" sai da lista, em vez de desfazer filtro por filtro. */
+  /**
+   * Muda o que a lista mostra, e por isso ela recomeça da primeira página. Substitui a entrada do histórico:
+   * "voltar" não desfaz filtro por filtro.
+   */
   escrever(queryParams: Params): void {
+    this.navegar({ ...queryParams, pagina: null }, true);
+  }
+
+  /** Cada página é uma entrada do histórico: "voltar" retorna à anterior. */
+  irPara(pagina: number): void {
+    this.navegar({ pagina: pagina === 1 ? null : pagina }, false);
+  }
+
+  /** Se a página pedida não existe mais, a API devolve a última, e o endereço passa a dizer qual foi. */
+  seguir(lista: Resource<Posicao | undefined>): void {
+    effect(() => {
+      const devolvida = lista.hasValue() ? lista.value().pagina : null;
+      if (devolvida && devolvida !== untracked(this.pagina)) {
+        this.navegar({ pagina: devolvida === 1 ? null : devolvida }, true);
+      }
+    });
+  }
+
+  private navegar(queryParams: Params, replaceUrl: boolean): void {
     void this.router.navigate([], {
       relativeTo: this.rota,
       queryParams,
       queryParamsHandling: 'merge',
-      replaceUrl: true,
+      replaceUrl,
     });
   }
 }

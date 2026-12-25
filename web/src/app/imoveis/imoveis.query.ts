@@ -1,5 +1,6 @@
 import { gql } from 'apollo-angular';
 import { Filtros } from '../comum/filtros/filtros-da-url';
+import { Pagina } from '../comum/paginacao/pagina';
 import { Imovel, Municipio, SituacaoImovel } from './imovel.model';
 
 export const CAMPOS_DO_IMOVEL = gql`
@@ -26,12 +27,17 @@ export const CAMPOS_DO_IMOVEL = gql`
 `;
 
 export const MEUS_IMOVEIS = gql<
-  { meusImoveis: Imovel[] },
-  { situacao: SituacaoImovel; filtros: Filtros }
+  { meusImoveis: Pagina<Imovel> },
+  { situacao: SituacaoImovel; filtros: Filtros; pagina: number }
 >`
-  query MeusImoveis($situacao: SituacaoImovel!, $filtros: FiltrosImovelInput) {
-    meusImoveis(situacao: $situacao, filtros: $filtros) {
-      ...CamposDoImovel
+  query MeusImoveis($situacao: SituacaoImovel!, $filtros: FiltrosImovelInput, $pagina: Int!) {
+    meusImoveis(situacao: $situacao, filtros: $filtros, pagina: $pagina) {
+      itens {
+        ...CamposDoImovel
+      }
+      total
+      pagina
+      paginas
     }
   }
   ${CAMPOS_DO_IMOVEL}

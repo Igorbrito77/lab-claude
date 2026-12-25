@@ -1,0 +1,18 @@
+/// Botão redondo do cabeçalho, só com um ícone de traço. É a referência da posição do `app-contador`.
+@mixin botao-de-icone {
+  position: relative;
+  display: flex;
+  padding: 0.4rem;
+  border-color: transparent;
+  border-radius: 50%;
+
+  svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}

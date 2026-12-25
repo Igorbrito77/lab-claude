@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, IsActiveMatchOptions, Router } from '@angular/router';
 import { SessaoService } from './sessao.service';
+import { lerVoltar, loginPedidoEm } from './voltar';
 
 /** A mesma tela, mesmo que os filtros dela no endereço tenham mudado. */
 const MESMA_TELA: IsActiveMatchOptions = {
@@ -20,15 +21,18 @@ export const exigirLogin: CanActivateFn = async (_rota, { url }) => {
   const proprietario = await sessao.carregar();
   if (proprietario === undefined) {
     sessao.resposta.subscribe((logado) => {
-      if (!logado && router.isActive(url, MESMA_TELA)) void router.navigateByUrl('/entrar');
+      if (!logado && router.isActive(url, MESMA_TELA)) {
+        void router.navigateByUrl(loginPedidoEm(url));
+      }
     });
   }
-  return proprietario === null ? router.createUrlTree(['/entrar']) : true;
+  return proprietario === null ? router.parseUrl(loginPedidoEm(url)) : true;
 };
 
 /** Para telas que não fazem sentido com login, como o cadastro. */
-export const soVisitante: CanActivateFn = async () => {
+export const soVisitante: CanActivateFn = async ({ queryParamMap }) => {
   const sessao = inject(SessaoService);
   const router = inject(Router);
-  return (await sessao.carregar()) ? router.createUrlTree(['/meus-imoveis']) : true;
+  if (!(await sessao.carregar())) return true;
+  return router.parseUrl(lerVoltar(queryParamMap.get('voltar')) ?? '/meus-imoveis');
 };

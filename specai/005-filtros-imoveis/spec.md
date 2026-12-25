@@ -4,6 +4,9 @@ Status: aprovada
 
 > Alterada em parte pela [spec 007](../007-central-candidatos/spec.md): os candidatos têm tela própria no menu, sem o
 > link de volta que mantinha os filtros (RN15 e CA18). O voltar do navegador continua mantendo.
+>
+> Alterada em parte pela [spec 008](../008-paginacao/spec.md): a tela informa também a página (RN12), que fica no endereço
+> junto dos filtros (RN15).
 
 ## Motivação
 Hoje quem procura imóvel vê todos os anúncios de uma vez e precisa ler cartão por cartão. O proprietário tem o
