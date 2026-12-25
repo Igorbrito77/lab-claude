@@ -3,15 +3,14 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Campo } from '../../comum/campo';
 import { lerErro } from '../../comum/erro-api';
+import { OBRIGATORIO } from '../../comum/regras';
 import { SessaoService } from '../sessao.service';
-
-const OBRIGATORIO = { message: 'Campo obrigatório' };
 
 @Component({
   selector: 'app-entrar',
   imports: [Campo, FormField, FormRoot, RouterLink],
   templateUrl: './entrar.html',
-  styleUrl: './entrar.scss',
+  styleUrl: '../acesso.scss',
 })
 export class Entrar {
   private readonly sessao = inject(SessaoService);

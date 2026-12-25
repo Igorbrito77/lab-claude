@@ -49,6 +49,17 @@ export const ANUNCIO = gql<{ anuncio: AnuncioAberto }, { id: string }>`
       logradouro
       numero
       meu
+      proprietario {
+        nome
+        telefone
+        apresentacao
+        foto {
+          id
+          url
+        }
+        anunciaDesde
+        imoveisAtivos
+      }
     }
   }
   ${CAMPOS_DO_ANUNCIO}

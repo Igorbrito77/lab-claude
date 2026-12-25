@@ -67,6 +67,13 @@ describe('Fotos (e2e)', () => {
       { id, dados: { ...DADOS, fotos, ...mudanca } },
       ana.cookie,
     );
+  const usarNoPerfil = (foto: string | null) =>
+    enviar(
+      app,
+      'mutation ($foto: ID) { editarPerfil(dados: { nome: "Ana", foto: $foto }) { nome } }',
+      { foto },
+      ana.cookie,
+    );
   const novas = (quantas: number) =>
     Promise.all(
       Array.from({ length: quantas }, () => enviarFoto(app, ana.cookie)),
@@ -228,18 +235,36 @@ describe('Fotos (e2e)', () => {
     });
   });
 
-  it('apaga só as fotos sem imóvel há mais de 24 horas', async () => {
-    const [emUso, antiga, recente] = await novas(3);
+  it('a foto que sai do perfil continua no imóvel que a usa', async () => {
+    const [foto] = await novas(1);
+    const { data } = await cadastrar([foto]);
+    await usarNoPerfil(foto);
+    await usarNoPerfil(null);
+    await banco.query("UPDATE foto SET criada_em = now() - interval '25 h'");
+    await novas(1);
+
+    expect(await gravadas(data!.cadastrarImovel.id)).toEqual([foto]);
+    expect(existsSync(join(process.env.PASTA_FOTOS!, foto))).toBe(true);
+  });
+
+  it('CA12 da 006: apaga só as fotos sem uso há mais de 24 horas', async () => {
+    const [emUso, antiga, recente, doPerfil] = await novas(4);
     await cadastrar([emUso]);
+    await usarNoPerfil(doPerfil);
     await banco.query(
       "UPDATE foto SET criada_em = now() - interval '25 h' WHERE id = ANY($1)",
-      [[emUso, antiga]],
+      [[emUso, antiga, doPerfil]],
     );
     await novas(1);
 
     const existe = (id: string) =>
       existsSync(join(process.env.PASTA_FOTOS!, id));
-    expect([emUso, antiga, recente].map(existe)).toEqual([true, false, true]);
+    expect([emUso, antiga, recente, doPerfil].map(existe)).toEqual([
+      true,
+      false,
+      true,
+      true,
+    ]);
     expect(await banco.getRepository(Foto).existsBy({ id: antiga })).toBe(
       false,
     );

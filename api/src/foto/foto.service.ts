@@ -18,7 +18,7 @@ export class FotoService {
     @InjectRepository(Foto) private readonly fotos: Repository<Foto>,
   ) {}
 
-  /** Recebe uma foto do proprietário. Ela só aparece para alguém depois de entrar em um imóvel. */
+  /** Recebe uma foto do proprietário. Ela só aparece para alguém depois de entrar em um imóvel ou no perfil. */
   async receber(donoId: string, conteudo?: Buffer): Promise<Foto> {
     await this.apagarEsquecidas();
     return this.guardar(this.fotos.manager, donoId, conteudo);
@@ -89,12 +89,47 @@ export class FotoService {
     }
   }
 
-  /** Apaga as que ficaram sem imóvel, por desistência do cadastro ou retirada na edição. */
+  buscarDePerfil(donoId: string): Promise<Foto | null> {
+    return this.fotos.findOneBy({ proprietarioId: donoId, dePerfil: true });
+  }
+
+  /**
+   * Troca a foto do perfil, ou a retira quando `id` é nulo. Precisa rodar na transação que grava o
+   * perfil. A anterior continua no imóvel que a usa; sem imóvel, é apagada depois.
+   */
+  async usarNoPerfil(
+    manager: EntityManager,
+    donoId: string,
+    id: string | null,
+  ): Promise<void> {
+    await manager.update(
+      Foto,
+      { proprietarioId: donoId, dePerfil: true },
+      { dePerfil: false },
+    );
+    if (!id) return;
+
+    const { affected } = await manager.update(
+      Foto,
+      { id, proprietarioId: donoId },
+      { dePerfil: true },
+    );
+    if (!affected) {
+      throw new DadosInvalidos([
+        {
+          campo: 'foto',
+          mensagem: 'A foto não está mais disponível. Envie de novo.',
+        },
+      ]);
+    }
+  }
+
+  /** Apaga as que não estão em imóvel nem em perfil, por desistência, troca ou retirada. */
   private async apagarEsquecidas(): Promise<void> {
     const { raw } = await this.fotos
       .createQueryBuilder()
       .delete()
-      .where('imovel_id IS NULL')
+      .where('imovel_id IS NULL AND NOT de_perfil')
       .andWhere("criada_em < now() - interval '24 hours'")
       .returning('id')
       .execute();

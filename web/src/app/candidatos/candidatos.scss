@@ -1,0 +1,43 @@
+.filtros {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.so-novos {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  // A altura dos outros campos, para o texto ficar alinhado ao deles.
+  min-height: 2.5rem;
+
+  input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--principal);
+  }
+}
+
+@media (min-width: 48rem) {
+  .filtros {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+    align-items: end;
+    column-gap: 1.25rem;
+  }
+}
+
+.escolhido {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

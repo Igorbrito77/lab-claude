@@ -1,0 +1,17 @@
+<img [src]="capa()" alt="" loading="lazy" />
+<div>
+  <p class="nome">
+    <!-- O imóvel inativo não tem tela pública. -->
+    @if (imovel().ativo) {
+      <a [routerLink]="['/imoveis', imovel().id]">{{ nome() }}</a>
+    } @else {
+      {{ nome() }} <span class="etiqueta">Inativo</span>
+    }
+  </p>
+  @if (comEndereco()) {
+    <p class="endereco">{{ endereco() }}</p>
+  }
+  <p class="valor">
+    <strong>{{ valor() }}</strong> por mês
+  </p>
+</div>

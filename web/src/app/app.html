@@ -1,20 +1,33 @@
 <header>
-  <a class="marca" routerLink="/">Aluguel de imóveis</a>
+  <a class="marca" routerLink="/imoveis">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 11.5 12 5l8 6.5" />
+      <path d="M6.5 10v9h11v-9M10 19v-5h4v5" />
+    </svg>
+    <span class="nome">Aluguel de imóveis</span>
+  </a>
   <nav aria-label="Principal">
     <a routerLink="/imoveis" routerLinkActive="atual" ariaCurrentWhenActive="page">Imóveis</a>
     @if (sessao.proprietario()) {
       <a routerLink="/meus-imoveis" routerLinkActive="atual" ariaCurrentWhenActive="page">
         Meus imóveis
       </a>
+      <a routerLink="/candidatos" routerLinkActive="atual" ariaCurrentWhenActive="page">
+        Candidatos
+      </a>
     }
   </nav>
   <div class="acesso">
     @if (sessao.proprietario(); as proprietario) {
-      <span>{{ proprietario.nome }}</span>
+      <a class="pessoa" routerLink="/meu-perfil" routerLinkActive="atual" title="Meu perfil">
+        <app-retrato [nome]="proprietario.nome" />
+        <span class="nome">{{ proprietario.nome }}</span>
+      </a>
       <button type="button" class="botao" (click)="sessao.sair()">Sair</button>
       <app-botao-notificacoes />
     } @else if (sessao.proprietario() === null) {
-      <a routerLink="/entrar">Entrar</a>
+      <a class="botao" routerLink="/entrar">Entrar</a>
+      <a class="botao" routerLink="/cadastro">Cadastre-se</a>
     }
   </div>
 </header>

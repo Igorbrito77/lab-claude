@@ -4,6 +4,7 @@ import {
   formatarCep,
   formatarDataHora,
   formatarDecimal,
+  formatarMesEAno,
   formatarReais,
   formatarTelefone,
   lerDecimal,
@@ -46,6 +47,11 @@ describe('formato', () => {
   it('mostra data e hora no fuso de quem vê', () => {
     const local = new Date(2026, 11, 24, 9, 5);
     expect(formatarDataHora(local.toISOString())).toBe('24/12/2026, 09:05');
+  });
+
+  it('mostra mês e ano por extenso, no fuso de quem vê', () => {
+    expect(formatarMesEAno(new Date(2026, 10, 30, 23, 59).toISOString())).toBe('novembro de 2026');
+    expect(formatarMesEAno(new Date(2026, 2, 1).toISOString())).toBe('março de 2026');
   });
 
   it('mostra o CEP com hífen', () => {

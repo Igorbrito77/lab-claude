@@ -1,10 +1,8 @@
+// Login e cadastro.
 :host {
-  --principal: #c2410c;
-
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(22rem, 2fr);
   min-height: 100dvh;
-  background: #fffaf8;
 }
 
 // O laranja multiplicado é o tom mais claro que a foto alcança, e por isso o texto branco sempre contrasta.
@@ -12,7 +10,7 @@
   display: grid;
   align-items: center;
   padding: 2rem clamp(2rem, 8vw, 8rem);
-  background: #d4540c url('/login.webp') center / cover;
+  background: var(--principal) url('/login.webp') center / cover;
   background-blend-mode: multiply;
   color: #fff;
 
@@ -52,7 +50,7 @@ app-campo {
 
 input {
   padding: 0.75rem 0.9rem;
-  box-shadow: 0 6px 16px rgb(31 41 51 / 14%);
+  box-shadow: var(--sombra);
   color: var(--texto);
 }
 
@@ -63,15 +61,6 @@ input {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-
-  &:hover:not(:disabled) {
-    border-color: #9a3412;
-    background: #9a3412;
-  }
-}
-
-:focus-visible {
-  outline-color: #fb923c;
 }
 
 p.erro {
@@ -79,6 +68,7 @@ p.erro {
 }
 
 .ajuda {
+  text-wrap: balance;
   margin: 0;
   color: var(--texto-suave);
   font-size: 0.875rem;

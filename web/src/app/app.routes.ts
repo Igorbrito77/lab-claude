@@ -1,12 +1,18 @@
-import { Routes } from '@angular/router';
-import { exigirLogin } from './sessao/exigir-login';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { exigirLogin, soVisitante } from './sessao/exigir-login';
 
 const formulario = () =>
   import('./imoveis/formulario/formulario-imovel').then((m) => m.FormularioImovel);
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./inicio/inicio').then((m) => m.Inicio) },
+  { path: '', pathMatch: 'full', redirectTo: 'imoveis' },
   { path: 'entrar', loadComponent: () => import('./sessao/entrar/entrar').then((m) => m.Entrar) },
+  {
+    path: 'cadastro',
+    canActivate: [soVisitante],
+    loadComponent: () => import('./sessao/cadastro/cadastro').then((m) => m.Cadastro),
+  },
   {
     path: 'imoveis',
     loadComponent: () => import('./anuncios/lista/lista-anuncios').then((m) => m.ListaAnuncios),
@@ -14,6 +20,16 @@ export const routes: Routes = [
   {
     path: 'imoveis/:id',
     loadComponent: () => import('./anuncios/detalhe/detalhe-anuncio').then((m) => m.DetalheAnuncio),
+  },
+  {
+    path: 'candidatos',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./candidatos/candidatos').then((m) => m.Candidatos),
+  },
+  {
+    path: 'meu-perfil',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./perfil/meu-perfil').then((m) => m.MeuPerfil),
   },
   {
     path: 'meus-imoveis',
@@ -26,8 +42,10 @@ export const routes: Routes = [
       { path: 'novo', loadComponent: formulario },
       { path: ':id/editar', loadComponent: formulario },
       {
+        // Endereço de antes da spec 007, que pode estar salvo.
         path: ':id/candidatos',
-        loadComponent: () => import('./imoveis/candidatos/candidatos').then((m) => m.Candidatos),
+        redirectTo: ({ params }) =>
+          inject(Router).createUrlTree(['/candidatos'], { queryParams: { imovel: params['id'] } }),
       },
     ],
   },

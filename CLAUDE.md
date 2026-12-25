@@ -4,7 +4,8 @@ Projeto de estudo para praticar desenvolvimento com IA. Responda em português d
 
 ## Estrutura
 - `api/`: NestJS 12, GraphQL code first, TypeORM 1, Postgres. Antes de mexer, use a skill `backend`.
-- `web/`: Angular 22 com Standalone Components e Apollo. Antes de mexer, use a skill `frontend`.
+- `web/`: Angular 22 com Standalone Components e Apollo. Antes de mexer, use a skill `frontend` e, se
+  a mudança aparece na tela, também a `visual`.
 - `specai/`: uma pasta por feature, no formato `NNN-nome-curto/`, com `spec.md` e `plan.md`.
 - Regras de negócio: skill `aluguel`.
 

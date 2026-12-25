@@ -22,6 +22,7 @@ import { lerErro } from '../../comum/erro-api';
 import { lerCep } from '../../comum/formato';
 import { EnderecoDoMapa } from '../../comum/mapa/localizacao.service';
 import { Mapa } from '../../comum/mapa/mapa';
+import { errosDaApi } from '../../comum/regras';
 import { normalizar } from '../../comum/texto';
 import { FotosService } from '../fotos.service';
 import { ROTULOS_DE_TIPO, UFS } from '../imovel.model';
@@ -210,13 +211,7 @@ export class FormularioImovel {
     } catch (erro) {
       const { mensagem, campos } = lerErro(erro);
       this.erroAoSalvar.set(mensagem);
-      return campos
-        .filter(({ campo }) => campo in FORMULARIO_VAZIO)
-        .map(({ campo, mensagem: message }) => ({
-          kind: 'api',
-          message,
-          fieldTree: this.formulario[campo as keyof DadosFormulario],
-        }));
+      return errosDaApi(campos, this.formulario, this.dados());
     }
     // De volta à lista como ela estava, com os filtros.
     await this.router.navigate(['/meus-imoveis'], { queryParamsHandling: 'preserve' });

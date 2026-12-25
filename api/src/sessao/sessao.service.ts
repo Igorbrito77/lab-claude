@@ -25,7 +25,13 @@ export class SessaoService {
     });
     const confere = await conferirSenha(senha, encontrado?.senhaHash);
     if (!encontrado || !confere) throw new CredenciaisInvalidas();
+    return { proprietario: encontrado, ...(await this.abrir(encontrado.id)) };
+  }
 
+  /** Começa um login de quem já provou quem é: conferiu a senha ou acabou de criar a conta. */
+  async abrir(
+    proprietarioId: string,
+  ): Promise<{ token: string; expiraEm: Date }> {
     const agora = new Date();
     await this.sessoes.delete({ expiraEm: LessThanOrEqual(agora) });
 
@@ -33,10 +39,10 @@ export class SessaoService {
     const expiraEm = new Date(agora.getTime() + DURACAO_EM_MS);
     await this.sessoes.insert({
       tokenHash: resumir(token),
-      proprietarioId: encontrado.id,
+      proprietarioId,
       expiraEm,
     });
-    return { proprietario: encontrado, token, expiraEm };
+    return { token, expiraEm };
   }
 
   /** Dono do login em vigor, ou null se o token não existir, não valer mais ou estiver vencido. */

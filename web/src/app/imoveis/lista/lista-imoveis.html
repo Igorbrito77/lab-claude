@@ -1,19 +1,21 @@
 <div class="topo">
-  <h1>Meus imóveis</h1>
-  <a class="botao principal" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
-</div>
-
-<div class="alternancia" role="group" aria-label="Situação dos imóveis">
-  @for (opcao of opcoes; track opcao.situacao) {
-    <button
-      type="button"
-      class="botao"
-      [attr.aria-pressed]="situacao() === opcao.situacao"
-      (click)="mostrar(opcao.situacao)"
-    >
-      {{ opcao.rotulo }}
-    </button>
-  }
+  <div>
+    <h1>Meus imóveis</h1>
+    <p>Cuide dos seus anúncios e veja quem quer alugar.</p>
+  </div>
+  <div class="alternancia" role="group" aria-label="Situação dos imóveis">
+    @for (opcao of opcoes; track opcao.situacao) {
+      <button
+        type="button"
+        class="botao"
+        [attr.aria-pressed]="situacao() === opcao.situacao"
+        (click)="mostrar(opcao.situacao)"
+      >
+        {{ opcao.rotulo }}
+      </button>
+    }
+  </div>
+  <a class="botao" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
 </div>
 
 <app-filtros-imoveis
@@ -40,24 +42,33 @@
           <app-cartao-imovel [imovel]="imovel" [comLink]="imovel.ativo">
             <p class="endereco">
               {{ imovel.logradouro }}, {{ imovel.numero
-              }}{{ imovel.complemento ? ', ' + imovel.complemento : '' }}, CEP
-              {{ formatarCep(imovel.cep) }}
+              }}{{ imovel.complemento ? ', ' + imovel.complemento : '' }},
+              <span class="cep">CEP {{ formatarCep(imovel.cep) }}</span>
             </p>
             @let ocupado = processando() !== null;
             <div class="acoes">
-              <a
-                class="botao"
-                [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']"
-                queryParamsHandling="preserve"
-              >
+              <a class="botao largo" routerLink="/candidatos" [queryParams]="{ imovel: imovel.id }">
                 Candidatos
+                @if (quantidades().get(imovel.id); as quantidade) {
+                  ({{ quantidade.total }})
+                  @if (quantidade.novos) {
+                    <span class="etiqueta nova"
+                      >{{ quantidade.novos }} {{ quantidade.novos === 1 ? 'novo' : 'novos' }}</span
+                    >
+                  }
+                }
               </a>
               @if (!imovel.ativo) {
-                <button type="button" class="botao" [disabled]="ocupado" (click)="reativar(imovel)">
+                <button
+                  type="button"
+                  class="botao largo"
+                  [disabled]="ocupado"
+                  (click)="reativar(imovel)"
+                >
                   Reativar
                 </button>
               } @else if (confirmando() === imovel.id) {
-                <span>Inativar este imóvel?</span>
+                <span class="largo">Inativar este imóvel?</span>
                 <button
                   type="button"
                   class="botao perigo"
@@ -97,14 +108,14 @@
       }
     </ul>
   } @else if (url.algum()) {
-    <p>Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
+    <p class="vazio">Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
   } @else if (situacao() === 'ATIVO') {
-    <p>
+    <p class="vazio">
       Nenhum imóvel ativo. <a routerLink="/meus-imoveis/novo">Cadastre um imóvel</a> para ele
       aparecer aqui.
     </p>
   } @else {
-    <p>Nenhum imóvel inativo.</p>
+    <p class="vazio">Nenhum imóvel inativo.</p>
   }
 } @else {
   <p>Carregando imóveis...</p>

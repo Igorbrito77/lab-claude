@@ -27,6 +27,7 @@
     <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
       {{ formulario().submitting() ? 'Entrando...' : 'Entrar' }}
     </button>
+    <p class="ajuda">Ainda não tem conta? <a routerLink="/cadastro">Cadastre-se</a>.</p>
     <p class="ajuda">
       O login é só para quem anuncia imóveis. Para alugar, não é preciso ter conta:
       <a routerLink="/imoveis">veja os imóveis</a>.

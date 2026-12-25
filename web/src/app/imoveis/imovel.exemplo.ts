@@ -1,4 +1,4 @@
-import { Anuncio, AnuncioAberto, Imovel } from './imovel.model';
+import { Anuncio, AnuncioAberto, Imovel, ProprietarioDoAnuncio } from './imovel.model';
 
 export const FOTO = { __typename: 'Foto', id: 'f1', url: '/fotos/f1' };
 
@@ -40,10 +40,23 @@ export const ANUNCIO: Anuncio & { __typename: 'Anuncio' } = {
   fotos: IMOVEL.fotos,
 };
 
+/** Só com o que todo proprietário tem. */
+export const PROPRIETARIO: ProprietarioDoAnuncio & { __typename: 'PerfilPublico' } = {
+  __typename: 'PerfilPublico',
+  nome: 'Pancho',
+  telefone: null,
+  apresentacao: null,
+  foto: null,
+  // Dia 15, para o mês ser o mesmo em qualquer fuso.
+  anunciaDesde: '2026-11-15T12:00:00.000Z',
+  imoveisAtivos: 1,
+};
+
 /** O mesmo anúncio, na tela do imóvel. */
 export const ANUNCIO_ABERTO: AnuncioAberto & { __typename: 'Anuncio' } = {
   ...ANUNCIO,
   logradouro: IMOVEL.logradouro,
   numero: IMOVEL.numero,
   meu: false,
+  proprietario: PROPRIETARIO,
 };

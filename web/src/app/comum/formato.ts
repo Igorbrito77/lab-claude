@@ -34,6 +34,13 @@ export function formatarDataHora(iso: string): string {
   return dataHora.format(new Date(iso));
 }
 
+const mesEAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
+
+/** "novembro de 2026", no fuso de quem vê. */
+export function formatarMesEAno(iso: string): string {
+  return mesEAno.format(new Date(iso));
+}
+
 /**
  * Converte o que a pessoa digitou ("1.234,10") para o formato da API ("1234.10").
  * Devolve null se não estiver no formato brasileiro. "1234.10" é recusado de propósito:

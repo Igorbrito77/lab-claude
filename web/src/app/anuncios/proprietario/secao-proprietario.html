@@ -1,0 +1,23 @@
+@let dono = proprietario();
+<section aria-labelledby="titulo-do-proprietario">
+  <h2 id="titulo-do-proprietario">Proprietário</h2>
+  <div class="quadro">
+    <app-retrato [nome]="dono.nome" [url]="dono.foto?.url" />
+    <div class="dados">
+      <h3>{{ dono.nome }}</h3>
+      <ul>
+        <li>Anuncia desde {{ desde() }}</li>
+        <li>{{ quantidade() }}</li>
+      </ul>
+      @if (dono.telefone) {
+        <p>
+          Telefone:
+          <a [href]="'tel:+55' + dono.telefone">{{ formatarTelefone(dono.telefone) }}</a>
+        </p>
+      }
+      @if (dono.apresentacao) {
+        <p class="apresentacao">{{ dono.apresentacao }}</p>
+      }
+    </div>
+  </div>
+</section>

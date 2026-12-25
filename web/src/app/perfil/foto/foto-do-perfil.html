@@ -1,0 +1,19 @@
+<fieldset aria-describedby="dica-da-foto">
+  <legend>Foto <small>(opcional)</small></legend>
+  <app-retrato [nome]="nome()" [url]="value()?.url" />
+  <div>
+    <p id="dica-da-foto">Em JPEG, PNG ou WebP, com até 5 MB.</p>
+    <div class="acoes">
+      <label class="botao">
+        {{ value() ? 'Trocar foto' : 'Escolher foto' }}
+        <input #seletor type="file" [accept]="formatos" (change)="escolher($event)" />
+      </label>
+      @if (value()) {
+        <button type="button" class="botao" (click)="remover()">Remover foto</button>
+      }
+    </div>
+    @if (recusa()) {
+      <p role="alert" class="erro">{{ recusa() }}</p>
+    }
+  </div>
+</fieldset>

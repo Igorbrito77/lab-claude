@@ -15,6 +15,20 @@ export const ENTRAR = gql<{ entrar: Proprietario }, { dados: Credenciais }>`
   }
 `;
 
+export interface DadosCadastro extends Credenciais {
+  nome: string;
+  telefone: string | null;
+}
+
+export const CADASTRAR = gql<{ cadastrarProprietario: Proprietario }, { dados: DadosCadastro }>`
+  mutation CadastrarProprietario($dados: DadosCadastroInput!) {
+    cadastrarProprietario(dados: $dados) {
+      id
+      nome
+    }
+  }
+`;
+
 export const SAIR = gql<{ sair: boolean }, Record<string, never>>`
   mutation Sair {
     sair

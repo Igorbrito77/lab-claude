@@ -1,4 +1,4 @@
-import { Anuncio, ROTULOS_DE_TIPO } from '../imoveis/imovel.model';
+import { Anuncio, Imovel, ROTULOS_DE_TIPO } from '../imoveis/imovel.model';
 import { formatarDecimal } from './formato';
 
 /** Imagem de `web/public/`, para o imóvel sem foto. */
@@ -12,7 +12,21 @@ export function resumirMedidas({ quartos, areaM2 }: Anuncio): string {
   return partes.join(' · ');
 }
 
+/** "Casa em Campeche" */
+export function nomearImovel({ tipo, bairro }: Pick<Anuncio, 'tipo' | 'bairro'>): string {
+  return `${ROTULOS_DE_TIPO[tipo]} em ${bairro}`;
+}
+
+/** "Rua das Gaivotas, 10, Apto 2". O complemento só o dono vê. */
+export function escreverEndereco({
+  logradouro,
+  numero,
+  complemento,
+}: Pick<Imovel, 'logradouro' | 'numero' | 'complemento'>): string {
+  return [logradouro, numero, complemento].filter(Boolean).join(', ');
+}
+
 /** Texto alternativo da foto. */
-export function descreverFoto({ tipo, bairro, cidade, uf }: Anuncio): string {
-  return `${ROTULOS_DE_TIPO[tipo]} em ${bairro}, ${cidade}/${uf}`;
+export function descreverFoto(imovel: Anuncio): string {
+  return `${nomearImovel(imovel)}, ${imovel.cidade}/${imovel.uf}`;
 }

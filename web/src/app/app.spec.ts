@@ -36,10 +36,31 @@ describe('App', () => {
     await responder(null);
 
     await ate(() => expect(cabecalho()).toContain('Entrar'));
+    const acesso = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.acesso a')];
+    // CA01 da 006
+    expect(acesso.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Entrar', '/entrar'],
+      ['Cadastre-se', '/cadastro'],
+    ]);
     expect(sino()).toBeNull();
     expect(cabecalho()).toContain('Aluguel de imóveis');
     expect(cabecalho()).not.toContain('Meus imóveis');
+    expect(cabecalho()).not.toContain('Candidatos');
     expect(cabecalho()).not.toContain('Sair');
+  });
+
+  it('sem resposta da API, não oferece "Entrar" a quem pode estar logado', async () => {
+    await ate(() => api.expectOne(EU).networkError(new Error('sem conexão')));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(cabecalho()).not.toContain('Entrar');
+    expect(cabecalho()).not.toContain('Meus imóveis');
+  });
+
+  it('o nome do sistema leva à lista de imóveis', () => {
+    const marca = (fixture.nativeElement as HTMLElement).querySelector('header .marca')!;
+    expect(marca.getAttribute('href')).toBe('/imoveis');
   });
 
   it('CA01 da 003: com login, o sino fica no fim do cabeçalho, e some ao sair', async () => {
@@ -56,7 +77,16 @@ describe('App', () => {
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     await responder({ id: 'p1', nome: 'Pancho' });
     await ate(() => expect(cabecalho()).toContain('Pancho'));
-    expect(cabecalho()).toContain('Meus imóveis');
+    const pessoa = (fixture.nativeElement as HTMLElement).querySelector('header .pessoa')!;
+    expect(pessoa.getAttribute('href')).toBe('/meu-perfil');
+    const menu = [...(fixture.nativeElement as HTMLElement).querySelectorAll('header nav a')];
+    // RN01 da 007
+    expect(menu.map((link) => [link.textContent!.trim(), link.getAttribute('href')])).toEqual([
+      ['Imóveis', '/imoveis'],
+      ['Meus imóveis', '/meus-imoveis'],
+      ['Candidatos', '/candidatos'],
+    ]);
+    expect(cabecalho()).not.toContain('Cadastre-se');
 
     (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
     api.expectOne(SAIR).flushData({ sair: true });

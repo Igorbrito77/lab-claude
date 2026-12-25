@@ -29,8 +29,9 @@
           <li>
             <a
               [class.nao-lida]="!notificacao.lida"
-              [routerLink]="rotaDe(notificacao)"
-              (click)="escolher(notificacao)"
+              routerLink="/candidatos"
+              [queryParams]="{ imovel: notificacao.imovelId }"
+              (click)="escolher($event)"
             >
               @if (!notificacao.lida) {
                 <span class="marca">Não lida</span>

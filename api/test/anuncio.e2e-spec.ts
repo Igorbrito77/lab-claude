@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { Interesse } from '../src/interesse/interesse.entity.js';
@@ -30,14 +31,24 @@ const ANUNCIO = `query ($id: ID!) { anuncio(id: $id) { ${CAMPOS} } }`;
 const REGISTRAR = `mutation ($id: ID!, $dados: DadosInteresseInput!) {
   registrarInteresse(imovelId: $id, dados: $dados)
 }`;
-const CANDIDATOS = `query ($id: ID!) {
-  candidatos(imovelId: $id) { nome telefone email mensagem criadoEm }
+const CANDIDATOS = `{
+  candidatos { nome telefone email mensagem criadoEm imovel { id } }
 }`;
 const RITA = {
   nome: 'Rita',
   telefone: '(31) 99999-0000',
   email: 'rita@example.com',
 };
+
+interface TipoGraphql {
+  name: string | null;
+  ofType?: TipoGraphql | null;
+}
+
+/** Sem o "obrigatório" e o "lista" que embrulham o tipo. */
+function nomeDoTipo({ name, ofType }: TipoGraphql): string | null {
+  return ofType ? nomeDoTipo(ofType) : name;
+}
 
 describe('Anúncio e interesse (e2e)', () => {
   let app: INestApplication<App>;
@@ -79,8 +90,16 @@ describe('Anúncio e interesse (e2e)', () => {
     );
   const registrar = (id: string, mudanca: object = {}, cookie = '') =>
     enviar(app, REGISTRAR, { id, dados: { ...RITA, ...mudanca } }, cookie);
-  const candidatos = (dono: Dono, id: string) =>
-    enviar<{ candidatos: Interesse[] }>(app, CANDIDATOS, { id }, dono.cookie);
+  /** Os de um imóvel, entre todos os que o dono recebe. */
+  const candidatos = async (dono: Dono, id: string) =>
+    (
+      await enviar<{ candidatos: Interesse[] }>(
+        app,
+        CANDIDATOS,
+        {},
+        dono.cookie,
+      )
+    ).data!.candidatos.filter(({ imovel }) => imovel!.id === id);
   const gravados = () => banco.getRepository(Interesse).count();
 
   describe('listagem pública', () => {
@@ -173,6 +192,142 @@ describe('Anúncio e interesse (e2e)', () => {
     });
   });
 
+  describe('proprietário do anúncio (spec 006)', () => {
+    const PROPRIETARIO = `query ($id: ID!) {
+      anuncio(id: $id) {
+        proprietario {
+          nome telefone apresentacao foto { id url } anunciaDesde imoveisAtivos
+        }
+      }
+    }`;
+    interface Recebido {
+      foto: { url: string } | null;
+      anunciaDesde: string;
+    }
+    const buscar = async (id: string) => {
+      const { data } = await enviar<{ anuncio: { proprietario: Recebido } }>(
+        app,
+        PROPRIETARIO,
+        { id },
+      );
+      return data!.anuncio.proprietario;
+    };
+    const cadastradoEm = (id: string, data: string) =>
+      banco.query('UPDATE imovel SET criado_em = $2 WHERE id = $1', [id, data]);
+
+    it('CA13: perfil completo, com o primeiro imóvel inativo contando só na data', async () => {
+      const antigo = await cadastrar(ana, '1');
+      await cadastradoEm(antigo, '2026-11-10T12:00:00Z');
+      await inativar(ana, antigo);
+      const aberto = await cadastrar(ana, '2');
+      await cadastradoEm(aberto, '2026-12-05T12:00:00Z');
+      await cadastradoEm(await cadastrar(ana, '3'), '2026-12-06T12:00:00Z');
+      await cadastrar(beto, '4');
+      const foto = await enviarFoto(app, ana.cookie);
+      await enviar(
+        app,
+        'mutation ($dados: DadosPerfilInput!) { editarPerfil(dados: $dados) { nome } }',
+        {
+          dados: {
+            nome: 'Ana',
+            telefone: '(31) 99999-0000',
+            apresentacao: 'Oi.\n\nAlugo há anos.',
+            foto,
+          },
+        },
+        ana.cookie,
+      );
+
+      const proprietario = await buscar(aberto);
+      expect(proprietario).toEqual({
+        nome: 'Ana',
+        telefone: '31999990000',
+        apresentacao: 'Oi.\n\nAlugo há anos.',
+        foto: { id: foto, url: `/fotos/${foto}` },
+        anunciaDesde: '2026-11-10T12:00:00.000Z',
+        imoveisAtivos: 2,
+      });
+      // O endereço da foto abre sem login.
+      await request(app.getHttpServer())
+        .get(proprietario.foto!.url)
+        .expect(200);
+    });
+
+    it('CA14: perfil só com o nome', async () => {
+      const id = await cadastrar(beto, '1');
+
+      expect(await buscar(id)).toEqual({
+        nome: 'Beto',
+        telefone: null,
+        apresentacao: null,
+        foto: null,
+        anunciaDesde: expect.any(String) as string,
+        imoveisAtivos: 1,
+      });
+    });
+
+    it('CA16: só estes dados são públicos, e o e-mail não é um deles', async () => {
+      // Conferidos um a um: acrescentar um campo aqui é decidir que qualquer pessoa pode vê-lo.
+      const { data } = await enviar<{
+        __type: { fields: { name: string }[] };
+      }>(app, '{ __type(name: "PerfilPublico") { fields { name } } }');
+      expect(data!.__type.fields.map(({ name }) => name).sort()).toEqual([
+        'anunciaDesde',
+        'apresentacao',
+        'foto',
+        'imoveisAtivos',
+        'nome',
+        'telefone',
+      ]);
+
+      const id = await cadastrar(ana, '1');
+      const resposta = await enviar(
+        app,
+        'query ($id: ID!) { anuncio(id: $id) { proprietario { email } } }',
+        { id },
+      );
+      expect(resposta.data).toBeUndefined();
+      expect(resposta.errors![0].message).toContain('Cannot query field');
+    });
+
+    it('CA16: quem só tem imóvel inativo fica fora do alcance', async () => {
+      const id = await cadastrar(ana, '1');
+      await inativar(ana, id);
+
+      const resposta = await enviar(app, PROPRIETARIO, { id });
+      expect(recusa(resposta)?.codigo).toBe('IMOVEL_INDISPONIVEL');
+      expect(resposta.data).toBeNull();
+    });
+
+    it('CA16: nenhuma outra consulta devolve o perfil de um proprietário', async () => {
+      const { data } = await enviar<{
+        __schema: {
+          types: {
+            name: string;
+            fields: { name: string; type: TipoGraphql }[] | null;
+          }[];
+        };
+      }>(
+        app,
+        `{ __schema { types { name fields { name type {
+          name ofType { name ofType { name ofType { name } } }
+        } } } } }`,
+      );
+      const queDevolvem = (tipo: string) =>
+        data!.__schema.types.flatMap(({ name, fields }) =>
+          (fields ?? [])
+            .filter(({ type }) => nomeDoTipo(type) === tipo)
+            .map((campo) => `${name}.${campo.name}`),
+        );
+
+      expect(queDevolvem('PerfilPublico')).toEqual(['Anuncio.proprietario']);
+      expect(queDevolvem('Perfil').sort()).toEqual([
+        'Mutation.editarPerfil',
+        'Query.meuPerfil',
+      ]);
+    });
+  });
+
   describe('interesse', () => {
     it('CA23: o visitante envia, e o dono vê no topo dos candidatos', async () => {
       const id = await cadastrar(ana, '1');
@@ -182,14 +337,14 @@ describe('Anúncio e interesse (e2e)', () => {
         mensagem: 'Aceita gato?',
       });
       const resposta = await registrar(id);
-      const { data } = await candidatos(ana, id);
+      const recebidos = await candidatos(ana, id);
 
       expect(resposta).toEqual({ data: { registrarInteresse: true } });
-      expect(data!.candidatos).toMatchObject([
+      expect(recebidos).toMatchObject([
         { ...RITA, telefone: '31999990000', mensagem: null },
         { nome: 'Antigo', mensagem: 'Aceita gato?' },
       ]);
-      const [{ criadoEm }] = data!.candidatos;
+      const [{ criadoEm }] = recebidos;
       expect(Date.now() - new Date(criadoEm).getTime()).toBeLessThan(60_000);
     });
 
@@ -241,7 +396,7 @@ describe('Anúncio e interesse (e2e)', () => {
       await registrar(id);
       await inativar(ana, id);
 
-      expect((await candidatos(ana, id)).data!.candidatos).toHaveLength(1);
+      expect(await candidatos(ana, id)).toHaveLength(1);
     });
 
     it('CA33: recusa o interesse do dono no próprio imóvel, e aceita o de outro proprietário', async () => {
@@ -266,9 +421,7 @@ describe('Anúncio e interesse (e2e)', () => {
       });
 
       expect(recusa(repetido)?.codigo).toBe('INTERESSE_REPETIDO');
-      expect((await candidatos(ana, id)).data!.candidatos).toMatchObject([
-        { nome: 'Rita' },
-      ]);
+      expect(await candidatos(ana, id)).toMatchObject([{ nome: 'Rita' }]);
       // Em outro imóvel, o mesmo e-mail vale.
       expect((await registrar(outro)).errors).toBeUndefined();
     });
@@ -286,10 +439,10 @@ describe('Anúncio e interesse (e2e)', () => {
     it('CA05: não mostra os candidatos a outro proprietário', async () => {
       const id = await cadastrar(ana, '1');
       await registrar(id);
-      const resposta = await candidatos(beto, id);
 
-      expect(recusa(resposta)?.codigo).toBe('IMOVEL_NAO_ENCONTRADO');
-      expect(resposta.data).toBeNull();
+      expect(await enviar(app, CANDIDATOS, {}, beto.cookie)).toEqual({
+        data: { candidatos: [] },
+      });
     });
   });
 });

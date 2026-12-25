@@ -1,0 +1,64 @@
+<div class="capa">
+  <p>Crie sua conta e<br />anuncie seus imóveis</p>
+</div>
+
+<div class="painel">
+  <form [formRoot]="formulario">
+    <h1>Cadastro</h1>
+    <p class="ajuda">
+      Nome e telefone ficam visíveis para qualquer pessoa, na tela dos seus imóveis. O e-mail não
+      fica.
+    </p>
+    <app-campo rotulo="Nome" [campo]="formulario.nome">
+      <input [formField]="formulario.nome" autocomplete="name" placeholder="Digite seu nome" />
+    </app-campo>
+    <app-campo rotulo="E-mail" [campo]="formulario.email">
+      <input
+        [formField]="formulario.email"
+        type="email"
+        autocomplete="username"
+        placeholder="Digite seu e-mail"
+      />
+    </app-campo>
+    @if (jaTemConta()) {
+      <p role="alert" class="erro">
+        Se essa conta é sua, <a routerLink="/entrar">entre com ela</a>.
+      </p>
+    }
+    <app-campo rotulo="Telefone" [campo]="formulario.telefone">
+      <input
+        [formField]="formulario.telefone"
+        type="tel"
+        autocomplete="tel-national"
+        placeholder="(31) 99999-0000"
+      />
+    </app-campo>
+    <app-campo rotulo="Senha" [campo]="formulario.senha">
+      <input
+        [formField]="formulario.senha"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Ao menos 8 caracteres"
+      />
+    </app-campo>
+    <app-campo rotulo="Confirme a senha" [campo]="formulario.confirmacao">
+      <input
+        [formField]="formulario.confirmacao"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Digite a senha de novo"
+      />
+    </app-campo>
+    @if (erro()) {
+      <p role="alert" class="erro">{{ erro() }}</p>
+    }
+    <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
+      {{ formulario().submitting() ? 'Criando conta...' : 'Criar conta' }}
+    </button>
+    <p class="ajuda">Já tem conta? <a routerLink="/entrar">Entre</a>.</p>
+    <p class="ajuda">
+      A conta é só para quem anuncia imóveis. Para alugar, não é preciso ter uma:
+      <a routerLink="/imoveis">veja os imóveis</a>.
+    </p>
+  </form>
+</div>

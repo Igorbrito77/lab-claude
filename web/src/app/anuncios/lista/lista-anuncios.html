@@ -1,7 +1,10 @@
 <div class="topo">
-  <h1>Imóveis para alugar</h1>
+  <div>
+    <h1>Imóveis para alugar</h1>
+    <p>Encontre o seu e envie o interesse direto ao proprietário.</p>
+  </div>
   @if (proprietario()) {
-    <a class="botao principal" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
+    <a class="botao" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
   }
 </div>
 
@@ -24,9 +27,9 @@
       }
     </ul>
   } @else if (url.algum()) {
-    <p>Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
+    <p class="vazio">Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
   } @else {
-    <p>Nenhum imóvel disponível no momento.</p>
+    <p class="vazio">Nenhum imóvel disponível no momento.</p>
   }
 } @else {
   <p>Carregando imóveis...</p>
