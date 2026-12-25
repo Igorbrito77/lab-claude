@@ -1,0 +1,55 @@
+<p><a routerLink="/imoveis" queryParamsHandling="preserve">Voltar para a lista de imóveis</a></p>
+
+@if (anuncio.isLoading()) {
+  <p>Carregando imóvel...</p>
+} @else if (indisponivel()) {
+  <h1>Imóvel indisponível</h1>
+  <p role="alert">Este imóvel não está mais disponível para aluguel.</p>
+} @else if (anuncio.error()) {
+  <p role="alert" class="erro">Não foi possível carregar o imóvel.</p>
+  <button type="button" class="botao" (click)="anuncio.reload()">Tentar de novo</button>
+} @else if (anuncio.value(); as imovel) {
+  <h1>{{ rotulos[imovel.tipo] }} em {{ imovel.bairro }}</h1>
+  <div class="colunas">
+    <app-galeria [fotos]="imovel.fotos" [descricao]="descreverFoto(imovel)" />
+    <section aria-label="Informações do imóvel">
+      <p class="valor">
+        <strong>{{ formatarReais(imovel.valorAluguel) }}</strong> por mês
+      </p>
+      <p>
+        {{ imovel.logradouro }}, {{ imovel.numero }}<br />
+        {{ imovel.bairro }}, {{ imovel.cidade }}/{{ imovel.uf }}
+      </p>
+      @if (resumirMedidas(imovel); as medidas) {
+        <p>{{ medidas }}</p>
+      }
+      @if (imovel.descricao) {
+        <p class="descricao">{{ imovel.descricao }}</p>
+      }
+      @if (imovel.meu) {
+        <p>Este imóvel é seu.</p>
+        <a class="botao principal" [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']">
+          Ver candidatos
+        </a>
+      } @else if (alugando()) {
+        <app-formulario-interesse [imovelId]="imovel.id" />
+      } @else if (enviados.inclui(imovel.id)) {
+        <!-- Com "disabled", quem usa teclado ou toque não chegaria à dica. -->
+        <span class="com-dica">
+          <button
+            type="button"
+            class="botao principal"
+            aria-disabled="true"
+            aria-describedby="motivo-do-bloqueio"
+          >
+            Alugar
+          </button>
+          <span role="tooltip" id="motivo-do-bloqueio">Requisição já feita</span>
+        </span>
+      } @else {
+        <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
+      }
+    </section>
+    <app-mapa [endereco]="imovel" />
+  </div>
+}

@@ -1,0 +1,33 @@
+<div class="topo">
+  <h1>Imóveis para alugar</h1>
+  @if (proprietario()) {
+    <a class="botao principal" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
+  }
+</div>
+
+<app-filtros-imoveis
+  [filtros]="url.filtros()"
+  [municipios]="municipios.hasValue() ? municipios.value() : []"
+  [falhaNosMunicipios]="!!municipios.error()"
+  [encontrados]="exibidos()?.length ?? null"
+  (mudou)="url.mudar($event)"
+/>
+
+@if (anuncios.error() && !anuncios.isLoading()) {
+  <p role="alert" class="erro">Não foi possível carregar os imóveis.</p>
+  <button type="button" class="botao" (click)="anuncios.reload()">Tentar de novo</button>
+} @else if (exibidos(); as lista) {
+  @if (lista.length) {
+    <ul class="cartoes" [attr.aria-busy]="anuncios.isLoading()">
+      @for (anuncio of lista; track anuncio.id) {
+        <li><app-cartao-imovel [imovel]="anuncio" [manterFiltros]="true" /></li>
+      }
+    </ul>
+  } @else if (url.algum()) {
+    <p>Nenhum imóvel atende aos filtros. Mude ou limpe algum deles para ver mais.</p>
+  } @else {
+    <p>Nenhum imóvel disponível no momento.</p>
+  }
+} @else {
+  <p>Carregando imóveis...</p>
+}

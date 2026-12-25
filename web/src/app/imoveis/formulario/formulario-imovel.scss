@@ -1,0 +1,54 @@
+form {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+  max-width: 48rem;
+}
+
+form > * {
+  grid-column: 1 / -1;
+}
+
+// O "form >" é necessário: sem ele, a regra acima é mais específica e anula as larguras.
+@media (min-width: 40rem) {
+  form > .terco {
+    grid-column: span 2;
+  }
+
+  form > .metade {
+    grid-column: span 3;
+  }
+
+  form > .dois-tercos {
+    grid-column: span 4;
+  }
+}
+
+// Cabe no <main> o formulário na largura de sempre, com o mapa ao lado.
+@media (min-width: 80rem) {
+  form {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) 20rem;
+    max-width: none;
+  }
+
+  form > * {
+    grid-column: 1 / span 6;
+  }
+
+  form > app-mapa {
+    grid-column: 7;
+    grid-row: 1 / span 6;
+    margin-left: 1rem;
+  }
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .erro {
+    flex-basis: 100%;
+    margin: 0 0 0.5rem;
+  }
+}

@@ -1,0 +1,94 @@
+<h1>{{ id() ? 'Editar imóvel' : 'Cadastrar imóvel' }}</h1>
+
+@if (imovel.isLoading()) {
+  <p>Carregando imóvel...</p>
+} @else if (erroAoAbrir()) {
+  <p role="alert" class="erro">{{ erroAoAbrir() }}</p>
+  <a class="botao" routerLink="/meus-imoveis" queryParamsHandling="preserve">Voltar para a lista</a>
+} @else if (inativo()) {
+  <p role="alert">Este imóvel está inativo. Reative-o na lista de inativos antes de editar.</p>
+  <a class="botao" routerLink="/meus-imoveis" queryParamsHandling="preserve">Voltar para a lista</a>
+} @else {
+  <form [formRoot]="formulario">
+    <app-campo class="terco" rotulo="Tipo" [campo]="formulario.tipo">
+      <select [formField]="formulario.tipo">
+        <option value="">Selecione</option>
+        @for (tipo of tipos; track tipo[0]) {
+          <option [value]="tipo[0]">{{ tipo[1] }}</option>
+        }
+      </select>
+    </app-campo>
+    <app-campo class="terco" rotulo="Valor do aluguel (R$)" [campo]="formulario.valorAluguel">
+      <input [formField]="formulario.valorAluguel" inputmode="decimal" placeholder="1.234,10" />
+    </app-campo>
+    <app-campo class="terco" rotulo="CEP" [campo]="formulario.cep">
+      <input
+        #cep
+        [formField]="formulario.cep"
+        inputmode="numeric"
+        placeholder="01000-000"
+        (input)="cepDigitado.next(cep.value)"
+      />
+      <small role="status">{{ avisoDoCep() }}</small>
+    </app-campo>
+
+    <app-campo class="dois-tercos" rotulo="Logradouro" [campo]="formulario.logradouro">
+      <input [formField]="formulario.logradouro" />
+    </app-campo>
+    <app-campo class="terco" rotulo="Número" [campo]="formulario.numero">
+      <input [formField]="formulario.numero" />
+    </app-campo>
+
+    <app-campo class="metade" rotulo="Complemento" [campo]="formulario.complemento">
+      <input [formField]="formulario.complemento" />
+    </app-campo>
+    <app-campo class="metade" rotulo="Bairro" [campo]="formulario.bairro">
+      <input [formField]="formulario.bairro" />
+    </app-campo>
+
+    <app-campo class="terco" rotulo="UF" [campo]="formulario.uf">
+      <select [formField]="formulario.uf" (change)="limparCidade()">
+        <option value="">Selecione</option>
+        @for (uf of ufs; track uf) {
+          <option [value]="uf">{{ uf }}</option>
+        }
+      </select>
+    </app-campo>
+    <app-campo class="dois-tercos" rotulo="Cidade" [campo]="formulario.cidade">
+      <app-combobox
+        rotulo="Cidade"
+        [formField]="formulario.cidade"
+        [opcoes]="nomesDasCidades()"
+        [dica]="dicaDaCidade()"
+      />
+      @if (cidades() === 'falhou') {
+        <small role="status">Não foi possível carregar as cidades. Digite o nome.</small>
+      }
+    </app-campo>
+
+    <app-mapa [endereco]="enderecoDoMapa()" />
+
+    <app-campo class="metade" rotulo="Quartos" [campo]="formulario.quartos">
+      <input [formField]="formulario.quartos" inputmode="numeric" />
+    </app-campo>
+    <app-campo class="metade" rotulo="Área (m²)" [campo]="formulario.areaM2">
+      <input [formField]="formulario.areaM2" inputmode="decimal" />
+    </app-campo>
+
+    <app-campo rotulo="Descrição" [campo]="formulario.descricao">
+      <textarea [formField]="formulario.descricao" rows="4"></textarea>
+    </app-campo>
+
+    <app-fotos-do-imovel [formField]="formulario.fotos" />
+
+    <div class="rodape">
+      @if (erroAoSalvar()) {
+        <p role="alert" class="erro">{{ erroAoSalvar() }}</p>
+      }
+      <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
+        {{ formulario().submitting() ? 'Salvando...' : 'Salvar' }}
+      </button>
+      <a class="botao" routerLink="/meus-imoveis" queryParamsHandling="preserve">Cancelar</a>
+    </div>
+  </form>
+}

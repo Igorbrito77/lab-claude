@@ -2,7 +2,228 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+"""Imóvel ativo, como o visitante vê"""
+type Anuncio {
+  """
+  Decimal em texto, com ponto: "72.50"
+  """
+  areaM2: String
+  bairro: String!
+  cidade: String!
+  descricao: String
+
+  """Na ordem da galeria: a primeira é a capa"""
+  fotos: [Foto!]!
+  id: ID!
+  logradouro: String!
+
+  """Se o imóvel é do proprietário logado. Sem login, é falso"""
+  meu: Boolean!
+  numero: String!
+  quartos: Int
+  tipo: TipoImovel!
+  uf: String!
+
+  """
+  Decimal em texto, com ponto: "1234.10"
+  """
+  valorAluguel: String!
+}
+
+"""Quem demonstrou interesse no imóvel"""
+type Candidato {
+  criadoEm: DateTime!
+  email: String!
+  id: ID!
+
+  """Se o dono já viu este candidato"""
+  lido: Boolean!
+  mensagem: String
+  nome: String!
+
+  """DDD e número, só dígitos"""
+  telefone: String!
+}
+
+input CredenciaisInput {
+  email: String!
+  senha: String!
+}
+
+input DadosImovelInput {
+  """
+  Decimal em texto, com ponto: "72.50"
+  """
+  areaM2: String
+  bairro: String!
+
+  """8 dígitos, com ou sem hífen"""
+  cep: String!
+  cidade: String!
+  complemento: String
+  descricao: String
+
+  """
+  Todas as fotos do imóvel, na ordem da galeria. Envie os arquivos antes, em POST /fotos
+  """
+  fotos: [ID!]!
+  logradouro: String!
+  numero: String!
+  quartos: Int
+  tipo: TipoImovel!
+  uf: String!
+
+  """
+  Decimal em texto, com ponto: "1234.10"
+  """
+  valorAluguel: String!
+}
+
+input DadosInteresseInput {
+  email: String!
+  mensagem: String
+  nome: String!
+
+  """DDD e número, com ou sem parênteses, espaço e hífen"""
+  telefone: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Todos opcionais. Vale o imóvel que atende a todos os informados"""
+input FiltrosImovelInput {
+  """Exige cidade e UF. É comparado como a cidade"""
+  bairro: String
+
+  """Exige a UF. Não diferencia acentos, maiúsculas e espaços sobrando"""
+  cidade: String
+
+  """Decimal em texto, com ponto: "1234.10". O limite é incluído"""
+  precoMaximo: String
+
+  """Decimal em texto, com ponto: "1234.10". O limite é incluído"""
+  precoMinimo: String
+
+  """Imóvel sem quartos informados fica de fora"""
+  quartosMinimo: Int
+  tipo: TipoImovel
+
+  """Exige a cidade"""
+  uf: String
+}
+
+type Foto {
+  id: ID!
+
+  """Caminho na própria origem da API"""
+  url: String!
+}
+
+type Imovel {
+  """
+  Decimal em texto, com ponto: "72.50"
+  """
+  areaM2: String
+  ativo: Boolean!
+  bairro: String!
+
+  """8 dígitos, sem hífen"""
+  cep: String!
+  cidade: String!
+  complemento: String
+  descricao: String
+
+  """Na ordem da galeria: a primeira é a capa"""
+  fotos: [Foto!]!
+  id: ID!
+  logradouro: String!
+  numero: String!
+  quartos: Int
+  tipo: TipoImovel!
+  uf: String!
+
+  """
+  Decimal em texto, com ponto: "1234.10"
+  """
+  valorAluguel: String!
+}
+
+"""Município com imóvel em uma listagem"""
+type Municipio {
+  """Só os que têm imóvel na listagem, em ordem alfabética"""
+  bairros: [String!]!
+  cidade: String!
+  uf: String!
+}
+
+type Mutation {
+  cadastrarImovel(dados: DadosImovelInput!): Imovel!
+
+  """Substitui todos os dados: campo opcional não enviado fica vazio"""
+  editarImovel(dados: DadosImovelInput!, id: ID!): Imovel!
+
+  """Grava o cookie de sessão, válido por 8 horas"""
+  entrar(dados: CredenciaisInput!): Proprietario!
+  inativarImovel(id: ID!): Imovel!
+
+  """Devolve quantas notificações continuam não lidas"""
+  marcarNotificacoesComoLidas(ids: [ID!]!): Int!
+  reativarImovel(id: ID!): Imovel!
+  registrarInteresse(dados: DadosInteresseInput!, imovelId: ID!): Boolean!
+  sair: Boolean!
+}
+
+"""Aviso de que alguém quer alugar um imóvel"""
+type Notificacao {
+  """Bairro do imóvel"""
+  bairro: String!
+  criadaEm: DateTime!
+
+  """O mesmo id do candidato"""
+  id: ID!
+  imovelId: ID!
+  lida: Boolean!
+
+  """Nome do candidato"""
+  nome: String!
+  tipo: TipoImovel!
+}
+
+type Proprietario {
+  id: ID!
+  nome: String!
+}
+
 type Query {
+  anuncio(id: ID!): Anuncio!
+
+  """Do cadastro mais recente ao antigo"""
+  anuncios(filtros: FiltrosImovelInput): [Anuncio!]!
+
+  """Do mais recente ao mais antigo"""
+  candidatos(imovelId: ID!): [Candidato!]!
+
+  """Proprietário logado, ou nulo se não houver login em vigor"""
+  eu: Proprietario
+  meuImovel(id: ID!): Imovel!
+
+  """Do cadastro mais recente ao antigo"""
+  meusImoveis(filtros: FiltrosImovelInput, situacao: SituacaoImovel! = ATIVO): [Imovel!]!
+
+  """Onde o proprietário logado tem imóvel, em ordem alfabética"""
+  meusMunicipios(situacao: SituacaoImovel! = ATIVO): [Municipio!]!
+
+  """Onde há imóvel ativo, em ordem alfabética"""
+  municipiosAnunciados: [Municipio!]!
+
+  """As 20 mais recentes, da mais nova para a mais antiga"""
+  notificacoes: [Notificacao!]!
+
+  """Todas, e não só as que cabem na lista"""
+  notificacoesNaoLidas: Int!
   saude: Saude!
 }
 
@@ -10,4 +231,16 @@ type Query {
 type Saude {
   api: Boolean!
   banco: Boolean!
+}
+
+enum SituacaoImovel {
+  ATIVO
+  INATIVO
+}
+
+enum TipoImovel {
+  APARTAMENTO
+  CASA
+  SALA_COMERCIAL
+  TERRENO
 }

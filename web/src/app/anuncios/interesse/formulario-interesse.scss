@@ -1,0 +1,25 @@
+h2 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+app-campo {
+  width: 100%;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.enviado {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+}

@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.area {
+  display: grid;
+  grid-template: 100% / 100%;
+  height: 20rem;
+  background: #f1f3f5;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.escondido {
+  visibility: hidden;
+}
+
+.aviso {
+  place-self: center;
+  margin: 0;
+  padding: 1rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+// Abaixo do mapa, para não cobrir o logotipo e os créditos do Google.
+.legenda {
+  margin: 0.4rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}

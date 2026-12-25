@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
 alvo="${1:-tudo}"
 case "$alvo" in tudo | api | web) ;; *) echo "Uso: $0 [api|web]" >&2; exit 2 ;; esac
 
+# Falha cedo e com a mensagem do compose, por exemplo quando falta o .env.
+docker compose config -q || exit 1
+
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 nomes=()

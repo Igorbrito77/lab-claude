@@ -1,0 +1,93 @@
+<div role="search" aria-label="Filtrar imóveis" class="painel">
+  <button
+    type="button"
+    class="botao abrir"
+    aria-controls="campos-dos-filtros"
+    [attr.aria-expanded]="aberto()"
+    (click)="aberto.set(!aberto())"
+  >
+    Filtros{{ preenchidos() ? ' (' + preenchidos() + ')' : '' }}
+  </button>
+
+  <div id="campos-dos-filtros" class="campos" [class.aberto]="aberto()">
+    <label class="largo">
+      <span class="rotulo">Município</span>
+      <select [formField]="formulario.municipio" (change)="limparBairro()">
+        <option value="">Todos</option>
+        @for (opcao of opcoesDeMunicipio(); track opcao.rotulo) {
+          <option [value]="opcao.valor">{{ opcao.rotulo }}</option>
+        }
+      </select>
+      @if (falhaNosMunicipios()) {
+        <small role="alert" class="erro">Não foi possível carregar os municípios.</small>
+      }
+    </label>
+
+    <label class="largo">
+      <span class="rotulo">Bairro</span>
+      <select [formField]="formulario.bairro">
+        <option value="">
+          {{ formulario.municipio().value() ? 'Todos' : 'Escolha o município' }}
+        </option>
+        @for (opcao of opcoesDeBairro(); track opcao.rotulo) {
+          <option [value]="opcao.valor">{{ opcao.rotulo }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span class="rotulo">Tipo</span>
+      <select [formField]="formulario.tipo">
+        <option value="">Todos</option>
+        @for (tipo of tipos; track tipo[0]) {
+          <option [value]="tipo[0]">{{ tipo[1] }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span class="rotulo">Quartos</span>
+      <select [formField]="formulario.quartos">
+        <option value="">Todos</option>
+        @for (quantidade of quartos; track quantidade) {
+          <option [value]="quantidade">{{ quantidade }}+</option>
+        }
+      </select>
+    </label>
+
+    @let erroNoMinimo = formulario.precoMinimo().errors()[0]?.message;
+    <label [class.invalido]="erroNoMinimo">
+      <span class="rotulo">Preço mínimo</span>
+      <input
+        [formField]="formulario.precoMinimo"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="R$"
+      />
+      @if (erroNoMinimo) {
+        <small role="alert" class="erro">{{ erroNoMinimo }}</small>
+      }
+    </label>
+
+    @let erroNoMaximo = formulario.precoMaximo().errors()[0]?.message;
+    <label [class.invalido]="erroNoMaximo">
+      <span class="rotulo">Preço máximo</span>
+      <input
+        [formField]="formulario.precoMaximo"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="R$"
+      />
+      @if (erroNoMaximo) {
+        <small role="alert" class="erro">{{ erroNoMaximo }}</small>
+      }
+    </label>
+  </div>
+</div>
+
+<div class="resumo">
+  <p #textoDoResumo role="status" tabindex="-1">{{ resumo() }}</p>
+  @if (preenchidos()) {
+    <button type="button" class="botao" (click)="limpar()">Limpar filtros</button>
+  }
+</div>

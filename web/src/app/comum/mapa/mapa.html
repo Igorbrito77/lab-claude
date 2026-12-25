@@ -1,0 +1,10 @@
+<div class="area">
+  <!-- Fica sempre na tela: o Google calcula o enquadramento pelo tamanho dele. -->
+  <div #quadro class="quadro" [class.escondido]="aviso()"></div>
+  @if (aviso()) {
+    <p class="aviso" role="status">{{ aviso() }}</p>
+  }
+</div>
+@if (situacao() === 'aproximado') {
+  <p class="legenda" role="status">Localização aproximada</p>
+}

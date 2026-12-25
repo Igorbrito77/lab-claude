@@ -1,0 +1,34 @@
+<input
+  #campo
+  type="text"
+  role="combobox"
+  autocomplete="off"
+  aria-autocomplete="list"
+  [attr.aria-label]="rotulo()"
+  [attr.aria-expanded]="visivel()"
+  [attr.aria-controls]="id"
+  [attr.aria-activedescendant]="visivel() && ativa() >= 0 ? id + '-' + ativa() : null"
+  [placeholder]="dica()"
+  [disabled]="disabled()"
+  [value]="value()"
+  (click)="abrir()"
+  (input)="digitar($event)"
+  (keydown)="teclar($event)"
+  (blur)="sair()"
+/>
+@if (visivel()) {
+  <ul #lista role="listbox" [id]="id" [attr.aria-label]="rotulo()">
+    @for (opcao of filtradas(); track $index) {
+      <!-- O mousedown tiraria o foco do campo e fecharia a lista antes do clique. -->
+      <li
+        role="option"
+        [id]="id + '-' + $index"
+        [attr.aria-selected]="$index === ativa()"
+        (mousedown)="$event.preventDefault()"
+        (click)="escolher(opcao, $event)"
+      >
+        {{ opcao }}
+      </li>
+    }
+  </ul>
+}

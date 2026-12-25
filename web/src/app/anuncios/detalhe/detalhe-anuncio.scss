@@ -1,0 +1,59 @@
+.colunas {
+  display: grid;
+  gap: 1.5rem 2rem;
+}
+
+@media (min-width: 56rem) {
+  .colunas {
+    grid-template-columns: 3fr 2fr;
+    // As informações ocupam as duas linhas, e a sobra vai para a do mapa: ele fica junto da galeria.
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  section {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  app-mapa {
+    grid-column: 1;
+  }
+}
+
+section p {
+  margin: 0 0 0.75rem;
+}
+
+.valor strong {
+  font-size: 1.5rem;
+}
+
+// Mantém as quebras de linha que o proprietário digitou.
+.descricao {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.com-dica {
+  position: relative;
+  display: inline-block;
+}
+
+[role='tooltip'] {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.5rem);
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  background: var(--texto);
+  color: #fff;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  translate: 0 -50%;
+  visibility: hidden;
+}
+
+.com-dica:is(:hover, :focus-within) [role='tooltip'] {
+  visibility: visible;
+}

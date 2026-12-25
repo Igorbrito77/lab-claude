@@ -32,7 +32,10 @@
             ],
             "styles": [
               "src/styles.scss"
-            ]
+            ],
+            "define": {
+              "CHAVE_GOOGLE_MAPS": "''"
+            }
           },
           "configurations": {
             "production": {

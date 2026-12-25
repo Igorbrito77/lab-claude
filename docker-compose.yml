@@ -11,7 +11,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: aluguel
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-aluguel}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copie .env.example para .env}
       POSTGRES_DB: aluguel
     ports:
       - "127.0.0.1:${PORTA_DB:-5433}:5432"
@@ -28,8 +28,9 @@ services:
     <<: *node
     command: sh -c "[ -d node_modules ] || npm ci; npm run start:dev"
     environment:
-      DATABASE_URL: postgres://aluguel:${DB_PASSWORD:-aluguel}@db:5432/aluguel
-      DATABASE_URL_TEST: postgres://aluguel:${DB_PASSWORD:-aluguel}@db:5432/aluguel_test
+      DATABASE_URL: postgres://aluguel:${DB_PASSWORD:?copie .env.example para .env}@db:5432/aluguel
+      DATABASE_URL_TEST: postgres://aluguel:${DB_PASSWORD:?copie .env.example para .env}@db:5432/aluguel_test
+      SENHA_PANCHO: ${SENHA_PANCHO:?acrescente SENHA_PANCHO ao .env, como no .env.example}
     ports:
       - "127.0.0.1:${PORTA_API:-3100}:3000"
     volumes:
@@ -43,6 +44,8 @@ services:
     command: sh -c "[ -d node_modules ] || npm ci; npm start"
     environment:
       NG_CLI_ANALYTICS: "false"
+      # Opcional: vazia, só o mapa fica indisponível.
+      CHAVE_GOOGLE_MAPS: ${CHAVE_GOOGLE_MAPS:-}
     ports:
       - "127.0.0.1:${PORTA_WEB:-4300}:4200"
     volumes:
@@ -50,5 +53,28 @@ services:
     depends_on:
       - api
 
+  # Opcional: só sobe quando pedido, com `docker compose up -d pgadmin`.
+  pgadmin:
+    image: dpage/pgadmin4:9.18
+    profiles: [ferramentas]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: lab@example.com # a imagem exige, mas sem login não é usado
+      PGADMIN_DEFAULT_PASSWORD: ${DB_PASSWORD:?copie .env.example para .env}
+      PGADMIN_CONFIG_SERVER_MODE: "False" # sem tela de login; a porta só abre em 127.0.0.1
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      # Cookie próprio: o navegador não separa cookie por porta, e outro pgAdmin em localhost conflitaria.
+      PGADMIN_CONFIG_SESSION_COOKIE_NAME: "'lab_pga4_session'"
+      PGADMIN_DISABLE_POSTFIX: "true"
+      DB_PASSWORD: ${DB_PASSWORD:?copie .env.example para .env} # lida pelo servers.json
+    ports:
+      - "127.0.0.1:${PORTA_PGADMIN:-5054}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
+  pgadmin-data:
