@@ -110,17 +110,17 @@ describe('DetalheAnuncio', () => {
       }
     });
 
-    it('mostra preço, endereço, galeria e detalhes, nessa ordem', async () => {
+    it('mostra endereço, preço, galeria e detalhes, nessa ordem', async () => {
       await abrir({ descricao: 'Reformado' });
 
-      const partes = ['.valor', '.endereco', 'app-galeria', 'section'].map((seletor) =>
+      const partes = ['.endereco', '.valor', 'app-galeria', 'section'].map((seletor) =>
         tela().querySelector(seletor)!,
       );
       partes.slice(1).forEach((parte, i) => {
         const posicao = partes[i].compareDocumentPosition(parte);
         expect(posicao & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       });
-      expect(partes[1].textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      expect(partes[0].textContent!.replace(/\s+/g, ' ').trim()).toBe(
         'Rua São João, 10 - Centro, São Paulo/SP',
       );
       const detalhes = partes[3].textContent!.replace(/\s+/g, ' ');
