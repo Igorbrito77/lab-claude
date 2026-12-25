@@ -97,11 +97,12 @@ describe('DetalheAnuncio', () => {
       ]);
       expect(grande()).toBe('/fotos/c');
       for (const parte of [
-        'Apartamento em Centro',
+        'Apartamento em Centro - São Paulo/SP',
         'R$ 1.234,10 por mês',
         'Rua São João, 10',
         'Centro, São Paulo/SP',
-        '2 quartos · 72,5 m²',
+        'Quartos 2',
+        'Área 72,5 m²',
         'Reformado',
         'Alugar',
       ]) {
@@ -122,10 +123,18 @@ describe('DetalheAnuncio', () => {
       expect(partes[1].textContent!.replace(/\s+/g, ' ').trim()).toBe(
         'Rua São João, 10 - Centro, São Paulo/SP',
       );
-      const detalhes = partes[3].textContent!;
+      const detalhes = partes[3].textContent!.replace(/\s+/g, ' ');
       expect(detalhes).toContain('Detalhes da acomodação');
-      expect(detalhes).toContain('2 quartos · 72,5 m²');
+      expect(detalhes).toContain('Quartos 2');
+      expect(detalhes).toContain('Área 72,5 m²');
       expect(detalhes).toContain('Reformado');
+    });
+
+    it('mostra só a medida que foi informada', async () => {
+      await abrir({ quartos: null });
+
+      const medidas = [...tela().querySelectorAll('.medidas li')];
+      expect(medidas.map((item) => item.textContent!.trim())).toEqual(['Área 72,5 m²']);
     });
 
     it('sem medidas nem descrição, não mostra o título dos detalhes', async () => {

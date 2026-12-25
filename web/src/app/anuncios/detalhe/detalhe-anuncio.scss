@@ -6,7 +6,7 @@ p.valor {
   margin: 0 0 0.5rem;
 
   strong {
-    font-size: 1.5rem;
+    font-size: 1.15rem;
   }
 }
 
@@ -32,12 +32,12 @@ p.valor {
 @media (min-width: 56rem) {
   .colunas {
     grid-template:
-      'galeria acao' auto
       'galeria mapa' 1fr
+      'galeria acao' auto
       'detalhes detalhes' auto
       / minmax(0, 1fr) 18rem;
 
-    // O formulário ocupa a altura da galeria, e o mapa desce para o lado dos detalhes.
+    // Aberto, o formulário fica ao lado da galeria, e o mapa desce para o lado dos detalhes.
     &:has(form) {
       grid-template:
         'galeria acao' auto
@@ -65,11 +65,13 @@ p.valor {
     }
   }
 
-  // Vai até o fim da galeria.
   app-mapa {
-    --crescimento-do-mapa: 1;
-
     grid-area: mapa;
+  }
+
+  // Com o botão abaixo, tem a altura da galeria. O mínimo cabe ao lado de uma foto só, sem miniaturas.
+  .colunas:not(:has(form)) app-mapa {
+    --flex-do-mapa: 1 0 10rem;
   }
 }
 
@@ -91,7 +93,40 @@ section {
 }
 
 .medidas {
-  font-weight: 600;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 16.5rem));
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: 0.75rem;
+  }
+
+  svg {
+    flex: none;
+    width: 1.4rem;
+    padding: 0.6rem;
+    border-radius: 50%;
+    background: #eef3fe;
+    fill: none;
+    stroke: var(--principal);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  small {
+    display: block;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+  }
 }
 
 // Mantém as quebras de linha que o proprietário digitou.
@@ -111,7 +146,7 @@ section {
 
 [role='tooltip'] {
   position: absolute;
-  bottom: calc(100% + 0.4rem);
+  top: calc(100% + 0.4rem);
   left: 0;
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
