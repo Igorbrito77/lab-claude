@@ -1,32 +1,97 @@
+h1 {
+  margin-bottom: 0.25rem;
+}
+
+p.valor {
+  margin: 0 0 0.5rem;
+
+  strong {
+    font-size: 1.5rem;
+  }
+}
+
+.endereco {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 1.25rem;
+
+  svg {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: var(--principal);
+  }
+}
+
 .colunas {
   display: grid;
-  gap: 1.5rem 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
 }
 
 @media (min-width: 56rem) {
   .colunas {
-    grid-template-columns: 3fr 2fr;
-    // As informações ocupam as duas linhas, e a sobra vai para a do mapa: ele fica junto da galeria.
-    grid-template-rows: auto 1fr;
-    align-items: start;
+    grid-template:
+      'galeria acao' auto
+      'galeria mapa' 1fr
+      'detalhes detalhes' auto
+      / minmax(0, 1fr) 18rem;
+
+    // O formulário ocupa a altura da galeria, e o mapa desce para o lado dos detalhes.
+    &:has(form) {
+      grid-template:
+        'galeria acao' auto
+        'detalhes mapa' auto
+        / minmax(0, 1fr) 18rem;
+    }
+  }
+
+  app-galeria {
+    grid-area: galeria;
   }
 
   section {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-area: detalhes;
   }
 
+  .acao {
+    grid-area: acao;
+
+    .botao {
+      box-sizing: border-box;
+      width: 100%;
+      padding-block: 0.7rem;
+      text-align: center;
+    }
+  }
+
+  // Vai até o fim da galeria.
   app-mapa {
-    grid-column: 1;
+    --crescimento-do-mapa: 1;
+
+    grid-area: mapa;
   }
 }
 
-section p {
+.acao p {
   margin: 0 0 0.75rem;
 }
 
-.valor strong {
-  font-size: 1.5rem;
+section {
+  max-width: 48rem;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.medidas {
+  font-weight: 600;
 }
 
 // Mantém as quebras de linha que o proprietário digitou.
@@ -38,19 +103,22 @@ section p {
 .com-dica {
   position: relative;
   display: inline-block;
+
+  @media (min-width: 56rem) {
+    display: block;
+  }
 }
 
 [role='tooltip'] {
   position: absolute;
-  top: 50%;
-  left: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.4rem);
+  left: 0;
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
   background: var(--texto);
   color: #fff;
   font-size: 0.875rem;
   white-space: nowrap;
-  translate: 0 -50%;
   visibility: hidden;
 }
 

@@ -5,7 +5,7 @@ const formulario = () =>
   import('./imoveis/formulario/formulario-imovel').then((m) => m.FormularioImovel);
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./inicio/inicio').then((m) => m.Inicio) },
+  { path: '', pathMatch: 'full', redirectTo: 'imoveis' },
   { path: 'entrar', loadComponent: () => import('./sessao/entrar/entrar').then((m) => m.Entrar) },
   {
     path: 'imoveis',

@@ -8,11 +8,11 @@ description: >-
 
 # Frontend
 
-Exemplo vivo de tela: `web/src/app/inicio/`.
+Exemplo vivo de tela: `web/src/app/anuncios/detalhe/`.
 
 ## Organização
 - Uma pasta por domínio em `web/src/app/<dominio>/`, com rota carregada por `loadComponent`.
-- Nome sem sufixo: `inicio.ts` com a classe `Inicio`, e não `inicio.component.ts`.
+- Nome sem sufixo: `entrar.ts` com a classe `Entrar`, e não `entrar.component.ts`.
 - Consulta GraphQL em arquivo próprio, `*.query.ts` ou `*.mutation.ts`, com o tipo da resposta.
 
 ## Invariantes
@@ -26,4 +26,4 @@ Exemplo vivo de tela: `web/src/app/inicio/`.
 1. O front chama `/graphql` na própria origem, e o `proxy.conf.json` repassa para a API. Não use
    `http://localhost:3100` no código.
 2. O Apollo entrega a resposta de forma assíncrona nos testes. `fixture.whenStable()` não basta:
-   espere a tela mudar com `vi.waitFor` (veja `inicio.spec.ts`).
+   espere a tela mudar com `vi.waitFor` (veja `detalhe-anuncio.spec.ts`).

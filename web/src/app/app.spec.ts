@@ -42,6 +42,11 @@ describe('App', () => {
     expect(cabecalho()).not.toContain('Sair');
   });
 
+  it('o nome do sistema leva à lista de imóveis', () => {
+    const marca = (fixture.nativeElement as HTMLElement).querySelector('header .marca')!;
+    expect(marca.getAttribute('href')).toBe('/imoveis');
+  });
+
   it('CA01 da 003: com login, o sino fica no fim do cabeçalho, e some ao sair', async () => {
     await responder({ id: 'p1', nome: 'Pancho' });
     await ate(() => expect(sino()).not.toBeNull());

@@ -10,22 +10,35 @@
   <button type="button" class="botao" (click)="anuncio.reload()">Tentar de novo</button>
 } @else if (anuncio.value(); as imovel) {
   <h1>{{ rotulos[imovel.tipo] }} em {{ imovel.bairro }}</h1>
+  <p class="valor">
+    <strong>{{ formatarReais(imovel.valorAluguel) }}</strong> por mês
+  </p>
+  <p class="endereco">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill-rule="evenodd"
+        d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"
+      />
+    </svg>
+    {{ imovel.logradouro }}, {{ imovel.numero }} - {{ imovel.bairro }}, {{ imovel.cidade }}/{{
+      imovel.uf
+    }}
+  </p>
   <div class="colunas">
     <app-galeria [fotos]="imovel.fotos" [descricao]="descreverFoto(imovel)" />
-    <section aria-label="Informações do imóvel">
-      <p class="valor">
-        <strong>{{ formatarReais(imovel.valorAluguel) }}</strong> por mês
-      </p>
-      <p>
-        {{ imovel.logradouro }}, {{ imovel.numero }}<br />
-        {{ imovel.bairro }}, {{ imovel.cidade }}/{{ imovel.uf }}
-      </p>
-      @if (resumirMedidas(imovel); as medidas) {
-        <p>{{ medidas }}</p>
-      }
-      @if (imovel.descricao) {
-        <p class="descricao">{{ imovel.descricao }}</p>
-      }
+    @let medidas = resumirMedidas(imovel);
+    @if (medidas || imovel.descricao) {
+      <section aria-labelledby="titulo-dos-detalhes">
+        <h2 id="titulo-dos-detalhes">Detalhes da acomodação</h2>
+        @if (medidas) {
+          <p class="medidas">{{ medidas }}</p>
+        }
+        @if (imovel.descricao) {
+          <p class="descricao">{{ imovel.descricao }}</p>
+        }
+      </section>
+    }
+    <div class="acao">
       @if (imovel.meu) {
         <p>Este imóvel é seu.</p>
         <a class="botao principal" [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']">
@@ -49,7 +62,7 @@
       } @else {
         <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
       }
-    </section>
+    </div>
     <app-mapa [endereco]="imovel" />
   </div>
 }

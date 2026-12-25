@@ -109,6 +109,31 @@ describe('DetalheAnuncio', () => {
       }
     });
 
+    it('mostra preço, endereço, galeria e detalhes, nessa ordem', async () => {
+      await abrir({ descricao: 'Reformado' });
+
+      const partes = ['.valor', '.endereco', 'app-galeria', 'section'].map((seletor) =>
+        tela().querySelector(seletor)!,
+      );
+      partes.slice(1).forEach((parte, i) => {
+        const posicao = partes[i].compareDocumentPosition(parte);
+        expect(posicao & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+      expect(partes[1].textContent!.replace(/\s+/g, ' ').trim()).toBe(
+        'Rua São João, 10 - Centro, São Paulo/SP',
+      );
+      const detalhes = partes[3].textContent!;
+      expect(detalhes).toContain('Detalhes da acomodação');
+      expect(detalhes).toContain('2 quartos · 72,5 m²');
+      expect(detalhes).toContain('Reformado');
+    });
+
+    it('sem medidas nem descrição, não mostra o título dos detalhes', async () => {
+      await abrir({ quartos: null, areaM2: null, descricao: null });
+
+      expect(texto()).not.toContain('Detalhes da acomodação');
+    });
+
     it('troca a foto pelas miniaturas e pelas setas, dando a volta', async () => {
       await abrir({ fotos: [foto('a'), foto('b'), foto('c')] });
 
