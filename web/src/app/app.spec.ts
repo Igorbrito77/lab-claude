@@ -45,6 +45,7 @@ describe('App', () => {
     expect(sino()).toBeNull();
     expect(cabecalho()).toContain('Aluguel de imóveis');
     expect(cabecalho()).not.toContain('Meus imóveis');
+    expect(cabecalho()).not.toContain('Candidatos');
     expect(cabecalho()).not.toContain('Sair');
   });
 
@@ -69,7 +70,13 @@ describe('App', () => {
     await ate(() => expect(cabecalho()).toContain('Pancho'));
     const pessoa = (fixture.nativeElement as HTMLElement).querySelector('header .pessoa')!;
     expect(pessoa.getAttribute('href')).toBe('/meu-perfil');
-    expect(cabecalho()).toContain('Meus imóveis');
+    const menu = [...(fixture.nativeElement as HTMLElement).querySelectorAll('header nav a')];
+    // RN01 da 007
+    expect(menu.map((link) => [link.textContent!.trim(), link.getAttribute('href')])).toEqual([
+      ['Imóveis', '/imoveis'],
+      ['Meus imóveis', '/meus-imoveis'],
+      ['Candidatos', '/candidatos'],
+    ]);
     expect(cabecalho()).not.toContain('Cadastre-se');
 
     (fixture.nativeElement as HTMLElement).querySelector('button')!.click();

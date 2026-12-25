@@ -2,13 +2,6 @@
   display: block;
 }
 
-.painel {
-  padding: 0.75rem;
-  border-radius: 0.9rem;
-  background: #fff;
-  box-shadow: var(--sombra-forte);
-}
-
 // No celular, os seis campos abertos empurrariam os imóveis para fora da primeira tela.
 .abrir {
   width: 100%;
@@ -31,10 +24,6 @@
 }
 
 @media (min-width: 48rem) {
-  .painel {
-    padding: 1.25rem;
-  }
-
   .abrir {
     display: none;
   }
@@ -60,13 +49,6 @@
   }
 }
 
-.rotulo {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
 .erro {
   display: block;
   margin-top: 0.25rem;
@@ -75,19 +57,4 @@
 select:disabled {
   background-color: var(--apagado);
   color: var(--texto-suave);
-}
-
-// Altura fixa: os cartões não pulam quando "Limpar filtros" aparece.
-.resumo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  min-height: 2.5rem;
-  margin: 0.75rem 0;
-
-  p {
-    margin: 0;
-    color: var(--texto-suave);
-  }
 }

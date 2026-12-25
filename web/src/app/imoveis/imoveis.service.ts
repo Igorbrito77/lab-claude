@@ -2,7 +2,6 @@ import { inject, Injectable } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { map, Observable } from 'rxjs';
 import { Filtros } from '../comum/filtros/filtros-da-url';
-import { CANDIDATOS, RespostaCandidatos } from './candidatos/candidatos.query';
 import { DadosImovel, Imovel, Municipio, SituacaoImovel } from './imovel.model';
 import {
   CADASTRAR_IMOVEL,
@@ -47,13 +46,6 @@ export class ImoveisService {
     return this.apollo
       .query({ query: MEU_IMOVEL, variables: { id }, fetchPolicy: 'network-only' })
       .pipe(map(({ data }) => data!.meuImovel));
-  }
-
-  /** Os interessados em um imóvel, junto com os dados dele. */
-  listarCandidatos(imovelId: string): Observable<RespostaCandidatos> {
-    return this.apollo
-      .query({ query: CANDIDATOS, variables: { imovelId }, fetchPolicy: 'network-only' })
-      .pipe(map(({ data }) => data!));
   }
 
   cadastrar(dados: DadosImovel): Observable<Imovel> {

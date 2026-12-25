@@ -157,13 +157,10 @@ describe('Notificações (e2e)', () => {
     await registrar(centro, 'Davi');
     const candidatos = async () =>
       (
-        await enviar<{ candidatos: { id: string; lido: boolean }[] }>(
-          app,
-          'query ($id: ID!) { candidatos(imovelId: $id) { id lido } }',
-          { id: centro },
-          ana.cookie,
-        )
-      ).data!.candidatos;
+        await enviar<{
+          candidatos: { id: string; lido: boolean; imovel: { id: string } }[];
+        }>(app, '{ candidatos { id lido imovel { id } } }', {}, ana.cookie)
+      ).data!.candidatos.filter(({ imovel }) => imovel.id === centro);
     const mostrados = await candidatos();
 
     expect(mostrados.map(({ lido }) => lido)).toEqual([false, false]);

@@ -5,7 +5,7 @@ import { Imovel } from '../imovel/imovel.entity.js';
 import { Interesse } from '../interesse/interesse.entity.js';
 import type { Notificacao } from './notificacao.model.js';
 
-/** Quantas a lista mostra. As mais antigas continuam nos candidatos de cada imóvel. */
+/** Quantas a lista mostra. As mais antigas continuam em `candidatos`. */
 const LIMITE = 20;
 
 /** Toda consulta e gravação leva o `donoId`: ninguém vê nem marca a notificação de outro (RN11). */

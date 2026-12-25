@@ -126,10 +126,43 @@ a {
   }
 }
 
-// O painel de filtros fica metade sobre a foto.
-.topo + app-filtros-imoveis {
+// O painel de filtros fica metade sobre a foto, mesmo quando está dentro de um componente.
+.topo + :is(.filtros, :has(> .filtros)) {
   position: relative;
   margin-top: -3.5rem;
+}
+
+.filtros {
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: var(--sombra-forte);
+
+  @media (min-width: 48rem) {
+    padding: 1.25rem;
+  }
+
+  .rotulo {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  // Quantos a lista mostra. Com altura fixa, ela não pula quando "Limpar filtros" aparece.
+  + .resumo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-height: 2.5rem;
+    margin: 0.75rem 0;
+
+    p {
+      margin: 0;
+      color: var(--texto-suave);
+    }
+  }
 }
 
 // Cabem no máximo 4 colunas na largura do <main>, e menos conforme a tela diminui.
@@ -156,6 +189,21 @@ a {
   border-radius: 0.9rem;
   color: var(--texto-suave);
   text-align: center;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--apagado);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &.nova {
+    background: var(--principal-suave);
+    color: var(--principal);
+  }
 }
 
 input,

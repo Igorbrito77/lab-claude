@@ -1,0 +1,108 @@
+:host {
+  display: block;
+}
+
+article {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+
+// Nome e e-mail podem ser longos e sem espaço nenhum.
+.pedido {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pessoa {
+  display: flex;
+  gap: 0.75rem;
+
+  app-retrato {
+    --tamanho: 2.75rem;
+  }
+
+  > div {
+    min-width: 0;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.data {
+  margin: 0.15rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+// Mantém as quebras de linha que o candidato digitou.
+.recado {
+  max-width: 48rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: var(--fundo);
+  white-space: pre-line;
+}
+
+.contatos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  svg {
+    flex: none;
+    width: 1.15rem;
+    fill: currentcolor;
+  }
+
+  .traco {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+app-resumo-imovel {
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda);
+}
+
+@media (min-width: 48rem) {
+  article {
+    padding: 1.25rem;
+  }
+
+  .com-imovel {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 1.25rem;
+  }
+
+  // No alto, junto do nome: a mensagem ao lado pode ser bem mais alta.
+  app-resumo-imovel {
+    align-items: start;
+    padding: 0 0 0 1.25rem;
+    border-top: 0;
+    border-left: 1px solid var(--borda);
+  }
+}

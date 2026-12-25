@@ -2,6 +2,9 @@
 
 Status: aprovada
 
+> Alterada em parte pela [spec 007](../007-central-candidatos/spec.md): a notificação leva a `/candidatos`, com o imóvel
+> escolhido, e não mais a `/meus-imoveis/:id/candidatos` (RN08 e RN09).
+
 ## Motivação
 Hoje o proprietário só descobre que alguém quer alugar um imóvel se abrir os candidatos de cada um. Esta feature
 avisa assim que o interesse chega e leva direto aos candidatos daquele imóvel.

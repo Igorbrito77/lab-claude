@@ -1,5 +1,5 @@
 import { IMOVEL } from '../imoveis/imovel.exemplo';
-import { descreverFoto, resumirMedidas } from './imovel';
+import { descreverFoto, escreverEndereco, nomearImovel, resumirMedidas } from './imovel';
 
 describe('resumirMedidas', () => {
   it.each([
@@ -15,4 +15,13 @@ describe('resumirMedidas', () => {
 
 it('descreve a foto sem expor o endereço', () => {
   expect(descreverFoto(IMOVEL)).toBe('Apartamento em Centro, São Paulo/SP');
+});
+
+it('nomeia pelo tipo e pelo bairro', () => {
+  expect(nomearImovel(IMOVEL)).toBe('Apartamento em Centro');
+});
+
+it('escreve o endereço com o complemento, se houver', () => {
+  expect(escreverEndereco(IMOVEL)).toBe('Rua São João, 10, Apto 2');
+  expect(escreverEndereco({ ...IMOVEL, complemento: null })).toBe('Rua São João, 10');
 });

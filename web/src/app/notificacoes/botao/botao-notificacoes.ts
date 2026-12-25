@@ -1,10 +1,9 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { lerErro } from '../../comum/erro-api';
 import { formatarDataHora } from '../../comum/formato';
 import { ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
-import { Notificacao } from '../notificacoes.query';
 import { NotificacoesService } from '../notificacoes.service';
 
 /** Sino do cabeçalho, com a quantidade de não lidas e a lista das mais recentes. */
@@ -20,7 +19,6 @@ import { NotificacoesService } from '../notificacoes.service';
 })
 export class BotaoNotificacoes {
   private readonly servico = inject(NotificacoesService);
-  private readonly router = inject(Router);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
 
@@ -50,17 +48,11 @@ export class BotaoNotificacoes {
     return erro ? lerErro(erro).mensagem : '';
   });
 
-  protected rotaDe({ imovelId }: Notificacao): string[] {
-    return ['/meus-imoveis', imovelId, 'candidatos'];
-  }
-
-  protected escolher(notificacao: Notificacao): void {
+  protected escolher(): void {
     this.aberta.set(false);
-    // O Angular ignora o link para o endereço em que a pessoa já está.
-    const destino = this.router.createUrlTree(this.rotaDe(notificacao));
-    if (this.router.url === this.router.serializeUrl(destino)) {
-      this.servico.pedirCandidatosDeNovo();
-    }
+    // Com a tela de candidatos aberta, o link só muda o filtro dela, e a lista pode ser de antes da
+    // notificação. Fora dela, ninguém escuta o pedido, e a tela já abre com a lista atual.
+    this.servico.pedirCandidatosDeNovo();
   }
 
   protected aoClicarNaPagina({ target }: Event): void {

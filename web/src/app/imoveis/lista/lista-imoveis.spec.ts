@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
+import { CANDIDATOS_POR_IMOVEL } from '../../candidatos/candidatos.query';
 import { Filtros } from '../../comum/filtros/filtros-da-url';
 import { IMOVEL } from '../imovel.exemplo';
 import { Imovel, Municipio, SituacaoImovel } from '../imovel.model';
@@ -24,8 +25,9 @@ describe('ListaImoveis', () => {
 
   afterEach(() => {
     try {
-      // Toda lista aberta pede também os municípios. Só os testes de filtro respondem.
+      // Toda lista aberta pede também os municípios e a contagem. Só os testes delas respondem.
       api.match(MEUS_MUNICIPIOS);
+      api.match(CANDIDATOS_POR_IMOVEL);
       api.verify();
     } finally {
       // Sem isto, um teste que falha aqui derruba os seguintes.
@@ -97,8 +99,44 @@ describe('ListaImoveis', () => {
   it('RN21: leva aos candidatos e à edição de cada imóvel', async () => {
     await responderLista('ATIVO', [IMOVEL]);
 
-    expect(botao('Candidatos')!.getAttribute('href')).toBe('/meus-imoveis/a1/candidatos');
+    // CA09 da 007
+    expect(botao('Candidatos')!.getAttribute('href')).toBe('/candidatos?imovel=a1');
     expect(botao('Editar')!.getAttribute('href')).toBe('/meus-imoveis/a1/editar');
+  });
+
+  describe('quantidade de candidatos (spec 007)', () => {
+    const botoes = () =>
+      [...tela().querySelectorAll('a[href^="/candidatos"]')].map((botao) =>
+        botao.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('CA12: mostra o total e os novos de cada imóvel, e nada no que não tem candidato', async () => {
+      const outros = ['b2', 'c3'].map((id) => ({ ...IMOVEL, id }));
+      await responderLista('ATIVO', [IMOVEL, ...outros]);
+      expect(botoes()).toEqual(['Candidatos', 'Candidatos', 'Candidatos']);
+
+      const contagem = { __typename: 'QuantidadeDeCandidatos' };
+      api.expectOne(CANDIDATOS_POR_IMOVEL).flushData({
+        candidatosPorImovel: [
+          { ...contagem, imovelId: 'a1', total: 2, novos: 1 },
+          { ...contagem, imovelId: 'c3', total: 5, novos: 0 },
+        ],
+      });
+      await ate(() =>
+        expect(botoes()).toEqual(['Candidatos (2) 1 novo', 'Candidatos', 'Candidatos (5)']),
+      );
+    });
+
+    it('RN17: se a contagem falhar, a lista continua funcionando', async () => {
+      await responderLista('ATIVO', [IMOVEL]);
+      api.expectOne(CANDIDATOS_POR_IMOVEL).networkError(new Error('sem conexão'));
+      api.expectOne(MEUS_MUNICIPIOS).flushData({ meusMunicipios: [] });
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(botoes()).toEqual(['Candidatos']);
+      expect(tela().querySelector('[role="alert"]')).toBeNull();
+    });
   });
 
   it('RN08, RN10: mostra os inativos só com a opção de reativar', async () => {
@@ -266,13 +304,13 @@ describe('ListaImoveis', () => {
       expect(endereco()).toBe('/?tipo=APARTAMENTO');
     });
 
-    it('CA18: editar e candidatos levam os filtros; cadastrar e a tela pública, não', async () => {
+    it('CA18: só editar leva os filtros; candidatos, cadastrar e a tela pública, não', async () => {
       await reabrir('/?tipo=APARTAMENTO');
       await responderLista('ATIVO', [IMOVEL], { tipo: 'APARTAMENTO' });
 
       const href = (rotulo: string) => botao(rotulo)!.getAttribute('href');
       expect(href('Editar')).toBe('/meus-imoveis/a1/editar?tipo=APARTAMENTO');
-      expect(href('Candidatos')).toBe('/meus-imoveis/a1/candidatos?tipo=APARTAMENTO');
+      expect(href('Candidatos')).toBe('/candidatos?imovel=a1');
       expect(href('Cadastrar imóvel')).toBe('/meus-imoveis/novo');
       expect(tela().querySelector('a.foto')!.getAttribute('href')).toBe('/imoveis/a1');
     });

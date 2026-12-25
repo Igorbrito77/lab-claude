@@ -212,23 +212,22 @@ describe('BotaoNotificacoes', () => {
     expect(texto()).toContain('Rita');
   });
 
-  it('CA08: o clique fecha a lista e leva aos candidatos do imóvel', async () => {
-    const pedidos = vi.fn();
-    TestBed.inject(NotificacoesService).candidatosPedidos.subscribe(pedidos);
+  it('CA08, CA09 da 007: o clique fecha a lista e leva aos candidatos do imóvel', async () => {
     await abrir();
     await responderLista([RITA, CAIO], 1);
     await clicar(links()[1]);
 
-    expect(TestBed.inject(Router).url).toBe('/meus-imoveis/b2/candidatos');
+    expect(TestBed.inject(Router).url).toBe('/candidatos?imovel=b2');
     expect(lista()).toBeNull();
-    // Quem chega à tela já busca a lista: pedir de novo seria repetir a consulta.
-    expect(pedidos).not.toHaveBeenCalled();
   });
 
-  it('CA09: na própria tela de candidatos, o clique pede a lista de novo', async () => {
+  it.each([
+    ['com o mesmo imóvel escolhido', '/candidatos?imovel=a1'],
+    ['com todos os imóveis', '/candidatos'],
+  ])('CA09, CA10 da 007: em Candidatos %s, o clique pede a lista de novo', async (_, endereco) => {
     const pedidos = vi.fn();
     TestBed.inject(NotificacoesService).candidatosPedidos.subscribe(pedidos);
-    await TestBed.inject(Router).navigateByUrl('/meus-imoveis/a1/candidatos');
+    await TestBed.inject(Router).navigateByUrl(endereco);
     await abrir();
     await responderLista([RITA], 1);
     await clicar(links()[0]);

@@ -28,6 +28,8 @@ export class Interesse {
   @Column({ name: 'imovel_id', type: 'uuid' })
   imovelId!: string;
 
+  /** Só vem preenchido em `listar`, que é a única consulta que o expõe. */
+  @Field(() => Imovel, { description: 'Vem também quando está inativo' })
   @ManyToOne(() => Imovel, { nullable: false })
   @JoinColumn({
     name: 'imovel_id',

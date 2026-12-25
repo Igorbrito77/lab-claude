@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { exigirLogin, soVisitante } from './sessao/exigir-login';
 
 const formulario = () =>
@@ -21,6 +22,11 @@ export const routes: Routes = [
     loadComponent: () => import('./anuncios/detalhe/detalhe-anuncio').then((m) => m.DetalheAnuncio),
   },
   {
+    path: 'candidatos',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./candidatos/candidatos').then((m) => m.Candidatos),
+  },
+  {
     path: 'meu-perfil',
     canActivate: [exigirLogin],
     loadComponent: () => import('./perfil/meu-perfil').then((m) => m.MeuPerfil),
@@ -36,8 +42,10 @@ export const routes: Routes = [
       { path: 'novo', loadComponent: formulario },
       { path: ':id/editar', loadComponent: formulario },
       {
+        // Endereço de antes da spec 007, que pode estar salvo.
         path: ':id/candidatos',
-        loadComponent: () => import('./imoveis/candidatos/candidatos').then((m) => m.Candidatos),
+        redirectTo: ({ params }) =>
+          inject(Router).createUrlTree(['/candidatos'], { queryParams: { imovel: params['id'] } }),
       },
     ],
   },

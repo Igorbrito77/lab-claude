@@ -31,8 +31,8 @@ const ANUNCIO = `query ($id: ID!) { anuncio(id: $id) { ${CAMPOS} } }`;
 const REGISTRAR = `mutation ($id: ID!, $dados: DadosInteresseInput!) {
   registrarInteresse(imovelId: $id, dados: $dados)
 }`;
-const CANDIDATOS = `query ($id: ID!) {
-  candidatos(imovelId: $id) { nome telefone email mensagem criadoEm }
+const CANDIDATOS = `{
+  candidatos { nome telefone email mensagem criadoEm imovel { id } }
 }`;
 const RITA = {
   nome: 'Rita',
@@ -90,8 +90,16 @@ describe('Anúncio e interesse (e2e)', () => {
     );
   const registrar = (id: string, mudanca: object = {}, cookie = '') =>
     enviar(app, REGISTRAR, { id, dados: { ...RITA, ...mudanca } }, cookie);
-  const candidatos = (dono: Dono, id: string) =>
-    enviar<{ candidatos: Interesse[] }>(app, CANDIDATOS, { id }, dono.cookie);
+  /** Os de um imóvel, entre todos os que o dono recebe. */
+  const candidatos = async (dono: Dono, id: string) =>
+    (
+      await enviar<{ candidatos: Interesse[] }>(
+        app,
+        CANDIDATOS,
+        {},
+        dono.cookie,
+      )
+    ).data!.candidatos.filter(({ imovel }) => imovel!.id === id);
   const gravados = () => banco.getRepository(Interesse).count();
 
   describe('listagem pública', () => {
@@ -329,14 +337,14 @@ describe('Anúncio e interesse (e2e)', () => {
         mensagem: 'Aceita gato?',
       });
       const resposta = await registrar(id);
-      const { data } = await candidatos(ana, id);
+      const recebidos = await candidatos(ana, id);
 
       expect(resposta).toEqual({ data: { registrarInteresse: true } });
-      expect(data!.candidatos).toMatchObject([
+      expect(recebidos).toMatchObject([
         { ...RITA, telefone: '31999990000', mensagem: null },
         { nome: 'Antigo', mensagem: 'Aceita gato?' },
       ]);
-      const [{ criadoEm }] = data!.candidatos;
+      const [{ criadoEm }] = recebidos;
       expect(Date.now() - new Date(criadoEm).getTime()).toBeLessThan(60_000);
     });
 
@@ -388,7 +396,7 @@ describe('Anúncio e interesse (e2e)', () => {
       await registrar(id);
       await inativar(ana, id);
 
-      expect((await candidatos(ana, id)).data!.candidatos).toHaveLength(1);
+      expect(await candidatos(ana, id)).toHaveLength(1);
     });
 
     it('CA33: recusa o interesse do dono no próprio imóvel, e aceita o de outro proprietário', async () => {
@@ -413,9 +421,7 @@ describe('Anúncio e interesse (e2e)', () => {
       });
 
       expect(recusa(repetido)?.codigo).toBe('INTERESSE_REPETIDO');
-      expect((await candidatos(ana, id)).data!.candidatos).toMatchObject([
-        { nome: 'Rita' },
-      ]);
+      expect(await candidatos(ana, id)).toMatchObject([{ nome: 'Rita' }]);
       // Em outro imóvel, o mesmo e-mail vale.
       expect((await registrar(outro)).errors).toBeUndefined();
     });
@@ -433,10 +439,10 @@ describe('Anúncio e interesse (e2e)', () => {
     it('CA05: não mostra os candidatos a outro proprietário', async () => {
       const id = await cadastrar(ana, '1');
       await registrar(id);
-      const resposta = await candidatos(beto, id);
 
-      expect(recusa(resposta)?.codigo).toBe('IMOVEL_NAO_ENCONTRADO');
-      expect(resposta.data).toBeNull();
+      expect(await enviar(app, CANDIDATOS, {}, beto.cookie)).toEqual({
+        data: { candidatos: [] },
+      });
     });
   });
 });

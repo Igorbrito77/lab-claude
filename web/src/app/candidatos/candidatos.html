@@ -1,0 +1,87 @@
+<div class="topo">
+  <div>
+    <h1>Candidatos</h1>
+    <p>Veja quem quer alugar seus imóveis e entre em contato.</p>
+  </div>
+</div>
+
+<div role="search" aria-label="Filtrar candidatos" class="filtros">
+  <label>
+    <span class="rotulo">Imóvel</span>
+    <select #campoImovel (change)="escolher(campoImovel.value)">
+      <option value="" [selected]="!imovel()">Todos</option>
+      @if (opcaoDeFora(); as opcao) {
+        <option [value]="opcao.id" selected>{{ opcao.rotulo }}</option>
+      }
+      @for (opcao of opcoes(); track opcao.id) {
+        <option [value]="opcao.id" [selected]="opcao.id === imovel()">{{ opcao.rotulo }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    <span class="rotulo">Nome ou e-mail</span>
+    <input
+      #campoBusca
+      type="search"
+      autocomplete="off"
+      placeholder="Buscar candidato"
+      [value]="busca()"
+      (input)="busca.set(campoBusca.value)"
+    />
+  </label>
+
+  <label class="so-novos">
+    <input
+      #campoNovos
+      type="checkbox"
+      [checked]="soNovos()"
+      (change)="soNovos.set(campoNovos.checked)"
+    />
+    Só novos
+  </label>
+</div>
+
+<div class="resumo">
+  <p #textoDaQuantidade role="status" tabindex="-1">{{ quantidade() }}</p>
+  @if (filtrando()) {
+    <button type="button" class="botao" (click)="limpar()">Limpar filtros</button>
+  }
+</div>
+
+@if (falhou()) {
+  <p role="alert" class="mensagem erro">Não foi possível carregar os candidatos.</p>
+  <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
+} @else if (naoEncontrado()) {
+  <p role="alert" class="vazio">
+    Imóvel não encontrado. <a routerLink="/candidatos">Ver todos os candidatos</a>
+  </p>
+} @else if (!pronto()) {
+  <p>Carregando candidatos...</p>
+} @else {
+  @if (escolhido(); as imovel) {
+    <app-resumo-imovel class="escolhido" [imovel]="imovel" [comEndereco]="true" />
+  }
+  @switch (vazio()) {
+    @case ('todos') {
+      <p class="vazio">
+        Nenhum candidato ainda. Quando alguém quiser alugar um imóvel seu, o pedido aparece aqui.
+      </p>
+    }
+    @case ('imovel') {
+      <p class="vazio">Ninguém pediu para alugar este imóvel ainda.</p>
+    }
+    @case ('filtros') {
+      <p class="vazio">Nenhum candidato atende aos filtros. Mude ou limpe algum deles.</p>
+    }
+    @default {
+      <ul [attr.aria-busy]="consulta.isLoading()">
+        @for (candidato of exibidos(); track candidato.id) {
+          <li>
+            <app-cartao-candidato [candidato]="candidato" [comImovel]="!escolhido()" />
+          </li>
+        }
+      </ul>
+    }
+  }
+}

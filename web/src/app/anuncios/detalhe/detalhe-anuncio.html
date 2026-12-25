@@ -74,7 +74,7 @@
     <div class="acao">
       @if (imovel.meu) {
         <p>Este imóvel é seu.</p>
-        <a class="botao principal" [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']">
+        <a class="botao principal" routerLink="/candidatos" [queryParams]="{ imovel: imovel.id }">
           Ver candidatos
         </a>
       } @else if (alugando()) {

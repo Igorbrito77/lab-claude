@@ -39,6 +39,9 @@ type Candidato {
   email: String!
   id: ID!
 
+  """Vem também quando está inativo"""
+  imovel: Imovel!
+
   """Se o dono já viu este candidato"""
   lido: Boolean!
   mensagem: String
@@ -252,14 +255,26 @@ type Proprietario {
   nome: String!
 }
 
+"""Quantos candidatos um imóvel tem"""
+type QuantidadeDeCandidatos {
+  imovelId: ID!
+
+  """Os que o dono ainda não viu"""
+  novos: Int!
+  total: Int!
+}
+
 type Query {
   anuncio(id: ID!): Anuncio!
 
   """Do cadastro mais recente ao antigo"""
   anuncios(filtros: FiltrosImovelInput): [Anuncio!]!
 
-  """Do mais recente ao mais antigo"""
-  candidatos(imovelId: ID!): [Candidato!]!
+  """De todos os imóveis do dono, do mais recente ao mais antigo"""
+  candidatos: [Candidato!]!
+
+  """Só os imóveis que têm ao menos um candidato"""
+  candidatosPorImovel: [QuantidadeDeCandidatos!]!
 
   """Proprietário logado, ou nulo se não houver login em vigor"""
   eu: Proprietario

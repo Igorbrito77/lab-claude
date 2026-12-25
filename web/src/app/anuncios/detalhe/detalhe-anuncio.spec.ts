@@ -212,7 +212,8 @@ describe('DetalheAnuncio', () => {
     const link = [...tela().querySelectorAll('a')].find(
       (elemento) => elemento.textContent!.trim() === 'Ver candidatos',
     );
-    expect(link!.getAttribute('href')).toBe('/meus-imoveis/a1/candidatos');
+    // CA09 da 007
+    expect(link!.getAttribute('href')).toBe('/candidatos?imovel=a1');
   });
 
   describe('proprietário (spec 006)', () => {

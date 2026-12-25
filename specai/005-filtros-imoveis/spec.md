@@ -2,6 +2,9 @@
 
 Status: aprovada
 
+> Alterada em parte pela [spec 007](../007-central-candidatos/spec.md): os candidatos têm tela própria no menu, sem o
+> link de volta que mantinha os filtros (RN15 e CA18). O voltar do navegador continua mantendo.
+
 ## Motivação
 Hoje quem procura imóvel vê todos os anúncios de uma vez e precisa ler cartão por cartão. O proprietário tem o
 mesmo problema em "Meus imóveis". Esta feature deixa ver só os imóveis no lugar, no tamanho e no preço procurados.

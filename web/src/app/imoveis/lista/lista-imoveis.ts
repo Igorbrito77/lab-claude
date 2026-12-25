@@ -2,6 +2,7 @@ import { Component, computed, effect, ElementRef, inject, signal, viewChild } fr
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { CandidatosService } from '../../candidatos/candidatos.service';
 import { lerErro } from '../../comum/erro-api';
 import { CartaoImovel } from '../../comum/cartao-imovel/cartao-imovel';
 import { Filtros, FiltrosDaUrl } from '../../comum/filtros/filtros-da-url';
@@ -21,6 +22,7 @@ import { ImoveisService } from '../imoveis.service';
 })
 export class ListaImoveis {
   private readonly servico = inject(ImoveisService);
+  private readonly candidatosService = inject(CandidatosService);
 
   protected readonly opcoes: { situacao: SituacaoImovel; rotulo: string }[] = [
     { situacao: 'ATIVO', rotulo: 'Ativos' },
@@ -49,6 +51,20 @@ export class ListaImoveis {
     params: () => this.situacao(),
     stream: ({ params }) => this.servico.listarMunicipios(params),
   });
+
+  private readonly contagem = rxResource({
+    stream: () => this.candidatosService.contarPorImovel(),
+  });
+  /** Pelo id do imóvel. Se a contagem falhar, fica vazio, e a lista continua funcionando. */
+  protected readonly quantidades = computed(
+    () =>
+      new Map(
+        (this.contagem.hasValue() ? this.contagem.value() : []).map((quantidade) => [
+          quantidade.imovelId,
+          quantidade,
+        ]),
+      ),
+  );
 
   /** Id do imóvel com a pergunta de inativação aberta. */
   protected readonly confirmando = signal<string | null>(null);

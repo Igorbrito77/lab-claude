@@ -9,10 +9,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import {
-  ImovelIndisponivel,
-  ImovelNaoEncontrado,
-} from '../imovel/imovel.erros.js';
+import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { lerToken } from '../sessao/cookie.js';
 import type { ContextoGraphql } from '../sessao/requisicao.js';
@@ -21,6 +18,7 @@ import { SessaoService } from '../sessao/sessao.service.js';
 import { DadosInteresseInput } from './dto/dados-interesse.input.js';
 import { Interesse } from './interesse.entity.js';
 import { InteresseService } from './interesse.service.js';
+import { QuantidadeDeCandidatos } from './quantidade-de-candidatos.model.js';
 
 @Resolver(() => Interesse)
 export class InteresseResolver {
@@ -47,17 +45,22 @@ export class InteresseResolver {
     return true;
   }
 
-  @Query(() => [Interesse], { description: 'Do mais recente ao mais antigo' })
+  @Query(() => [Interesse], {
+    description: 'De todos os imóveis do dono, do mais recente ao mais antigo',
+  })
   candidatos(
     @ProprietarioLogado() { id: donoId }: Proprietario,
-    @Args(
-      'imovelId',
-      { type: () => ID },
-      new ParseUUIDPipe({ exceptionFactory: () => new ImovelNaoEncontrado() }),
-    )
-    imovelId: string,
   ): Promise<Interesse[]> {
-    return this.interesseService.listar(donoId, imovelId);
+    return this.interesseService.listar(donoId);
+  }
+
+  @Query(() => [QuantidadeDeCandidatos], {
+    description: 'Só os imóveis que têm ao menos um candidato',
+  })
+  candidatosPorImovel(
+    @ProprietarioLogado() { id: donoId }: Proprietario,
+  ): Promise<QuantidadeDeCandidatos[]> {
+    return this.interesseService.contarPorImovel(donoId);
   }
 
   @ResolveField(() => Boolean, {

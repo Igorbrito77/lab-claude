@@ -47,12 +47,16 @@
             </p>
             @let ocupado = processando() !== null;
             <div class="acoes">
-              <a
-                class="botao largo"
-                [routerLink]="['/meus-imoveis', imovel.id, 'candidatos']"
-                queryParamsHandling="preserve"
-              >
+              <a class="botao largo" routerLink="/candidatos" [queryParams]="{ imovel: imovel.id }">
                 Candidatos
+                @if (quantidades().get(imovel.id); as quantidade) {
+                  ({{ quantidade.total }})
+                  @if (quantidade.novos) {
+                    <span class="etiqueta nova"
+                      >{{ quantidade.novos }} {{ quantidade.novos === 1 ? 'novo' : 'novos' }}</span
+                    >
+                  }
+                }
               </a>
               @if (!imovel.ativo) {
                 <button

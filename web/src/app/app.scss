@@ -85,7 +85,7 @@ nav {
 
   // O nome pode ter 120 caracteres: ocupa o que sobra da linha, sem empurrar as ações para baixo.
   .nome {
-    max-width: clamp(5rem, 100vw - 43rem, 12rem);
+    max-width: min(100vw - 50rem, 12rem);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -106,6 +106,21 @@ nav {
     position: sticky;
     z-index: 10;
     top: 0;
+  }
+}
+
+// Com três páginas no menu, o nome de quem está logado não cabe na linha. Fica só a inicial.
+@media (max-width: 59.99rem) {
+  header {
+    column-gap: 1rem;
+  }
+
+  nav {
+    gap: 1.25rem;
+  }
+
+  .pessoa .nome {
+    @include so-leitor;
   }
 }
 
@@ -133,17 +148,17 @@ nav {
       display: none;
     }
   }
-
-  // Fica só a inicial, que leva ao perfil.
-  .pessoa .nome {
-    @include so-leitor;
-  }
 }
 
 // Abaixo disto, o nome do sistema e as ações não cabem na mesma linha.
 @media (max-width: 29.99rem) {
   .marca .nome {
     @include so-leitor;
+  }
+
+  nav {
+    gap: 1rem;
+    font-size: 0.875rem;
   }
 }
 
