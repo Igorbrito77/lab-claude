@@ -1,0 +1,62 @@
+<h1>Meu perfil</h1>
+
+@if (contaCriada) {
+  <div class="conta-criada">
+    <p role="status">
+      <strong>Conta criada.</strong> Complete seu perfil ou já anuncie seu primeiro imóvel.
+    </p>
+    <a class="botao" routerLink="/meus-imoveis/novo">Cadastrar imóvel</a>
+  </div>
+}
+
+@if (perfil.isLoading()) {
+  <p>Carregando seu perfil...</p>
+} @else if (perfil.error()) {
+  <p role="alert" class="erro">Não foi possível carregar seu perfil.</p>
+  <button type="button" class="botao" (click)="perfil.reload()">Tentar de novo</button>
+} @else {
+  <p class="aviso">
+    Nome, foto, telefone e apresentação ficam visíveis para qualquer pessoa, na tela dos seus
+    imóveis. O e-mail só você vê.
+  </p>
+  <form [formRoot]="formulario">
+    <app-foto-do-perfil
+      [formField]="formulario.foto"
+      [nome]="formulario.nome().value()"
+      [(recusa)]="recusaDaFoto"
+    />
+    <app-campo rotulo="Nome" [campo]="formulario.nome">
+      <input [formField]="formulario.nome" autocomplete="name" />
+    </app-campo>
+    <app-campo rotulo="E-mail" [campo]="formulario.email">
+      <input [formField]="formulario.email" type="email" />
+      <small>É o seu login e não pode ser alterado.</small>
+    </app-campo>
+    <app-campo rotulo="Telefone" [campo]="formulario.telefone">
+      <input
+        [formField]="formulario.telefone"
+        type="tel"
+        autocomplete="tel-national"
+        placeholder="(31) 99999-0000"
+      />
+    </app-campo>
+    <app-campo rotulo="Apresentação" [campo]="formulario.apresentacao">
+      <textarea
+        [formField]="formulario.apresentacao"
+        rows="5"
+        placeholder="Conte quem você é e como cuida dos seus imóveis"
+      ></textarea>
+    </app-campo>
+
+    <div class="rodape">
+      @if (erro()) {
+        <p role="alert" class="erro">{{ erro() }}</p>
+      }
+      <p role="status" class="mensagem">{{ salvo() ? 'Perfil salvo.' : '' }}</p>
+      <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
+        {{ formulario().submitting() ? 'Salvando...' : 'Salvar' }}
+      </button>
+      <a class="botao" routerLink="/meus-imoveis">Cancelar</a>
+    </div>
+  </form>
+}

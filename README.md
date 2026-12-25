@@ -38,6 +38,10 @@ Quem procura imóvel não precisa de login. O proprietário de exemplo, Pancho, 
 `pancho@example.com` e a `SENHA_PANCHO` do seu `.env`. Ela vale na primeira vez que a API sobe; trocar a
 variável depois não muda a senha dele.
 
+Para anunciar como outro proprietário, crie uma conta em "Cadastre-se", no cabeçalho. O sistema não envia e-mail,
+então o endereço não é confirmado e não há como recuperar nem trocar a senha: quem a esquecer precisa criar outra
+conta, com outro e-mail.
+
 As fotos enviadas ficam em `api/arquivos/fotos/`, fora do git. Se apagar o banco, apague essa pasta também: sem
 o banco, os arquivos não têm mais uso. Os créditos das fotos de exemplo estão em
 [api/exemplos/CREDITOS.md](api/exemplos/CREDITOS.md).
@@ -69,7 +73,8 @@ O fluxo é spec, plano, execução, verificação e colheita.
 3. Notificações do proprietário, a cada novo interesse
 4. Localização dos imóveis, com endereço pelo CEP e mapa
 5. Filtros nas listagens, por lugar, tipo, quartos e preço
-6. Cadastro de inquilinos
-7. Contrato de aluguel, com bloqueio de períodos sobrepostos
-8. Geração das cobranças mensais
-9. Pagamento e atraso
+6. Cadastro de proprietários, com perfil e apresentação na tela do imóvel
+7. Cadastro de inquilinos
+8. Contrato de aluguel, com bloqueio de períodos sobrepostos
+9. Geração das cobranças mensais
+10. Pagamento e atraso

@@ -458,7 +458,9 @@ describe('Imóvel (e2e)', () => {
       data!.__schema.mutationType.fields.map(({ name }) => name).sort(),
     ).toEqual([
       'cadastrarImovel',
+      'cadastrarProprietario',
       'editarImovel',
+      'editarPerfil',
       'entrar',
       'inativarImovel',
       'marcarNotificacoesComoLidas',

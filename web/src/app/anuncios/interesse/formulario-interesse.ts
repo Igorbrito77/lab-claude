@@ -1,21 +1,12 @@
 import { afterNextRender, Component, ElementRef, inject, input, signal } from '@angular/core';
-import {
-  FieldTree,
-  form,
-  FormField,
-  FormRoot,
-  maxLength,
-  required,
-  TreeValidationResult,
-  validate,
-} from '@angular/forms/signals';
+import { form, FormField, FormRoot, TreeValidationResult } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { Campo } from '../../comum/campo';
 import { lerErro } from '../../comum/erro-api';
+import { email, errosDaApi, telefone, textoAte, textoObrigatorio } from '../../comum/regras';
 import { AnunciosService } from '../anuncios.service';
 import { InteressesEnviados } from '../interesses-enviados';
 
-const OBRIGATORIO = { message: 'Campo obrigatório' };
 const VAZIO = { nome: '', telefone: '', email: '', mensagem: '' };
 
 /** Dados que o visitante deixa para o proprietário entrar em contato. */
@@ -38,25 +29,11 @@ export class FormularioInteresse {
   protected readonly formulario = form(
     this.dados,
     (interesse) => {
-      for (const campo of [interesse.nome, interesse.telefone, interesse.email]) {
-        required(campo, OBRIGATORIO);
-        validate(campo, ({ value }) =>
-          value() && !value().trim() ? { kind: 'vazio', ...OBRIGATORIO } : undefined,
-        );
-      }
-      maxLength(interesse.nome, 120, { message: 'Use até 120 caracteres' });
-      maxLength(interesse.email, 254, { message: 'Use até 254 caracteres' });
-      maxLength(interesse.mensagem, 1000, { message: 'Use até 1000 caracteres' });
-      validate(interesse.telefone, ({ value }) =>
-        !value().trim() || /^\d{10,11}$/.test(value().replace(/[\s()-]/g, ''))
-          ? undefined
-          : { kind: 'formato', message: 'Informe o telefone com DDD, como (31) 99999-0000' },
-      );
-      validate(interesse.email, ({ value }) =>
-        !value().trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value().trim())
-          ? undefined
-          : { kind: 'formato', message: 'Informe um e-mail válido' },
-      );
+      textoObrigatorio(interesse.nome, 120);
+      textoObrigatorio(interesse.telefone);
+      telefone(interesse.telefone);
+      email(interesse.email);
+      textoAte(interesse.mensagem, 1000);
     },
     {
       submission: {
@@ -89,13 +66,7 @@ export class FormularioInteresse {
       // Enviado antes, por outro navegador. O formulário fica aberto para corrigir o e-mail, se for o caso.
       if (codigo === 'INTERESSE_REPETIDO') this.enviados.incluir(this.imovelId());
       this.erro.set(motivo);
-      return campos
-        .filter(({ campo }) => campo in VAZIO)
-        .map(({ campo, mensagem: message }) => ({
-          kind: 'api',
-          message,
-          fieldTree: this.formulario[campo as keyof typeof VAZIO] as FieldTree<string>,
-        }));
+      return errosDaApi(campos, this.formulario, this.dados());
     }
     this.enviados.incluir(this.imovelId());
     this.enviado.set(true);

@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { GoogleMaps } from '../../comum/mapa/google-maps';
 import { GoogleMapsFalso, PAULISTA_1000, RESULTADOS } from '../../comum/mapa/google.exemplo';
-import { ANUNCIO_ABERTO as EXEMPLO, FOTO } from '../../imoveis/imovel.exemplo';
+import { ANUNCIO_ABERTO as EXEMPLO, FOTO, PROPRIETARIO } from '../../imoveis/imovel.exemplo';
 import { AnuncioAberto } from '../../imoveis/imovel.model';
 import { REGISTRAR_INTERESSE } from '../anuncios.mutation';
 import { ANUNCIO } from '../anuncios.query';
@@ -213,6 +213,70 @@ describe('DetalheAnuncio', () => {
       (elemento) => elemento.textContent!.trim() === 'Ver candidatos',
     );
     expect(link!.getAttribute('href')).toBe('/meus-imoveis/a1/candidatos');
+  });
+
+  describe('proprietário (spec 006)', () => {
+    const secao = () => tela().querySelector('app-secao-proprietario')!;
+    /** Cada informação da seção, na ordem em que aparece. */
+    const partes = () =>
+      [...secao().querySelectorAll('h2, h3, li, p')].map((elemento) =>
+        elemento.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('CA13: mostra o perfil completo no fim da tela', async () => {
+      await abrir({
+        proprietario: {
+          ...PROPRIETARIO,
+          nome: 'Rita Lima',
+          telefone: '31999990000',
+          apresentacao: 'Alugo há anos.',
+          foto: foto('rita'),
+          imoveisAtivos: 2,
+        },
+      });
+
+      expect(partes()).toEqual([
+        'Proprietário',
+        'Rita Lima',
+        'Anuncia desde novembro de 2026',
+        '2 imóveis anunciados',
+        'Telefone: (31) 99999-0000',
+        'Alugo há anos.',
+      ]);
+      const retrato = secao().querySelector('img')!;
+      expect(retrato.getAttribute('src')).toBe('/fotos/rita');
+      expect(retrato.alt).toBe('Foto de Rita Lima');
+      expect(secao().nextElementSibling).toBeNull();
+    });
+
+    it('CA14: sem foto, telefone nem apresentação, mostra a inicial e omite o resto', async () => {
+      await abrir();
+
+      expect(secao().querySelector('img')).toBeNull();
+      expect(secao().querySelector('app-retrato')!.textContent!.trim()).toBe('P');
+      expect(partes()).toEqual([
+        'Proprietário',
+        'Pancho',
+        'Anuncia desde novembro de 2026',
+        '1 imóvel anunciado',
+      ]);
+    });
+
+    it('CA15: a apresentação mantém os parágrafos e mostra código como texto', async () => {
+      const apresentacao = 'Primeiro parágrafo.\n\nSegundo, com <b>oi</b>.';
+      await abrir({ proprietario: { ...PROPRIETARIO, apresentacao } });
+
+      const paragrafo = secao().querySelector<HTMLElement>('.apresentacao')!;
+      expect(paragrafo.textContent).toBe(apresentacao);
+      expect(paragrafo.children).toHaveLength(0);
+      expect(getComputedStyle(paragrafo).whiteSpace).toBe('pre-line');
+    });
+
+    it('RN14: o dono vê a mesma seção', async () => {
+      await abrir({ meu: true });
+
+      expect(partes()).toContain('Pancho');
+    });
   });
 
   describe('interesse', () => {

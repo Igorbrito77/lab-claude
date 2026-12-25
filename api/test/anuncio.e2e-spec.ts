@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { Interesse } from '../src/interesse/interesse.entity.js';
@@ -38,6 +39,16 @@ const RITA = {
   telefone: '(31) 99999-0000',
   email: 'rita@example.com',
 };
+
+interface TipoGraphql {
+  name: string | null;
+  ofType?: TipoGraphql | null;
+}
+
+/** Sem o "obrigatório" e o "lista" que embrulham o tipo. */
+function nomeDoTipo({ name, ofType }: TipoGraphql): string | null {
+  return ofType ? nomeDoTipo(ofType) : name;
+}
 
 describe('Anúncio e interesse (e2e)', () => {
   let app: INestApplication<App>;
@@ -170,6 +181,142 @@ describe('Anúncio e interesse (e2e)', () => {
           codigo: 'IMOVEL_INDISPONIVEL',
         });
       }
+    });
+  });
+
+  describe('proprietário do anúncio (spec 006)', () => {
+    const PROPRIETARIO = `query ($id: ID!) {
+      anuncio(id: $id) {
+        proprietario {
+          nome telefone apresentacao foto { id url } anunciaDesde imoveisAtivos
+        }
+      }
+    }`;
+    interface Recebido {
+      foto: { url: string } | null;
+      anunciaDesde: string;
+    }
+    const buscar = async (id: string) => {
+      const { data } = await enviar<{ anuncio: { proprietario: Recebido } }>(
+        app,
+        PROPRIETARIO,
+        { id },
+      );
+      return data!.anuncio.proprietario;
+    };
+    const cadastradoEm = (id: string, data: string) =>
+      banco.query('UPDATE imovel SET criado_em = $2 WHERE id = $1', [id, data]);
+
+    it('CA13: perfil completo, com o primeiro imóvel inativo contando só na data', async () => {
+      const antigo = await cadastrar(ana, '1');
+      await cadastradoEm(antigo, '2026-11-10T12:00:00Z');
+      await inativar(ana, antigo);
+      const aberto = await cadastrar(ana, '2');
+      await cadastradoEm(aberto, '2026-12-05T12:00:00Z');
+      await cadastradoEm(await cadastrar(ana, '3'), '2026-12-06T12:00:00Z');
+      await cadastrar(beto, '4');
+      const foto = await enviarFoto(app, ana.cookie);
+      await enviar(
+        app,
+        'mutation ($dados: DadosPerfilInput!) { editarPerfil(dados: $dados) { nome } }',
+        {
+          dados: {
+            nome: 'Ana',
+            telefone: '(31) 99999-0000',
+            apresentacao: 'Oi.\n\nAlugo há anos.',
+            foto,
+          },
+        },
+        ana.cookie,
+      );
+
+      const proprietario = await buscar(aberto);
+      expect(proprietario).toEqual({
+        nome: 'Ana',
+        telefone: '31999990000',
+        apresentacao: 'Oi.\n\nAlugo há anos.',
+        foto: { id: foto, url: `/fotos/${foto}` },
+        anunciaDesde: '2026-11-10T12:00:00.000Z',
+        imoveisAtivos: 2,
+      });
+      // O endereço da foto abre sem login.
+      await request(app.getHttpServer())
+        .get(proprietario.foto!.url)
+        .expect(200);
+    });
+
+    it('CA14: perfil só com o nome', async () => {
+      const id = await cadastrar(beto, '1');
+
+      expect(await buscar(id)).toEqual({
+        nome: 'Beto',
+        telefone: null,
+        apresentacao: null,
+        foto: null,
+        anunciaDesde: expect.any(String) as string,
+        imoveisAtivos: 1,
+      });
+    });
+
+    it('CA16: só estes dados são públicos, e o e-mail não é um deles', async () => {
+      // Conferidos um a um: acrescentar um campo aqui é decidir que qualquer pessoa pode vê-lo.
+      const { data } = await enviar<{
+        __type: { fields: { name: string }[] };
+      }>(app, '{ __type(name: "PerfilPublico") { fields { name } } }');
+      expect(data!.__type.fields.map(({ name }) => name).sort()).toEqual([
+        'anunciaDesde',
+        'apresentacao',
+        'foto',
+        'imoveisAtivos',
+        'nome',
+        'telefone',
+      ]);
+
+      const id = await cadastrar(ana, '1');
+      const resposta = await enviar(
+        app,
+        'query ($id: ID!) { anuncio(id: $id) { proprietario { email } } }',
+        { id },
+      );
+      expect(resposta.data).toBeUndefined();
+      expect(resposta.errors![0].message).toContain('Cannot query field');
+    });
+
+    it('CA16: quem só tem imóvel inativo fica fora do alcance', async () => {
+      const id = await cadastrar(ana, '1');
+      await inativar(ana, id);
+
+      const resposta = await enviar(app, PROPRIETARIO, { id });
+      expect(recusa(resposta)?.codigo).toBe('IMOVEL_INDISPONIVEL');
+      expect(resposta.data).toBeNull();
+    });
+
+    it('CA16: nenhuma outra consulta devolve o perfil de um proprietário', async () => {
+      const { data } = await enviar<{
+        __schema: {
+          types: {
+            name: string;
+            fields: { name: string; type: TipoGraphql }[] | null;
+          }[];
+        };
+      }>(
+        app,
+        `{ __schema { types { name fields { name type {
+          name ofType { name ofType { name ofType { name } } }
+        } } } } }`,
+      );
+      const queDevolvem = (tipo: string) =>
+        data!.__schema.types.flatMap(({ name, fields }) =>
+          (fields ?? [])
+            .filter(({ type }) => nomeDoTipo(type) === tipo)
+            .map((campo) => `${name}.${campo.name}`),
+        );
+
+      expect(queDevolvem('PerfilPublico')).toEqual(['Anuncio.proprietario']);
+      expect(queDevolvem('Perfil').sort()).toEqual([
+        'Mutation.editarPerfil',
+        'Query.meuPerfil',
+      ]);
     });
   });
 

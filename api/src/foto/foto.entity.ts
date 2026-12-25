@@ -14,10 +14,14 @@ import {
 import { Imovel } from '../imovel/imovel.entity.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 
-/** O arquivo fica em disco, com o id como nome. Aqui fica a que imóvel ele pertence e em que ordem. */
+/** O arquivo fica em disco, com o id como nome. Aqui fica onde ele é usado: em um imóvel ou no perfil. */
 @ObjectType()
 @Entity('foto')
 @Unique('UQ_foto_ordem', ['imovelId', 'ordem'])
+@Index('UQ_foto_perfil', ['proprietarioId'], {
+  unique: true,
+  where: '"de_perfil"',
+})
 @Check('CK_foto_ordem', '("imovel_id" IS NULL) = ("ordem" IS NULL)')
 export class Foto {
   @Field(() => ID)
@@ -51,6 +55,10 @@ export class Foto {
   /** A menor é a capa. */
   @Column({ type: 'integer', nullable: true })
   ordem!: number | null;
+
+  /** É a foto de perfil de quem a enviou. Cada proprietário tem no máximo uma. */
+  @Column({ name: 'de_perfil', type: 'boolean', default: false })
+  dePerfil!: boolean;
 
   @Column({ type: 'varchar', length: 10 })
   tipo!: string;

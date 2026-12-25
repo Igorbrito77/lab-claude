@@ -1,0 +1,56 @@
+@use '../../comum/so-leitor' as *;
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+
+  small {
+    color: var(--texto-suave);
+    font-weight: normal;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+#dica-da-foto {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.erro {
+  margin-top: 0.5rem;
+}
+
+// O campo do navegador fica escondido, e quem mostra o foco dele é o botão em volta.
+input {
+  @include so-leitor;
+}
+
+label {
+  position: relative;
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
+}

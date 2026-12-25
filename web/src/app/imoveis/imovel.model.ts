@@ -24,12 +24,25 @@ export interface Anuncio {
   fotos: Foto[];
 }
 
+/** Quem anuncia o imóvel, como qualquer pessoa vê. */
+export interface ProprietarioDoAnuncio {
+  nome: string;
+  /** DDD e número, só dígitos. */
+  telefone: string | null;
+  apresentacao: string | null;
+  foto: Foto | null;
+  /** Data e hora do cadastro do primeiro imóvel. */
+  anunciaDesde: string;
+  imoveisAtivos: number;
+}
+
 /** O anúncio na tela do imóvel. */
 export interface AnuncioAberto extends Anuncio {
   logradouro: string;
   numero: string;
   /** Se o imóvel é do proprietário logado. */
   meu: boolean;
+  proprietario: ProprietarioDoAnuncio;
 }
 
 /** O imóvel como só o dono vê, com o endereço completo. */

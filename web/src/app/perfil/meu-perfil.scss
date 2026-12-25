@@ -1,0 +1,55 @@
+.conta-criada,
+.aviso,
+form {
+  max-width: 48rem;
+}
+
+.conta-criada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  box-sizing: border-box;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: #fff;
+
+  p {
+    margin: 0;
+  }
+}
+
+.aviso {
+  margin: 0 0 1.5rem;
+  color: var(--texto-suave);
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+input[readonly] {
+  background: var(--apagado);
+}
+
+app-campo small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  p {
+    flex-basis: 100%;
+    margin: 0 0 0.5rem;
+  }
+}

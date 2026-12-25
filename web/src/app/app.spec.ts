@@ -36,6 +36,12 @@ describe('App', () => {
     await responder(null);
 
     await ate(() => expect(cabecalho()).toContain('Entrar'));
+    const acesso = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.acesso a')];
+    // CA01 da 006
+    expect(acesso.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Entrar', '/entrar'],
+      ['Cadastre-se', '/cadastro'],
+    ]);
     expect(sino()).toBeNull();
     expect(cabecalho()).toContain('Aluguel de imóveis');
     expect(cabecalho()).not.toContain('Meus imóveis');
@@ -61,7 +67,10 @@ describe('App', () => {
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     await responder({ id: 'p1', nome: 'Pancho' });
     await ate(() => expect(cabecalho()).toContain('Pancho'));
+    const pessoa = (fixture.nativeElement as HTMLElement).querySelector('header .pessoa')!;
+    expect(pessoa.getAttribute('href')).toBe('/meu-perfil');
     expect(cabecalho()).toContain('Meus imóveis');
+    expect(cabecalho()).not.toContain('Cadastre-se');
 
     (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
     api.expectOne(SAIR).flushData({ sair: true });

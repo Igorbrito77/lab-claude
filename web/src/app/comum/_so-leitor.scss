@@ -1,0 +1,11 @@
+/// Some da tela, mas não do leitor de tela nem do teclado.
+@mixin so-leitor {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

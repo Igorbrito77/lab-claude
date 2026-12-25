@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom } from 'rxjs';
-import { Credenciais, ENTRAR, SAIR } from './sessao.mutation';
+import { CADASTRAR, Credenciais, DadosCadastro, ENTRAR, SAIR } from './sessao.mutation';
 import { EU, Proprietario } from './sessao.query';
 
 /** O login em si é um cookie que a página não consegue ler. Aqui fica só quem está logado. */
@@ -30,10 +30,23 @@ export class SessaoService {
     await this.trocar(data!.entrar);
   }
 
+  /** Cria a conta. A API já devolve o login junto. */
+  async cadastrar(dados: DadosCadastro): Promise<void> {
+    const { data } = await firstValueFrom(
+      this.apollo.mutate({ mutation: CADASTRAR, variables: { dados } }),
+    );
+    await this.trocar(data!.cadastrarProprietario);
+  }
+
   async sair(): Promise<void> {
     await firstValueFrom(this.apollo.mutate({ mutation: SAIR }));
     await this.trocar(null);
     await this.router.navigateByUrl('/imoveis');
+  }
+
+  /** O proprietário mudou o próprio nome. */
+  renomear(nome: string): void {
+    this.atual.update((atual) => atual && { ...atual, nome });
   }
 
   /** A API avisou que o login não vale mais. */

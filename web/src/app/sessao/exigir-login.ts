@@ -8,3 +8,10 @@ export const exigirLogin: CanActivateFn = async () => {
   const router = inject(Router);
   return (await sessao.carregar()) ? true : router.createUrlTree(['/entrar']);
 };
+
+/** Para telas que não fazem sentido com login, como o cadastro. */
+export const soVisitante: CanActivateFn = async () => {
+  const sessao = inject(SessaoService);
+  const router = inject(Router);
+  return (await sessao.carregar()) ? router.createUrlTree(['/meus-imoveis']) : true;
+};

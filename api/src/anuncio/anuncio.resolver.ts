@@ -12,6 +12,8 @@ import { FiltrosImovelInput } from '../imovel/dto/filtros-imovel.input.js';
 import type { Imovel } from '../imovel/imovel.entity.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
 import { Municipio } from '../imovel/municipio.model.js';
+import { PerfilPublico } from '../proprietario/perfil-publico.model.js';
+import { ProprietarioService } from '../proprietario/proprietario.service.js';
 import { lerToken } from '../sessao/cookie.js';
 import type { ContextoGraphql } from '../sessao/requisicao.js';
 import { Publico } from '../sessao/sessao.guard.js';
@@ -28,6 +30,7 @@ const idDeAnuncio = new ParseUUIDPipe({
 export class AnuncioResolver {
   constructor(
     private readonly anuncioService: AnuncioService,
+    private readonly proprietarioService: ProprietarioService,
     private readonly sessaoService: SessaoService,
   ) {}
 
@@ -62,5 +65,14 @@ export class AnuncioResolver {
   ): Promise<boolean> {
     const logado = await this.sessaoService.identificar(lerToken(req));
     return logado?.id === proprietarioId;
+  }
+  @ResolveField(() => PerfilPublico, {
+    description:
+      'Uma consulta por anúncio: peça na tela do imóvel, não na lista',
+  })
+  proprietario(
+    @Parent() { proprietarioId }: Pick<Imovel, 'proprietarioId'>,
+  ): Promise<PerfilPublico> {
+    return this.proprietarioService.buscarPerfilPublico(proprietarioId);
   }
 }

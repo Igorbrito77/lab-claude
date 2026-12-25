@@ -8,6 +8,9 @@ Status: aprovada
 >
 > Alterada em parte pela [spec 005](../005-filtros-imoveis/spec.md): as duas listagens ganham filtros (RN16 e
 > RN21), que aqui estavam fora do escopo.
+>
+> Alterada em parte pela [spec 006](../006-cadastro-proprietario/spec.md): qualquer pessoa cria a própria conta
+> (P1), o perfil também exige login (RN04) e a tela do imóvel mostra quem é o proprietário (RN18).
 
 ## Motivação
 Hoje qualquer pessoa que abre a aplicação pode cadastrar e alterar imóveis, e quem quer alugar não tem o que

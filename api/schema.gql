@@ -20,6 +20,9 @@ type Anuncio {
   """Se o imóvel é do proprietário logado. Sem login, é falso"""
   meu: Boolean!
   numero: String!
+
+  """Uma consulta por anúncio: peça na tela do imóvel, não na lista"""
+  proprietario: PerfilPublico!
   quartos: Int
   tipo: TipoImovel!
   uf: String!
@@ -48,6 +51,17 @@ type Candidato {
 input CredenciaisInput {
   email: String!
   senha: String!
+}
+
+input DadosCadastroInput {
+  email: String!
+  nome: String!
+
+  """De 8 a 200 caracteres"""
+  senha: String!
+
+  """DDD e número, com ou sem parênteses, espaço e hífen"""
+  telefone: String
 }
 
 input DadosImovelInput {
@@ -86,6 +100,17 @@ input DadosInteresseInput {
 
   """DDD e número, com ou sem parênteses, espaço e hífen"""
   telefone: String!
+}
+
+input DadosPerfilInput {
+  apresentacao: String
+
+  """Envie o arquivo antes, em POST /fotos"""
+  foto: ID
+  nome: String!
+
+  """DDD e número, com ou sem parênteses, espaço e hífen"""
+  telefone: String
 }
 
 """
@@ -162,8 +187,14 @@ type Municipio {
 type Mutation {
   cadastrarImovel(dados: DadosImovelInput!): Imovel!
 
+  """Cria a conta e já entra: grava o cookie de sessão"""
+  cadastrarProprietario(dados: DadosCadastroInput!): Proprietario!
+
   """Substitui todos os dados: campo opcional não enviado fica vazio"""
   editarImovel(dados: DadosImovelInput!, id: ID!): Imovel!
+
+  """Substitui todos os dados: campo opcional não enviado fica vazio"""
+  editarPerfil(dados: DadosPerfilInput!): Perfil!
 
   """Grava o cookie de sessão, válido por 8 horas"""
   entrar(dados: CredenciaisInput!): Proprietario!
@@ -192,6 +223,30 @@ type Notificacao {
   tipo: TipoImovel!
 }
 
+"""Dados do proprietário logado, como só ele vê"""
+type Perfil {
+  apresentacao: String
+  email: String!
+  foto: Foto
+  nome: String!
+
+  """DDD e número, só dígitos"""
+  telefone: String
+}
+
+"""Quem anuncia o imóvel, como o visitante vê"""
+type PerfilPublico {
+  """Cadastro do primeiro imóvel, mesmo que hoje esteja inativo"""
+  anunciaDesde: DateTime!
+  apresentacao: String
+  foto: Foto
+  imoveisAtivos: Int!
+  nome: String!
+
+  """DDD e número, só dígitos"""
+  telefone: String
+}
+
 type Proprietario {
   id: ID!
   nome: String!
@@ -209,6 +264,7 @@ type Query {
   """Proprietário logado, ou nulo se não houver login em vigor"""
   eu: Proprietario
   meuImovel(id: ID!): Imovel!
+  meuPerfil: Perfil!
 
   """Do cadastro mais recente ao antigo"""
   meusImoveis(filtros: FiltrosImovelInput, situacao: SituacaoImovel! = ATIVO): [Imovel!]!

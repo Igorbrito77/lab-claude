@@ -1,13 +1,7 @@
 import { Signal } from '@angular/core';
-import {
-  disabled,
-  FieldValidator,
-  maxLength,
-  required,
-  schema,
-  validate,
-} from '@angular/forms/signals';
+import { disabled, FieldValidator, required, schema, validate } from '@angular/forms/signals';
 import { escreverDecimal, formatarCep, lerDecimal } from '../../comum/formato';
+import { formato, OBRIGATORIO, textoAte, textoObrigatorio } from '../../comum/regras';
 import { DadosImovel, Imovel, TipoImovel } from '../imovel.model';
 import { FotoEscolhida, fotoGravada, MAXIMO_DE_FOTOS } from './fotos/foto-escolhida';
 
@@ -71,8 +65,6 @@ export function paraDados(formulario: DadosFormulario): DadosImovel {
   };
 }
 
-const OBRIGATORIO = { message: 'Campo obrigatório' };
-
 /** Cidades da UF escolhida. `falhou` libera o texto livre, para o IBGE fora do ar não impedir o cadastro. */
 export type ListaDeCidades = readonly string[] | 'carregando' | 'falhou';
 
@@ -97,12 +89,10 @@ export const regrasDoFormulario = ({ cidades, original }: ContextoDasRegras) =>
       [imovel.cidade, 80],
     ] as const;
     for (const [campo, maximo] of textos) {
-      required(campo, OBRIGATORIO);
-      validate(campo, naoSoEspacos);
-      maxLength(campo, maximo, { message: `Use até ${maximo} caracteres` });
+      textoObrigatorio(campo, maximo);
     }
-    maxLength(imovel.complemento, 60, { message: 'Use até 60 caracteres' });
-    maxLength(imovel.descricao, 1000, { message: 'Use até 1000 caracteres' });
+    textoAte(imovel.complemento, 60);
+    textoAte(imovel.descricao, 1000);
 
     validate(imovel.cep, formato(/^\d{5}-?\d{3}$/, 'Informe um CEP com 8 dígitos'));
     validate(imovel.quartos, formato(/^\d{1,9}$/, 'Informe um número inteiro, zero ou mais'));
@@ -139,17 +129,6 @@ export const regrasDoFormulario = ({ cidades, original }: ContextoDasRegras) =>
         : undefined;
     });
   });
-
-const naoSoEspacos: FieldValidator<string> = ({ value }) =>
-  value() && !value().trim() ? { kind: 'vazio', ...OBRIGATORIO } : undefined;
-
-/** Campo vazio passa: se ele for obrigatório, quem avisa é o `required`. */
-function formato(padrao: RegExp, message: string): FieldValidator<string> {
-  return ({ value }) => {
-    const texto = value().trim();
-    return texto && !padrao.test(texto) ? { kind: 'formato', message } : undefined;
-  };
-}
 
 function decimalPositivo(digitosInteiros: number): FieldValidator<string> {
   return ({ value }) => {

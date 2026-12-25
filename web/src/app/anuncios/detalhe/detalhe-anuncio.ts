@@ -9,12 +9,13 @@ import { ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
 import { AnunciosService } from '../anuncios.service';
 import { Galeria } from '../galeria/galeria';
 import { FormularioInteresse } from '../interesse/formulario-interesse';
+import { SecaoProprietario } from '../proprietario/secao-proprietario';
 import { InteressesEnviados } from '../interesses-enviados';
 
 /** Tela pública de um imóvel. */
 @Component({
   selector: 'app-detalhe-anuncio',
-  imports: [FormularioInteresse, Galeria, Mapa, RouterLink],
+  imports: [FormularioInteresse, Galeria, Mapa, RouterLink, SecaoProprietario],
   templateUrl: './detalhe-anuncio.html',
   styleUrl: './detalhe-anuncio.scss',
 })

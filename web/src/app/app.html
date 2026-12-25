@@ -4,7 +4,7 @@
       <path d="M4 11.5 12 5l8 6.5" />
       <path d="M6.5 10v9h11v-9M10 19v-5h4v5" />
     </svg>
-    Aluguel de imóveis
+    <span class="nome">Aluguel de imóveis</span>
   </a>
   <nav aria-label="Principal">
     <a routerLink="/imoveis" routerLinkActive="atual" ariaCurrentWhenActive="page">Imóveis</a>
@@ -16,14 +16,15 @@
   </nav>
   <div class="acesso">
     @if (sessao.proprietario(); as proprietario) {
-      <span class="pessoa">
-        <span class="inicial" aria-hidden="true">{{ proprietario.nome.charAt(0) }}</span>
+      <a class="pessoa" routerLink="/meu-perfil" routerLinkActive="atual" title="Meu perfil">
+        <app-retrato [nome]="proprietario.nome" />
         <span class="nome">{{ proprietario.nome }}</span>
-      </span>
+      </a>
       <button type="button" class="botao" (click)="sessao.sair()">Sair</button>
       <app-botao-notificacoes />
     } @else if (sessao.proprietario() === null) {
       <a class="botao" routerLink="/entrar">Entrar</a>
+      <a class="botao" routerLink="/cadastro">Cadastre-se</a>
     }
   </div>
 </header>

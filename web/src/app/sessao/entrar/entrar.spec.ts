@@ -67,6 +67,13 @@ describe('Entrar', () => {
     expect(tela().querySelector('button')!.disabled).toBe(false);
   });
 
+  it('CA01 da 006: leva ao cadastro quem ainda não tem conta', () => {
+    const caminho = [...tela().querySelectorAll('a')].find(
+      (link) => link.textContent === 'Cadastre-se',
+    );
+    expect(caminho!.getAttribute('href')).toBe('/cadastro');
+  });
+
   it('não envia sem e-mail e senha', () => {
     entrar('', '');
 
