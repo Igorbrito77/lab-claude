@@ -1,10 +1,16 @@
 <div class="capa">
-  <p>Crie sua conta e<br />anuncie seus imóveis</p>
+  <p>Crie sua conta para<br />anunciar e conversar</p>
 </div>
 
 <div class="painel">
   <form [formRoot]="formulario">
     <h1>Cadastro</h1>
+    @if (voltar()) {
+      <p class="ajuda">
+        Para conversar sobre um imóvel, é preciso ter uma conta. Depois de criá-la, você volta à
+        conversa, em que a outra pessoa só vê seu nome e sua foto.
+      </p>
+    }
     <p class="ajuda">
       Nome e telefone ficam visíveis para qualquer pessoa, na tela dos seus imóveis. O e-mail não
       fica.
@@ -22,7 +28,13 @@
     </app-campo>
     @if (jaTemConta()) {
       <p role="alert" class="erro">
-        Se essa conta é sua, <a routerLink="/entrar">entre com ela</a>.
+        Se essa conta é sua,
+        <a
+          routerLink="/entrar"
+          [queryParams]="{ voltar: voltar() }"
+          [replaceUrl]="voltar() !== null"
+          >entre com ela</a
+        >.
       </p>
     }
     <app-campo rotulo="Telefone" [campo]="formulario.telefone">
@@ -55,9 +67,14 @@
     <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
       {{ formulario().submitting() ? 'Criando conta...' : 'Criar conta' }}
     </button>
-    <p class="ajuda">Já tem conta? <a routerLink="/entrar">Entre</a>.</p>
     <p class="ajuda">
-      A conta é só para quem anuncia imóveis. Para alugar, não é preciso ter uma:
+      Já tem conta?
+      <a routerLink="/entrar" [queryParams]="{ voltar: voltar() }" [replaceUrl]="voltar() !== null"
+        >Entre</a
+      >.
+    </p>
+    <p class="ajuda">
+      Para ver os imóveis e pedir para alugar, não é preciso ter conta:
       <a routerLink="/imoveis">veja os imóveis</a>.
     </p>
   </form>

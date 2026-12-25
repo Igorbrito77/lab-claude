@@ -50,3 +50,16 @@ Exemplo vivo de tela: `web/src/app/anuncios/detalhe/`.
    (`web/src/app/app.routes.spec.ts`).
 9. O jsdom não tem `scrollIntoView`: teste de tela que usa `levarAte` define
    `Element.prototype.scrollIntoView = vi.fn()` (`web/src/app/anuncios/lista/lista-anuncios.spec.ts`).
+10. Tela que se atualiza sozinha usa `aCada` (`web/src/app/comum/a-cada.ts`) com `exhaustMap`, `timeout`,
+    `EM_SEGUNDO_PLANO` e `queryDeduplication: false`, e ignora a falha (`web/src/app/conversas/lista/`). Número
+    novo no cabeçalho entra no pedido único do `ContagensService` (`web/src/app/contagens/`).
+11. Um total não serve de aviso para recarregar uma lista: ele não muda se um item for lido e outro chegar, nem se
+    a pessoa gravar por outro aparelho. Busque a própria lista no intervalo
+    (`web/src/app/conversas/lista/lista-conversas.ts`).
+12. Em tela com texto digitado, consulta secundária leva `EM_SEGUNDO_PLANO`, mesmo pedida pela pessoa: sem ele,
+    a sessão vencida leva ao login e apaga o texto (`listarAnteriores`, em
+    `web/src/app/conversas/conversas.service.ts`).
+13. Voltar a uma tela depois do login usa o parâmetro `voltar`, conferido contra a lista fixa de
+    `web/src/app/sessao/voltar.ts`. Endereço novo entra nessa lista; nunca siga o que veio sem conferir.
+14. Limite de texto que precisa bater com o da API conta com `[...texto].length`: `.length` conta um emoji como
+    dois, como ainda faz o `maxLength` de `comum/regras.ts` (`web/src/app/conversas/escrever/escrever.ts`).

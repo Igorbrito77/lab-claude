@@ -1,0 +1,17 @@
+<p><a [routerLink]="['/imoveis', id()]">Voltar para o imóvel</a></p>
+
+<div #corpo class="corpo" tabindex="-1">
+  @if (indisponivel()) {
+    <h1>Imóvel indisponível</h1>
+    <p role="alert">Este imóvel não está mais disponível para aluguel.</p>
+  } @else if (consulta.error() && !consulta.isLoading()) {
+    <p role="alert" class="erro">Não foi possível carregar a conversa.</p>
+    <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
+  } @else if (assunto(); as assunto) {
+    <app-assunto-da-conversa [assunto]="assunto" />
+    <p class="vazio comeco">Envie a primeira mensagem para começar a conversa sobre este imóvel.</p>
+    <app-escrever [para]="assunto.outro.nome" [enviar]="enviar" [focar]="true" />
+  } @else {
+    <p>Carregando conversa...</p>
+  }
+</div>

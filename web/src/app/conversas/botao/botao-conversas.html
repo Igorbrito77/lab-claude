@@ -1,0 +1,14 @@
+<a
+  class="botao"
+  routerLink="/conversas"
+  routerLinkActive="atual"
+  ariaCurrentWhenActive="page"
+  [attr.aria-label]="rotulo()"
+  [title]="rotulo()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+    <path d="M8 11h.01M12 11h.01M16 11h.01" />
+  </svg>
+  <app-contador [quantas]="naoLidas()" />
+</a>

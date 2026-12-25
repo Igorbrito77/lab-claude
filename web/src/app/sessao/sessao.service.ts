@@ -5,6 +5,7 @@ import { Apollo } from 'apollo-angular';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { CADASTRAR, Credenciais, DadosCadastro, ENTRAR, SAIR } from './sessao.mutation';
 import { EU, Proprietario } from './sessao.query';
+import { loginPedidoEm } from './voltar';
 
 /** Tempo até perguntar de novo, quando a API não responde. */
 const INTERVALO_EM_MS = 5000;
@@ -69,7 +70,10 @@ export class SessaoService {
   /** A API avisou que o login não vale mais. */
   async encerrada(irParaLogin = true): Promise<void> {
     await this.trocar(null);
-    if (irParaLogin) await this.router.navigateByUrl('/entrar');
+    const { url } = this.router;
+    // Já no login, por outro pedido recusado: ir de novo apagaria para onde a pessoa vai voltar.
+    if (!irParaLogin || url.startsWith('/entrar')) return;
+    await this.router.navigateByUrl(loginPedidoEm(url));
   }
 
   private async consultar(): Promise<void> {

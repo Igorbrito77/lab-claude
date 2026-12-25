@@ -453,7 +453,7 @@ describe('Imóvel (e2e)', () => {
     }>(app, '{ __schema { mutationType { fields { name } } } }');
 
     // Mutation nova entra aqui de propósito: é a hora de conferir que ela não apaga imóvel (RN13)
-    // nem interesse (RN27 da spec 002).
+    // nem interesse (RN27 da spec 002), e que não altera nem apaga conversa ou mensagem (RN14 da 009).
     expect(
       data!.__schema.mutationType.fields.map(({ name }) => name).sort(),
     ).toEqual([
@@ -462,7 +462,10 @@ describe('Imóvel (e2e)', () => {
       'editarImovel',
       'editarPerfil',
       'entrar',
+      'enviarMensagem',
       'inativarImovel',
+      'iniciarConversa',
+      'marcarConversaComoLida',
       'marcarNotificacoesComoLidas',
       'reativarImovel',
       'registrarInteresse',

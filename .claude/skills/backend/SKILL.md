@@ -66,3 +66,12 @@ Leia [escala.md](escala.md) antes de criar ou alterar listagem, filtro, contagem
 8. Busca que ignora acentos usa `normalizadoNoBanco` (`api/src/comum/texto.ts`) dos dois lados, na coluna e no
    parâmetro: `\p{M}` e `\s` do JavaScript não têm o mesmo alcance no Postgres, e normalizar um lado na API
    esconderia nomes. Ao mudar, teste escrita não latina e espaço U+00A0 (`api/test/texto.e2e-spec.ts`).
+9. `now()` e `@CreateDateColumn` dão a hora do início da transação: ao perguntar "o que veio depois" por data,
+   perde-se o registro de uma que começou antes e terminou depois. Numere dentro do registro pai, com a linha
+   dele travada (`gravar`, em `api/src/conversa/conversa.service.ts`).
+10. Para pôr gravações em fila travando uma linha que outras tabelas referenciam (conta, conversa), use
+    `for_no_key_update`: `pessimistic_write` também barra quem grava uma referência a ela e causou deadlock.
+    Trave sempre na mesma ordem (`reservarEnvio`, em `api/src/conversa/conversa.service.ts`).
+11. O `MaxLength` do class-validator não conta o caractere invisível de alguns emojis (U+FE0F), que o
+    `varchar(n)` conta: passa na validação e falha ao gravar. Texto que vai para o banco usa `TextoObrigatorio`
+    ou `TextoOpcional` (`api/src/comum/campos.ts`).

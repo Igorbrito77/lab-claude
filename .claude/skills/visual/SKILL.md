@@ -57,6 +57,8 @@ Procure aqui antes de criar outra.
 | `app-paginacao` | Controles de página, abaixo da lista. Só avisa a escolhida: quem guarda e consulta é a tela |
 | `levarAte` (`comum/levar-ate.ts`) | Ao mudar de página, leva tela e foco ao texto do `.resumo`, com `tabindex="-1"` |
 | `descreverPosicao` (`comum/paginacao/pagina.ts`) | " · página 2 de 3" depois da quantidade |
+| `botao-de-icone` (`comum/_botao-de-icone.scss`) | Mixin do botão redondo do cabeçalho, só com ícone |
+| `app-contador` | Quantidade em vermelho no canto desse botão, "99+" acima de 99. Repita o número no `aria-label` |
 
 ## Medidas
 - Conteúdo com no máximo `70rem`, que o `<main>` já garante. Formulário e texto corrido, `48rem`.

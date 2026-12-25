@@ -5,6 +5,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AnuncioModule } from './anuncio/anuncio.module.js';
 import { criarValidacao } from './comum/validacao.js';
+import { ConversaModule } from './conversa/conversa.module.js';
 import { opcoesDoBanco } from './database/opcoes.js';
 import { ExemplosModule } from './exemplos/exemplos.module.js';
 import { ImovelModule } from './imovel/imovel.module.js';
@@ -39,6 +40,7 @@ import { SessaoModule } from './sessao/sessao.module.js';
     AnuncioModule,
     InteresseModule,
     NotificacaoModule,
+    ConversaModule,
     ExemplosModule,
   ],
   providers: [

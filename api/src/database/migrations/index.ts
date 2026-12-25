@@ -6,6 +6,7 @@ import { CriaInteresse1798133131580 } from './1798133131580-CriaInteresse.js';
 import { ImpedeInteresseRepetido1798135782263 } from './1798135782263-ImpedeInteresseRepetido.js';
 import { MarcaInteresseLido1798137712587 } from './1798137712587-MarcaInteresseLido.js';
 import { AcrescentaPerfilDoProprietario1798211000119 } from './1798211000119-AcrescentaPerfilDoProprietario.js';
+import { CriaConversa1798233900840 } from './1798233900840-CriaConversa.js';
 
 /** Toda migration gerada precisa ser registrada aqui, em ordem cronológica. */
 export const migrations: (new () => MigrationInterface)[] = [
@@ -16,4 +17,5 @@ export const migrations: (new () => MigrationInterface)[] = [
   ImpedeInteresseRepetido1798135782263,
   MarcaInteresseLido1798137712587,
   AcrescentaPerfilDoProprietario1798211000119,
+  CriaConversa1798233900840,
 ];

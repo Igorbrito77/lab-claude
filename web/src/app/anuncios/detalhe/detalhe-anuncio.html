@@ -95,6 +95,11 @@
       } @else {
         <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
       }
+      @if (!imovel.meu) {
+        <a class="botao" [routerLink]="['/imoveis', imovel.id, 'conversa']">
+          Conversar com o proprietário
+        </a>
+      }
     </div>
   </div>
   <app-secao-proprietario [proprietario]="imovel.proprietario" />

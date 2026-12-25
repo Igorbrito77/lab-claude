@@ -1,0 +1,23 @@
+<p><a routerLink="/conversas">Voltar para as conversas</a></p>
+
+<div #corpo class="corpo" tabindex="-1">
+  @if (naoEncontrada()) {
+    <h1>Conversa não encontrada</h1>
+    <p role="alert">Ela não existe ou é de outras pessoas.</p>
+  } @else if (consulta.isLoading()) {
+    <p>Carregando conversa...</p>
+  } @else if (consulta.error()) {
+    <p role="alert" class="erro">Não foi possível carregar a conversa.</p>
+    <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
+  } @else if (consulta.value(); as conversa) {
+    <app-assunto-da-conversa [assunto]="conversa" />
+    <app-historico
+      [mensagens]="mensagens()"
+      [outro]="conversa.outro.nome"
+      [buscandoAnteriores]="anteriores() === 'buscando'"
+      [falhaNasAnteriores]="anteriores() === 'falharam'"
+      (verAnteriores)="verAnteriores()"
+    />
+    <app-escrever [para]="conversa.outro.nome" [enviar]="enviar" [focar]="iniciada" />
+  }
+</div>
