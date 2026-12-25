@@ -25,6 +25,27 @@ https://docs.nestjs.com/llms.txt em vez de responder de memória.
 5. Teste e2e usa SEMPRE `DATABASE_URL_TEST`, nunca o banco de desenvolvimento.
 6. Segredo (senha, token, chave) NUNCA é commitado nem tem valor padrão no `docker-compose.yml`. Ele fica
    no `.env`, entra no compose como `${NOME:?mensagem}` e no `.env.example` com valor fictício.
+7. Valor que vem de fora NUNCA é concatenado em SQL: vai pelos operadores do TypeORM ou como parâmetro
+   (`:nome`, `$1`). Nome de coluna e direção de ordenação não aceitam parâmetro: escolha de uma lista fixa
+   no código. Juntar o `getQuery()` de uma subconsulta pode, desde que os parâmetros dela vão junto
+   (`api/src/notificacao/notificacao.service.ts`).
+8. Texto do usuário em `LIKE` ou `ILIKE` SEMPRE tem `\`, `%` e `_` escapados com `\`, inclusive no `ILike()`
+   do TypeORM, que evita injection mas não escapa curinga. Escape, não apague: apagar faz a busca não achar
+   o que a pessoa digitou. A primeira busca por texto cria a função em `api/src/comum/texto.ts`, com teste
+   para os três caracteres.
+9. Consulta ou gravação de dado privado do proprietário SEMPRE leva o `donoId` do login na própria condição,
+   ou na do registro pai conferido antes na mesma transação. Id que vem do cliente só restringe, nunca amplia,
+   e o de outro dono recebe a mesma resposta de um que não existe (`api/src/imovel/imovel.service.ts`).
+10. Listagem nova SEMPRE tem limite no banco e ordem com desempate por `id`. Lista recebida tem
+    `@ArrayMaxSize` e texto recebido tem tamanho máximo (`api/src/comum/campos.ts`).
+11. Campo de `@ResolveField` que consulta o banco NUNCA é pedido em uma lista sem carga em lote. Avise na
+    `description` do campo, como em `Anuncio.proprietario`.
+12. Dentro de uma transação, use só o `manager` dela: um repositório injetado pede outra conexão enquanto a
+    primeira está presa. Chamada de rede e hash de senha vêm antes. A conferência de dono que depende de trava
+    fica dentro (`api/src/interesse/interesse.service.ts`).
+
+## Escala
+Leia [escala.md](escala.md) antes de criar ou alterar listagem, filtro, contagem, operação em lote ou índice.
 
 ## Criar uma migration
 1. Crie ou altere a `*.entity.ts` e registre com `TypeOrmModule.forFeature([...])`.

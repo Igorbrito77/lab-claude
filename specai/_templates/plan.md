@@ -7,6 +7,7 @@ Spec: `specai/NNN-nome-curto/spec.md`
 - **Banco:** [tabelas, colunas, restrições e migration]
 - **API:** [queries, mutations e inputs]
 - **Front:** [telas e rotas]
+- **Volume e limites:** [o que cresce e até quanto, limite de cada listagem e de cada lista recebida, índice; ou "nada cresce"]
 - **Invariantes tocadas:** [números da skill `aluguel` e como o plano respeita cada uma]
 
 ## Fases
