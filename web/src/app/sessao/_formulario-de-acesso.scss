@@ -1,0 +1,52 @@
+/// Campos, botão e textos do login e do cadastro, na tela e na janela.
+@mixin formulario-de-acesso {
+  form,
+  .formulario {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 21rem;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    color: var(--principal);
+    font-size: 1.75rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  app-campo {
+    color: var(--texto-suave);
+  }
+
+  input {
+    padding: 0.75rem 0.9rem;
+    box-shadow: var(--sombra);
+    color: var(--texto);
+  }
+
+  .botao {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  p.erro {
+    margin: 0;
+  }
+
+  .ajuda {
+    text-wrap: balance;
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+}

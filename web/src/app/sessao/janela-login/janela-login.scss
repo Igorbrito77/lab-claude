@@ -1,0 +1,38 @@
+@use '../../comum/botao-de-icone' as *;
+@use '../formulario-de-acesso' as *;
+
+@include formulario-de-acesso;
+
+dialog {
+  box-sizing: border-box;
+  width: 25rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  // O espaço fica no conteúdo: clicar no próprio <dialog> é clicar no fundo.
+  padding: 0;
+  border: 0;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: var(--sombra-forte);
+  color: inherit;
+
+  &::backdrop {
+    background: var(--veu);
+  }
+}
+
+.formulario {
+  position: relative;
+  box-sizing: border-box;
+  max-width: none;
+  padding: 2rem;
+}
+
+.fechar {
+  @include botao-de-icone;
+
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  margin: 0;
+}

@@ -28,6 +28,7 @@ describe('Cadastro', () => {
     }).compileComponents();
     api = TestBed.inject(ApolloTestingController);
     navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    document.documentElement.scrollTop = 900;
     fixture = TestBed.createComponent(Cadastro);
     fixture.detectChanges();
   });
@@ -64,6 +65,10 @@ describe('Cadastro', () => {
     api
       .expectOne(CADASTRAR)
       .flush({ errors: [{ message, extensions: { originalError: { codigo, message, campos } } }] });
+
+  it('abre no topo, mesmo vindo do meio de uma tela comprida', () => {
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
 
   it('CA02: cria a conta, já entra e vai para "Meu perfil"', async () => {
     enviar({ Nome: ' Rita Lima ', 'E-mail': ' rita@example.com ' });

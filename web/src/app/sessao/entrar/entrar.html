@@ -3,35 +3,16 @@
 </div>
 
 <div class="painel">
-  <form [formRoot]="formulario">
+  <div class="formulario">
     <h1>Login</h1>
-    @if (voltar()) {
+    @if (paraConversar()) {
       <p class="ajuda">
         Para conversar, é preciso ter uma conta. Depois de entrar, você volta à conversa.
       </p>
+    } @else if (voltar()) {
+      <p class="ajuda">Depois de entrar, você volta ao imóvel.</p>
     }
-    <app-campo rotulo="E-mail" [campo]="formulario.email">
-      <input
-        [formField]="formulario.email"
-        type="email"
-        autocomplete="username"
-        placeholder="Digite seu e-mail"
-      />
-    </app-campo>
-    <app-campo rotulo="Senha" [campo]="formulario.senha">
-      <input
-        [formField]="formulario.senha"
-        type="password"
-        autocomplete="current-password"
-        placeholder="Digite sua senha"
-      />
-    </app-campo>
-    @if (erro()) {
-      <p role="alert" class="erro">{{ erro() }}</p>
-    }
-    <button type="submit" class="botao principal" [disabled]="formulario().submitting()">
-      {{ formulario().submitting() ? 'Entrando...' : 'Entrar' }}
-    </button>
+    <app-formulario-login [aoEntrar]="seguir" />
     <p class="ajuda">
       Ainda não tem conta?
       <a
@@ -45,5 +26,5 @@
       Para ver os imóveis e pedir para alugar, não é preciso ter conta:
       <a routerLink="/imoveis">veja os imóveis</a>.
     </p>
-  </form>
+  </div>
 </div>

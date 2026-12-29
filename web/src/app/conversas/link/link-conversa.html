@@ -1,6 +1,41 @@
-<a class="botao" [routerLink]="destino()" [attr.aria-label]="rotulo()" [title]="rotulo()">
+<ng-template #icone>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
     <path d="M8 11h.01M12 11h.01M16 11h.01" />
   </svg>
-</a>
+</ng-template>
+
+@if (bloqueio()) {
+  <span class="com-dica">
+    <button
+      type="button"
+      class="botao"
+      aria-disabled="true"
+      [attr.aria-label]="rotulo()"
+      [attr.aria-describedby]="idDaDica()"
+    >
+      <ng-container [ngTemplateOutlet]="icone" />
+    </button>
+    <span role="tooltip" [id]="idDaDica()">{{ bloqueio() }}</span>
+  </span>
+} @else if (sessao.proprietario() === null) {
+  <button
+    type="button"
+    class="botao"
+    aria-haspopup="dialog"
+    [attr.aria-label]="rotulo()"
+    [title]="rotulo()"
+    (click)="entrando.set(true)"
+  >
+    <ng-container [ngTemplateOutlet]="icone" />
+  </button>
+} @else {
+  <a class="botao" [routerLink]="destino()" [attr.aria-label]="rotulo()" [title]="rotulo()">
+    <ng-container [ngTemplateOutlet]="icone" />
+  </a>
+}
+
+<!-- Fora das condições acima, que mudam assim que a pessoa entra. -->
+@if (entrando()) {
+  <app-janela-login [conversa]="destino()" [aoEntrar]="conversar" (fechou)="entrando.set(false)" />
+}

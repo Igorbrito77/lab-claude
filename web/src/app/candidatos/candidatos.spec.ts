@@ -564,7 +564,7 @@ describe('Candidatos', () => {
     );
   });
 
-  it('só o candidato com conta tem o ícone de conversa, antes do WhatsApp', async () => {
+  it('todo candidato tem o ícone de conversa antes do WhatsApp, e só o com conta leva a ela', async () => {
     await abrirComLista([{ ...RITA, temConta: true }, RITA_NO_APARTAMENTO]);
     const [comConta, semConta] = cartoes();
 
@@ -572,7 +572,13 @@ describe('Candidatos', () => {
     expect(conversa.getAttribute('href')).toBe('/candidatos/rita-casa/conversa');
     expect(conversa.getAttribute('aria-label')).toBe('Conversar com Rita Lima');
     expect(whatsapp.textContent).toContain('WhatsApp');
-    expect(semConta.querySelector('app-link-conversa')).toBeNull();
+
+    const [bloqueado, whatsappSemConta] = semConta.querySelectorAll('.contatos :is(a, button)');
+    expect(bloqueado.tagName).toBe('BUTTON');
+    expect(bloqueado.getAttribute('aria-disabled')).toBe('true');
+    const motivo = semConta.querySelector(`#${bloqueado.getAttribute('aria-describedby')}`)!;
+    expect(motivo.textContent).toBe('Este candidato não tem conta');
+    expect(whatsappSemConta.textContent).toContain('WhatsApp');
   });
 
   describe('sem resultado', () => {

@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -13,9 +13,10 @@ import { Router, RouterLink } from '@angular/router';
 import { Campo } from '../../comum/campo';
 import { lerErro } from '../../comum/erro-api';
 import { email, errosDaApi, OBRIGATORIO, telefone, textoObrigatorio } from '../../comum/regras';
+import { abrirNoTopo } from '../abrir-no-topo';
 import { CONTA_CRIADA } from '../conta-criada';
 import { SessaoService } from '../sessao.service';
-import { lerVoltar } from '../voltar';
+import { eDeConversa, lerVoltar } from '../voltar';
 
 /** Conta nova, para anunciar ou para conversar. Quem termina já sai daqui logado. */
 @Component({
@@ -28,8 +29,9 @@ export class Cadastro {
   private readonly sessao = inject(SessaoService);
   private readonly router = inject(Router);
 
-  /** A conversa que pediu o login, vinda do endereço da página. */
+  /** A conversa que pediu o login, ou o imóvel de onde a pessoa saiu. Vem do endereço da página. */
   readonly voltar = input(null, { transform: lerVoltar });
+  protected readonly paraConversar = computed(() => eDeConversa(this.voltar()));
 
   protected readonly erro = signal('');
   /** O e-mail já tem conta, que pode ser da própria pessoa. */
@@ -65,6 +67,10 @@ export class Cadastro {
       },
     },
   );
+
+  constructor() {
+    abrirNoTopo();
+  }
 
   private async cadastrar(): Promise<TreeValidationResult> {
     this.erro.set('');

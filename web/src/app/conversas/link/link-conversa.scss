@@ -1,4 +1,12 @@
+@use '../../comum/dica' as *;
+
 :host {
+  display: inline-flex;
+}
+
+.com-dica {
+  @include com-dica;
+
   display: inline-flex;
 }
 

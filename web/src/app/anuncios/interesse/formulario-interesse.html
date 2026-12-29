@@ -6,6 +6,22 @@
 } @else {
   <h2>Tenho interesse em alugar</h2>
   <p>Deixe seus dados para o proprietário entrar em contato. Só ele poderá vê-los.</p>
+  @if (sessao.proprietario(); as conta) {
+    <p role="status" class="conta">
+      Você entrou como <strong>{{ conta.nome }}</strong>. O proprietário também poderá responder por
+      aqui, em Conversas.
+    </p>
+  } @else if (sessao.proprietario() === null) {
+    <div class="conta">
+      <p>
+        Se você tem conta, entre antes de enviar. Assim o proprietário também pode responder por
+        aqui, em Conversas.
+      </p>
+      <button type="button" class="botao" aria-haspopup="dialog" (click)="entrar()">
+        Entrar na minha conta
+      </button>
+    </div>
+  }
   <form [formRoot]="formulario">
     <app-campo rotulo="Nome" [campo]="formulario.nome">
       <input [formField]="formulario.nome" autocomplete="name" />
@@ -31,4 +47,7 @@
       {{ formulario().submitting() ? 'Enviando...' : 'Enviar' }}
     </button>
   </form>
+  @if (entrando()) {
+    <app-janela-login [aoEntrar]="continuar" (fechou)="entrando.set(false)" />
+  }
 }

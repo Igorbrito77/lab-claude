@@ -1,4 +1,4 @@
-import { lerVoltar } from './voltar';
+import { eDeConversa, lerVoltar } from './voltar';
 
 const ID = '0b8f1f6e-6a1d-4c57-9b43-6f1f0c9e2a11';
 
@@ -8,6 +8,7 @@ describe('lerVoltar', () => {
     `/candidatos/${ID}/conversa`,
     `/conversas/${ID}`,
     `/conversas/${ID.toUpperCase()}`,
+    `/imoveis/${ID}`,
   ])('aceita %s', (endereco) => {
     expect(lerVoltar(endereco)).toBe(endereco);
   });
@@ -19,8 +20,10 @@ describe('lerVoltar', () => {
     '',
     '/meus-imoveis',
     '/conversas',
-    `/imoveis/${ID}`,
     `/candidatos/${ID}`,
+    `/imoveis/${ID}/editar`,
+    `/imoveis/${ID}?ir=longe`,
+    `//site-falso.example.com/imoveis/${ID}`,
     `/meus-imoveis/${ID}/conversa`,
     '/conversas/41',
     '/conversas/../sair',
@@ -35,4 +38,11 @@ describe('lerVoltar', () => {
   ])('ignora %j', (endereco) => {
     expect(lerVoltar(endereco)).toBeNull();
   });
+});
+
+it('eDeConversa: a tela do imóvel não exige login', () => {
+  expect(eDeConversa(`/imoveis/${ID}/conversa`)).toBe(true);
+  expect(eDeConversa(`/conversas/${ID}`)).toBe(true);
+  expect(eDeConversa(`/imoveis/${ID}`)).toBe(false);
+  expect(eDeConversa(null)).toBe(false);
 });

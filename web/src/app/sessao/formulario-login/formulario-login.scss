@@ -1,0 +1,7 @@
+@use '../formulario-de-acesso' as *;
+
+:host {
+  display: block;
+}
+
+@include formulario-de-acesso;

@@ -18,9 +18,12 @@
       <p class="recado">{{ candidato().mensagem }}</p>
     }
     <div class="contatos">
-      @if (candidato().temConta) {
-        <app-link-conversa com="candidato" [id]="candidato().id" [nome]="candidato().nome" />
-      }
+      <app-link-conversa
+        com="candidato"
+        [id]="candidato().id"
+        [nome]="candidato().nome"
+        [bloqueio]="candidato().temConta ? '' : 'Este candidato não tem conta'"
+      />
       @if (linkDoWhatsApp(); as link) {
         <a
           class="botao"

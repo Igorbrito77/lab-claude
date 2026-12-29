@@ -1,6 +1,7 @@
 <p><a routerLink="/imoveis" queryParamsHandling="preserve">Voltar para a lista de imóveis</a></p>
 
-@if (anuncio.isLoading()) {
+<!-- A atualização do que já está na tela não aparece: fecharia o formulário que a pessoa preenche. -->
+@if (anuncio.isLoading() && !anuncio.hasValue()) {
   <p>Carregando imóvel...</p>
 } @else if (indisponivel()) {
   <h1>Imóvel indisponível</h1>
@@ -96,9 +97,13 @@
         <button type="button" class="botao principal" (click)="alugando.set(true)">Alugar</button>
       }
       @if (!imovel.meu) {
-        <a class="botao" [routerLink]="['/imoveis', imovel.id, 'conversa']">
-          Conversar com o proprietário
-        </a>
+        @if (sessao.proprietario() === null) {
+          <button type="button" class="botao" aria-haspopup="dialog" (click)="entrando.set(true)">
+            Conversar com o proprietário
+          </button>
+        } @else {
+          <a class="botao" [routerLink]="conversa()">Conversar com o proprietário</a>
+        }
       }
     </div>
   </div>
@@ -106,4 +111,12 @@
     [proprietario]="imovel.proprietario"
     [conversarPor]="imovel.meu ? null : imovel.id"
   />
+  <!-- Fora das colunas, que mudam de lugar quando há um formulário nelas. -->
+  @if (entrando()) {
+    <app-janela-login
+      [conversa]="conversa()"
+      [aoEntrar]="conversar"
+      (fechou)="entrando.set(false)"
+    />
+  }
 }

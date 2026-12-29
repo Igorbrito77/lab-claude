@@ -19,6 +19,7 @@ describe('Entrar', () => {
     }).compileComponents();
     api = TestBed.inject(ApolloTestingController);
     navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    document.documentElement.scrollTop = 900;
     fixture = TestBed.createComponent(Entrar);
     fixture.detectChanges();
   });
@@ -45,6 +46,10 @@ describe('Entrar', () => {
     tela().querySelector('button')!.click();
     fixture.detectChanges();
   }
+
+  it('abre no topo, mesmo vindo do meio de uma tela comprida', () => {
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
 
   it('CA01: entra e vai para "Meus imóveis"', async () => {
     entrar('pancho@example.com', 'segredo');
@@ -98,6 +103,16 @@ describe('Entrar', () => {
 
       await entrarComoRita();
       expect(navegar).toHaveBeenCalledExactlyOnceWith(CONVERSA, { replaceUrl: true });
+    });
+
+    it('quem veio da tela de um imóvel volta a ela, sem o aviso da conversa', async () => {
+      const imovel = CONVERSA.replace('/conversa', '');
+      pedirPor(imovel);
+      expect(texto()).toContain('Depois de entrar, você volta ao imóvel.');
+      expect(texto()).not.toContain('Para conversar');
+
+      await entrarComoRita();
+      expect(navegar).toHaveBeenCalledExactlyOnceWith(imovel, { replaceUrl: true });
     });
 
     it('um endereço que não é de conversa é ignorado', async () => {

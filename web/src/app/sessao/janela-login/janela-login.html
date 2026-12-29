@@ -1,0 +1,21 @@
+<dialog
+  #janela
+  aria-labelledby="titulo-da-janela-de-login"
+  (close)="fechou.emit()"
+  (pointerdown)="aoPressionar($event)"
+>
+  <div class="formulario">
+    <button type="button" class="botao fechar" aria-label="Fechar" (click)="fechar()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+    <h2 id="titulo-da-janela-de-login">Login</h2>
+    @if (conversa()) {
+      <p class="ajuda">Para conversar, é preciso ter uma conta.</p>
+    }
+    <app-formulario-login [aoEntrar]="aoEntrar()" />
+    <p class="ajuda">
+      Ainda não tem conta?
+      <a routerLink="/cadastro" [queryParams]="{ voltar: voltar() }">Cadastre-se</a>.
+    </p>
+  </div>
+</dialog>

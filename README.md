@@ -104,15 +104,17 @@ usam o mesmo tipo de conta.
 
 - Listagem com filtros por município, bairro, tipo, quartos e preço, que ficam no endereço da página.
 - Tela do imóvel com galeria de fotos, mapa, detalhes e quem é o proprietário.
-- Botão "Alugar", que envia nome, contato e mensagem direto ao proprietário.
-- Conversa com o proprietário, para quem tem conta, pelo botão da tela ou pelo ícone ao lado do telefone dele.
+- Botão "Alugar", que envia nome, contato e mensagem direto ao proprietário. Quem tem conta pode entrar ali mesmo, em uma
+  janela, para o proprietário também responder pela conversa.
+- Conversa com o proprietário, para quem tem conta, pelo botão da tela ou pelo ícone ao lado do telefone dele. O login
+  também é feito em uma janela.
 
 ![Tela de um imóvel, com galeria, mapa, detalhes e proprietário](docs/prints/imovel.webp)
 
 ### Para quem anuncia
 
 **Candidatos:** os pedidos de todos os imóveis em uma tela, com filtro, busca e contato por WhatsApp, telefone ou
-e-mail. Quem enviou o pedido com login tem também o ícone de conversa.
+e-mail. O ícone de conversa funciona para quem enviou o pedido com login.
 
 ![Tela de candidatos, com filtro por imóvel, busca e botões de contato](docs/prints/candidatos.webp)
 

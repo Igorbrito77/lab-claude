@@ -1,3 +1,5 @@
+@use '../../comum/dica' as *;
+
 h1 {
   margin-bottom: 0.25rem;
 }
@@ -156,26 +158,9 @@ section {
 }
 
 .com-dica {
-  position: relative;
+  @include com-dica;
 
   @media (min-width: 56rem) {
     width: 100%;
   }
-}
-
-[role='tooltip'] {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  left: 0;
-  padding: 0.3rem 0.6rem;
-  border-radius: 6px;
-  background: var(--texto);
-  color: #fff;
-  font-size: 0.875rem;
-  white-space: nowrap;
-  visibility: hidden;
-}
-
-.com-dica:is(:hover, :focus-within) [role='tooltip'] {
-  visibility: visible;
 }

@@ -5,11 +5,13 @@
 <div class="painel">
   <form [formRoot]="formulario">
     <h1>Cadastro</h1>
-    @if (voltar()) {
+    @if (paraConversar()) {
       <p class="ajuda">
         Para conversar, é preciso ter uma conta. Depois de criá-la, você volta à conversa, em que a
         outra pessoa só vê seu nome e sua foto.
       </p>
+    } @else if (voltar()) {
+      <p class="ajuda">Depois de criar a conta, você volta ao imóvel.</p>
     }
     <p class="ajuda">
       Nome e telefone ficam visíveis para qualquer pessoa, na tela dos seus imóveis. O e-mail não

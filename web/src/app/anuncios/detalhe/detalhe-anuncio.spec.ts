@@ -7,6 +7,10 @@ import { GoogleMaps } from '../../comum/mapa/google-maps';
 import { GoogleMapsFalso, PAULISTA_1000, RESULTADOS } from '../../comum/mapa/google.exemplo';
 import { ANUNCIO_ABERTO as EXEMPLO, FOTO, PROPRIETARIO } from '../../imoveis/imovel.exemplo';
 import { AnuncioAberto } from '../../imoveis/imovel.model';
+import { simularJanelas } from '../../sessao/janela-login/janela-login.exemplo';
+import { ENTRAR } from '../../sessao/sessao.mutation';
+import { EU, Proprietario } from '../../sessao/sessao.query';
+import { SessaoService } from '../../sessao/sessao.service';
 import { REGISTRAR_INTERESSE } from '../anuncios.mutation';
 import { ANUNCIO } from '../anuncios.query';
 import { InteressesEnviados } from '../interesses-enviados';
@@ -21,6 +25,8 @@ describe('DetalheAnuncio', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    // O jsdom não rola a tela.
+    Element.prototype.scrollIntoView = vi.fn<() => void>();
     // Sem mapa, o resto da tela tem de funcionar (CA18 da 004). Só os testes do mapa o ligam.
     google = new GoogleMapsFalso();
     google.disponivel.set(false);
@@ -321,6 +327,140 @@ describe('DetalheAnuncio', () => {
       await abrir({ meu: true });
 
       expect(partes()).toContain('Pancho');
+    });
+  });
+
+  const RITA = { __typename: 'Proprietario', id: 'p2', nome: 'Rita' };
+  const janela = () => tela().querySelector('dialog');
+
+  async function abrirComo(eu: Proprietario | null): Promise<void> {
+    simularJanelas();
+    // Fora da página, o campo não recebe o foco.
+    document.body.append(fixture.nativeElement);
+    void TestBed.inject(SessaoService).carregar();
+    await ate(() => api.expectOne(EU).flushData({ eu }));
+    await abrir();
+  }
+  async function entrarNaJanela(): Promise<void> {
+    expect(janela()!.open).toBe(true);
+    janela()!
+      .querySelectorAll('input')
+      .forEach((campo) => {
+        campo.value = 'rita@example.com';
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    janela()!.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    await ate(() => api.expectOne(ENTRAR).flushData({ entrar: RITA }));
+    await ate(() => expect(janela()).toBeNull());
+  }
+
+  // Os dois caminhos da tela até a conversa.
+  describe.each(['Conversar com o proprietário', `Conversar com ${PROPRIETARIO.nome}`])(
+    'login ao clicar em "%s"',
+    (rotulo) => {
+      const CONVERSA = '/imoveis/a1/conversa';
+      let navegar: ReturnType<typeof vi.spyOn>;
+      const link = () => tela().querySelectorAll(`a[href="${CONVERSA}"]`);
+
+      beforeEach(() => {
+        navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      });
+
+      it('o visitante entra por uma janela, sem sair da tela, e vai à conversa', async () => {
+        await abrirComo(null);
+        clicar(rotulo);
+        expect(tela().querySelectorAll('dialog')).toHaveLength(1);
+        expect(janela()!.textContent).toContain('Para conversar, é preciso ter uma conta.');
+        // Um formulário nas colunas mudaria o que está atrás da janela.
+        expect(janela()!.closest('.colunas')).toBeNull();
+        expect(navegar).not.toHaveBeenCalled();
+
+        await entrarNaJanela();
+        expect(navegar).toHaveBeenCalledExactlyOnceWith(CONVERSA);
+        await abrir();
+        expect(link()).toHaveLength(2);
+      });
+
+      it('fechar a janela deixa o visitante onde estava', async () => {
+        await abrirComo(null);
+        clicar(rotulo);
+        clicar('Fechar');
+
+        expect(janela()).toBeNull();
+        expect(navegar).not.toHaveBeenCalled();
+        clicar(rotulo);
+        expect(janela()!.open).toBe(true);
+      });
+
+      it('quem está logado vai direto', async () => {
+        await abrirComo(RITA);
+        expect(link()).toHaveLength(2);
+      });
+    },
+  );
+
+  describe('login no formulário', () => {
+    const nome = () => tela().querySelector<HTMLInputElement>('app-formulario-interesse input')!;
+
+    async function abrirFormulario(eu: Proprietario | null): Promise<void> {
+      await abrirComo(eu);
+      clicar('Alugar');
+    }
+    async function entrarPelaJanela(): Promise<void> {
+      clicar('Entrar na minha conta');
+      await entrarNaJanela();
+    }
+
+    it('o visitante entra pela janela, e a tela se atualiza sem fechar o que ele preencheu', async () => {
+      await abrirFormulario(null);
+      nome().value = 'Rita Lima';
+      nome().dispatchEvent(new Event('input', { bubbles: true }));
+      await entrarPelaJanela();
+
+      // A consulta nova ainda está a caminho.
+      expect(nome().value).toBe('Rita Lima');
+      await abrir();
+      expect(nome().value).toBe('Rita Lima');
+      expect(document.activeElement).toBe(nome());
+      expect(texto()).toContain('Você entrou como Rita.');
+      expect(texto()).not.toContain('Entrar na minha conta');
+      expect(texto()).not.toContain('Campo obrigatório');
+    });
+
+    it('se quem entrou é o dono, a tela passa a dizer que o imóvel é dele', async () => {
+      await abrirFormulario(null);
+      await entrarPelaJanela();
+      await abrir({ meu: true });
+
+      await ate(() => expect(texto()).toContain('Este imóvel é seu.'));
+      expect(tela().querySelector('form')).toBeNull();
+    });
+
+    it('o formulário abre desde o começo, com o convite à vista e o foco no nome', async () => {
+      await abrirFormulario(null);
+
+      const formulario = tela().querySelector('app-formulario-interesse')!;
+      const rolar = vi.mocked(Element.prototype.scrollIntoView);
+      expect(rolar.mock.contexts).toEqual([formulario]);
+      expect(document.activeElement).toBe(nome());
+    });
+
+    it('fechar a janela não muda nada', async () => {
+      await abrirFormulario(null);
+      clicar('Entrar na minha conta');
+      clicar('Fechar');
+
+      expect(janela()).toBeNull();
+      expect(texto()).toContain('Entrar na minha conta');
+      api.expectNone(ANUNCIO);
+    });
+
+    it('quem já está logado vê com que conta o pedido vai, sem o convite', async () => {
+      await abrirFormulario(RITA);
+
+      expect(texto()).toContain('Você entrou como Rita.');
+      expect(texto()).not.toContain('Entrar na minha conta');
+      api.expectNone(ANUNCIO);
     });
   });
 

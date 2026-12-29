@@ -1,52 +1,30 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Campo } from '../../comum/campo';
-import { lerErro } from '../../comum/erro-api';
-import { OBRIGATORIO } from '../../comum/regras';
-import { SessaoService } from '../sessao.service';
-import { lerVoltar } from '../voltar';
+import { abrirNoTopo } from '../abrir-no-topo';
+import { FormularioLogin } from '../formulario-login/formulario-login';
+import { eDeConversa, lerVoltar } from '../voltar';
 
 @Component({
   selector: 'app-entrar',
-  imports: [Campo, FormField, FormRoot, RouterLink],
+  imports: [FormularioLogin, RouterLink],
   templateUrl: './entrar.html',
   styleUrl: '../acesso.scss',
 })
 export class Entrar {
-  private readonly sessao = inject(SessaoService);
   private readonly router = inject(Router);
 
-  /** A conversa que pediu o login, vinda do endereço da página. */
+  /** A conversa que pediu o login, ou o imóvel de onde a pessoa saiu. Vem do endereço da página. */
   readonly voltar = input(null, { transform: lerVoltar });
+  protected readonly paraConversar = computed(() => eDeConversa(this.voltar()));
 
-  protected readonly erro = signal('');
-  private readonly dados = signal({ email: '', senha: '' });
-  protected readonly formulario = form(
-    this.dados,
-    (credenciais) => {
-      required(credenciais.email, OBRIGATORIO);
-      required(credenciais.senha, OBRIGATORIO);
-    },
-    {
-      submission: {
-        action: () => this.entrar(),
-        onInvalid: (formulario) => formulario().errorSummary()[0]?.fieldTree().focusBoundControl(),
-      },
-    },
-  );
+  constructor() {
+    abrirNoTopo();
+  }
 
-  private async entrar(): Promise<undefined> {
-    this.erro.set('');
-    try {
-      await this.sessao.entrar(this.dados());
-    } catch (erro) {
-      this.erro.set(lerErro(erro).mensagem);
-      return;
-    }
+  protected readonly seguir = async (): Promise<void> => {
     const voltar = this.voltar();
     // A conversa ocupa o lugar do login no histórico: "voltar" sai dela para o imóvel.
     if (voltar) await this.router.navigateByUrl(voltar, { replaceUrl: true });
     else await this.router.navigateByUrl('/meus-imoveis');
-  }
+  };
 }

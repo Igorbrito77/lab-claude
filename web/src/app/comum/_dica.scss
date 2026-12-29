@@ -1,0 +1,22 @@
+/// Texto que aparece junto de um botão desabilitado e diz o motivo. Vai em volta dos dois: o botão leva
+/// `aria-disabled`, e não `disabled`, para o teclado e o toque também chegarem à dica.
+@mixin com-dica {
+  position: relative;
+
+  [role='tooltip'] {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    background: var(--texto);
+    color: #fff;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+
+  &:is(:hover, :focus-within) [role='tooltip'] {
+    visibility: visible;
+  }
+}
