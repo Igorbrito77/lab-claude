@@ -15,13 +15,21 @@
   <app-contador [quantas]="naoLidas()" />
 </button>
 @if (aberta()) {
-  <section id="lista-de-notificacoes" aria-label="Notificações">
+  <section id="lista-de-notificacoes" aria-labelledby="titulo-das-notificacoes">
+    <div class="abertura">
+      <h2 id="titulo-das-notificacoes">Notificações</h2>
+      @if (quantidade()) {
+        <span class="etiqueta nova">{{ quantidade() }}</span>
+      }
+    </div>
     @if (consulta.isLoading()) {
-      <p>Carregando notificações...</p>
+      <p class="aviso">Carregando notificações...</p>
     } @else if (erro()) {
-      <p role="alert" class="erro">{{ erro() }}</p>
-      <button type="button" class="botao" (click)="consulta.reload()">Tentar de novo</button>
-    } @else {
+      <div class="aviso">
+        <p role="alert" class="erro">{{ erro() }}</p>
+        <button type="button" class="botao" (click)="consulta.reload()">Tentar de novo</button>
+      </div>
+    } @else if (consulta.value()?.length) {
       <ul>
         @for (notificacao of consulta.value(); track notificacao.id) {
           <li>
@@ -31,18 +39,37 @@
               [queryParams]="{ imovel: notificacao.imovelId, pedido: notificacao.id }"
               (click)="escolher($event)"
             >
-              @if (!notificacao.lida) {
-                <span class="marca">Não lida</span>
-              }
-              <span class="nome">{{ notificacao.nome }}</span>
-              <span>{{ rotulosDeTipo[notificacao.tipo] }}, {{ notificacao.bairro }}</span>
-              <span class="data">{{ formatarDataHora(notificacao.criadaEm) }}</span>
+              <app-retrato [nome]="notificacao.nome" />
+              <span class="dados">
+                @if (!notificacao.lida) {
+                  <span class="marca">Não lida.</span>
+                }
+                <span>
+                  <span class="nome">{{ notificacao.nome }}</span> quer alugar
+                </span>
+                <span class="imovel">
+                  {{ rotulosDeTipo[notificacao.tipo] }}, {{ notificacao.bairro }}
+                </span>
+                <time [attr.datetime]="notificacao.criadaEm">{{
+                  formatarQuando(notificacao.criadaEm)
+                }}</time>
+              </span>
             </a>
           </li>
-        } @empty {
-          <li class="vazia">Nenhuma notificação ainda.</li>
         }
       </ul>
+      <a class="todos" routerLink="/candidatos" (click)="escolher($event)">
+        Ver todos os candidatos
+      </a>
+    } @else {
+      <div class="aviso">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7" />
+          <path d="M10 20a2 2 0 0 0 4 0" />
+        </svg>
+        <p>Nenhuma notificação ainda.</p>
+        <p class="apoio">Quando alguém quiser alugar um imóvel seu, o aviso aparece aqui.</p>
+      </div>
     }
   </section>
 }

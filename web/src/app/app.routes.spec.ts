@@ -23,11 +23,20 @@ describe('rotas', () => {
     }),
   );
 
-  it('o endereço raiz leva à lista de imóveis', async () => {
-    const navegador = await RouterTestingHarness.create('/');
+  it.each([
+    ['o visitante ao login', null, '/entrar'],
+    [
+      'quem já está logado aos próprios imóveis',
+      { __typename: 'Proprietario', id: 'p1', nome: 'Pancho' },
+      '/meus-imoveis',
+    ],
+  ])('o endereço raiz leva %s', async (_, eu, destino) => {
+    const navegador = await RouterTestingHarness.create();
+    const navegacao = navegador.navigateByUrl('/');
+    await vi.waitFor(() => TestBed.inject(ApolloTestingController).expectOne(EU).flushData({ eu }));
+    await navegacao;
 
-    expect(TestBed.inject(Router).url).toBe('/imoveis');
-    expect(navegador.routeNativeElement!.textContent).toContain('Imóveis para alugar');
+    expect(TestBed.inject(Router).url).toBe(destino);
   });
 
   it.each([

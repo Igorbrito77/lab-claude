@@ -6,7 +6,7 @@ import { ApolloClient, ApolloLink, gql, InMemoryCache, Observable } from '@apoll
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { exigirLogin, soVisitante } from './exigir-login';
 import { EM_SEGUNDO_PLANO, linkDeSessaoEncerrada } from './sessao-encerrada';
-import { ENTRAR } from './sessao.mutation';
+import { ENTRAR, SAIR } from './sessao.mutation';
 import { EU } from './sessao.query';
 import { SessaoService } from './sessao.service';
 
@@ -25,7 +25,7 @@ describe('sessão', () => {
       imports: [ApolloTestingModule],
       providers: [
         provideRouter([
-          { path: 'entrar', component: Tela },
+          { path: 'entrar', component: Tela, canActivate: [soVisitante] },
           { path: 'meus-imoveis/novo', component: Tela, canActivate: [exigirLogin] },
           { path: 'cadastro', component: Tela, canActivate: [soVisitante] },
           { path: 'meus-imoveis', component: Tela },
@@ -205,6 +205,31 @@ describe('sessão', () => {
 
     await vi.waitFor(() => expect(TestBed.inject(SessaoService).proprietario()).toBeNull());
     expect(url()).toBe('/meus-imoveis/novo');
+  });
+
+  it('sabe se quem entrou não é a pessoa de antes de a sessão vencer', async () => {
+    const sessao = TestBed.inject(SessaoService);
+    async function entrar(conta: typeof PANCHO): Promise<boolean> {
+      const entrada = sessao.entrar({ email: 'a@example.com', senha: 'x' });
+      api.expectOne(ENTRAR).flushData({ entrar: conta });
+      await entrada;
+      return sessao.mudouDeConta();
+    }
+    const RITA = { ...PANCHO, id: 'p2', nome: 'Rita' };
+    expect(await entrar(PANCHO)).toBe(false);
+
+    // A segunda recusa já encontra a sessão encerrada.
+    await sessao.encerrada(false);
+    await sessao.encerrada(false);
+    expect(await entrar(PANCHO)).toBe(false);
+    await sessao.encerrada(false);
+    expect(await entrar(RITA)).toBe(true);
+
+    // Quem sai não deixa nada na tela.
+    const saida = sessao.sair();
+    api.expectOne(SAIR).flushData({ sair: true });
+    await saida.catch(() => undefined);
+    expect(await entrar(PANCHO)).toBe(false);
   });
 
   it('outras recusas não encerram a sessão', async () => {

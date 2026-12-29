@@ -3,14 +3,15 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { abreviar, Contador } from '../../comum/contador/contador';
 import { lerErro } from '../../comum/erro-api';
-import { formatarDataHora } from '../../comum/formato';
+import { formatarQuando } from '../../comum/formato';
+import { Retrato } from '../../comum/retrato';
 import { ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
 import { NotificacoesService } from '../notificacoes.service';
 
 /** Sino do cabeçalho, com a quantidade de não lidas e a lista das mais recentes. */
 @Component({
   selector: 'app-botao-notificacoes',
-  imports: [Contador, RouterLink],
+  imports: [Contador, Retrato, RouterLink],
   templateUrl: './botao-notificacoes.html',
   styleUrl: './botao-notificacoes.scss',
   host: {
@@ -23,15 +24,18 @@ export class BotaoNotificacoes {
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
 
-  protected readonly formatarDataHora = formatarDataHora;
+  protected readonly formatarQuando = formatarQuando;
   protected readonly rotulosDeTipo = ROTULOS_DE_TIPO;
 
   protected readonly naoLidas = this.servico.naoLidas;
-  protected readonly rotulo = computed(() => {
+  /** "3 não lidas", ou vazio sem nenhuma. */
+  protected readonly quantidade = computed(() => {
     const quantas = this.naoLidas();
-    if (!quantas) return 'Notificações';
-    return `Notificações (${abreviar(quantas)} ${quantas === 1 ? 'não lida' : 'não lidas'})`;
+    return quantas ? `${abreviar(quantas)} ${quantas === 1 ? 'não lida' : 'não lidas'}` : '';
   });
+  protected readonly rotulo = computed(() =>
+    this.quantidade() ? `Notificações (${this.quantidade()})` : 'Notificações',
+  );
 
   protected readonly aberta = signal(false);
   /** Busca de novo a cada vez que a lista é aberta. */

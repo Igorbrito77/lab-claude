@@ -175,7 +175,7 @@ docker compose up -d
 
 | Serviço | Endereço |
 |---|---|
-| Front | http://localhost:4300 |
+| Front | http://localhost:4300, que abre no login |
 | API (GraphiQL) | http://localhost:3100/graphql |
 | Postgres | `localhost:5433`, usuário e banco `aluguel`, senha `DB_PASSWORD` do `.env` |
 
@@ -184,7 +184,7 @@ vai para o git. Variável nova entra também no `.env.example`, com valor fictí
 
 ### Acesso
 
-Quem procura imóvel só precisa de login para conversar com o proprietário. Três proprietários de exemplo já vêm prontos, todos com a `SENHA_PANCHO` do
+Quem procura imóvel só precisa de login para conversar com o proprietário: na tela de login, use "veja os imóveis". Três proprietários de exemplo já vêm prontos, todos com a `SENHA_PANCHO` do
 seu `.env`:
 
 | E-mail | Imóveis | Candidatos |

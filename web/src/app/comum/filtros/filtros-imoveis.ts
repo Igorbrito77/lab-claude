@@ -14,6 +14,7 @@ import { debounce, disabled, form, FormField, validate } from '@angular/forms/si
 import { Municipio, ROTULOS_DE_TIPO } from '../../imoveis/imovel.model';
 import { levarAte } from '../levar-ate';
 import { descreverPosicao, Posicao } from '../paginacao/pagina';
+import { paradoAoApertar } from '../parado-ao-apertar';
 import { normalizar } from '../texto';
 import {
   CAMPOS_VAZIOS,
@@ -71,6 +72,14 @@ export class FiltrosImoveis {
       comoErro(problemaDaFaixa(valueOf(campos.precoMinimo), value())),
     );
   });
+
+  // Sair do campo confere o preço na hora, sem a espera de quem ainda digita.
+  protected readonly erroNoMinimo = paradoAoApertar(
+    () => this.formulario.precoMinimo().errors()[0]?.message,
+  );
+  protected readonly erroNoMaximo = paradoAoApertar(
+    () => this.formulario.precoMaximo().errors()[0]?.message,
+  );
 
   protected readonly opcoesDeMunicipio = computed(() =>
     comEscolhida(this.municipios().map(nomeDoMunicipio), this.campos().municipio),

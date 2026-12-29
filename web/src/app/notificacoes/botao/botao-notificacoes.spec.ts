@@ -73,7 +73,7 @@ describe('BotaoNotificacoes', () => {
 
   const texto = () => tela().textContent!.replace(/\s+/g, ' ');
   const lista = () => tela().querySelector('section');
-  const links = () => [...tela().querySelectorAll<HTMLAnchorElement>('section a')];
+  const links = () => [...tela().querySelectorAll<HTMLAnchorElement>('section li a')];
   async function clicar(elemento: HTMLElement): Promise<void> {
     elemento.click();
     await passar(0);
@@ -173,10 +173,11 @@ describe('BotaoNotificacoes', () => {
     await responderLista([RITA, CAIO], 1);
 
     expect(links().map((link) => link.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
-      expect.stringMatching(/^Não lida ?Rita ?Apartamento, Centro ?24\/12\/2026/),
-      expect.stringMatching(/^Caio ?Apartamento, Lapa ?24\/12\/2026/),
+      expect.stringMatching(/^R ?Não lida\. ?Rita quer alugar ?Apartamento, Centro ?24\/12\/2026/),
+      expect.stringMatching(/^C ?Caio quer alugar ?Apartamento, Lapa ?24\/12\/2026/),
     ]);
     expect(links().map((link) => link.className)).toEqual(['nao-lida', '']);
+    expect(lista()!.querySelector('.etiqueta')!.textContent).toBe('1 não lida');
     expect(contador()).toBe('1');
     api.expectNone(MARCAR_COMO_LIDAS);
   });
@@ -198,6 +199,22 @@ describe('BotaoNotificacoes', () => {
     await abrir();
     await responderLista([], 0);
     expect(texto()).toContain('Nenhuma notificação ainda.');
+    expect(lista()!.querySelector('a, .etiqueta')).toBeNull();
+  });
+
+  it('a de hoje mostra só a hora, e a lista leva a todos os candidatos', async () => {
+    vi.setSystemTime(new Date(2026, 11, 24, 18, 0));
+    await abrir();
+    await responderLista(
+      [{ ...RITA, criadaEm: new Date(2026, 11, 24, 9, 5).toISOString() }, CAIO],
+      1,
+    );
+    expect(links()[0].querySelector('time')!.textContent).toBe('Hoje, 09:05');
+
+    const todos = lista()!.querySelector<HTMLAnchorElement>('a.todos')!;
+    await clicar(todos);
+    expect(TestBed.inject(Router).url).toBe('/candidatos');
+    expect(lista()).toBeNull();
   });
 
   it('CA07: mostra a falha e permite tentar de novo', async () => {

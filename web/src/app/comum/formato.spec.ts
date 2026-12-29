@@ -5,6 +5,7 @@ import {
   formatarDataHora,
   formatarDecimal,
   formatarMesEAno,
+  formatarQuando,
   formatarReais,
   formatarTelefone,
   lerDecimal,
@@ -52,6 +53,16 @@ describe('formato', () => {
   it('mostra mês e ano por extenso, no fuso de quem vê', () => {
     expect(formatarMesEAno(new Date(2026, 10, 30, 23, 59).toISOString())).toBe('novembro de 2026');
     expect(formatarMesEAno(new Date(2026, 2, 1).toISOString())).toBe('março de 2026');
+  });
+
+  it.each([
+    ['hoje, até no primeiro minuto', new Date(2026, 0, 1, 0, 0), 'Hoje, 00:00'],
+    ['ontem, mesmo há poucos minutos', new Date(2025, 11, 31, 23, 59), 'Ontem, 23:59'],
+    ['ontem, no primeiro minuto', new Date(2025, 11, 31, 0, 0), 'Ontem, 00:00'],
+    ['antes disso', new Date(2025, 11, 30, 23, 59), '30/12/2025, 23:59'],
+  ])('diz quando foi: %s', (_, quando, esperado) => {
+    const agora = new Date(2026, 0, 1, 0, 5);
+    expect(formatarQuando(quando.toISOString(), agora)).toBe(esperado);
   });
 
   it('mostra o CEP com hífen', () => {

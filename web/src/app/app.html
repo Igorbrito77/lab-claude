@@ -19,7 +19,13 @@
   </nav>
   <div class="acesso">
     @if (sessao.proprietario(); as proprietario) {
-      <a class="pessoa" routerLink="/meu-perfil" routerLinkActive="atual" title="Meu perfil">
+      <a
+        #pessoa
+        class="pessoa"
+        routerLink="/meu-perfil"
+        routerLinkActive="atual"
+        title="Meu perfil"
+      >
         <app-retrato [nome]="proprietario.nome" />
         <span class="nome">{{ proprietario.nome }}</span>
       </a>
@@ -27,11 +33,13 @@
       <app-botao-conversas />
       <app-botao-notificacoes />
     } @else if (sessao.proprietario() === null) {
-      <a class="botao" routerLink="/entrar">Entrar</a>
+      <button type="button" class="botao" aria-haspopup="dialog" (click)="entrar()">Entrar</button>
       <a class="botao" routerLink="/cadastro">Cadastre-se</a>
     }
   </div>
 </header>
+<!-- Onde a janela de login abre. -->
+<ng-container #vaga />
 <main>
   <router-outlet />
 </main>

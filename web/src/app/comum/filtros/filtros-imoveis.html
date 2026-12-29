@@ -55,8 +55,7 @@
       </select>
     </label>
 
-    @let erroNoMinimo = formulario.precoMinimo().errors()[0]?.message;
-    <label [class.invalido]="erroNoMinimo">
+    <label [class.invalido]="erroNoMinimo()">
       <span class="rotulo">Preço mínimo</span>
       <input
         [formField]="formulario.precoMinimo"
@@ -64,13 +63,12 @@
         autocomplete="off"
         placeholder="R$"
       />
-      @if (erroNoMinimo) {
-        <small role="alert" class="erro">{{ erroNoMinimo }}</small>
+      @if (erroNoMinimo()) {
+        <small role="alert" class="erro">{{ erroNoMinimo() }}</small>
       }
     </label>
 
-    @let erroNoMaximo = formulario.precoMaximo().errors()[0]?.message;
-    <label [class.invalido]="erroNoMaximo">
+    <label [class.invalido]="erroNoMaximo()">
       <span class="rotulo">Preço máximo</span>
       <input
         [formField]="formulario.precoMaximo"
@@ -78,8 +76,8 @@
         autocomplete="off"
         placeholder="R$"
       />
-      @if (erroNoMaximo) {
-        <small role="alert" class="erro">{{ erroNoMaximo }}</small>
+      @if (erroNoMaximo()) {
+        <small role="alert" class="erro">{{ erroNoMaximo() }}</small>
       }
     </label>
   </div>

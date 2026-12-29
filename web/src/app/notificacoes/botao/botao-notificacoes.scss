@@ -1,4 +1,5 @@
 @use '../../comum/botao-de-icone' as *;
+@use '../../comum/so-leitor' as *;
 
 :host {
   position: relative;
@@ -9,51 +10,69 @@
   @include botao-de-icone;
 }
 
+// Só a lista rola: a abertura e o "Ver todos" ficam à vista.
 section {
   position: absolute;
   z-index: 2;
   top: calc(100% + 0.5rem);
   right: 0;
-  width: min(22rem, 100vw - 3rem);
-  max-height: min(28rem, 70vh);
+  display: flex;
+  flex-direction: column;
+  width: min(23rem, 100vw - 3rem);
+  max-height: min(32rem, 75vh);
   box-sizing: border-box;
-  overflow-y: auto;
+  overflow: hidden;
   border: 1px solid var(--borda);
-  border-radius: 0.75rem;
+  border-radius: 0.9rem;
   background: #fff;
   box-shadow: var(--sombra-forte);
+}
 
-  > p {
-    margin: 0;
-    padding: 1rem;
-  }
+.abertura {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--borda);
+}
 
-  > .botao {
-    margin: 0 1rem 1rem;
-  }
+h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 ul {
+  flex: 1;
+  min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 0.4rem;
+  overflow-y: auto;
+  // No fim da lista, a página atrás dela não começa a rolar.
+  overscroll-behavior: contain;
   list-style: none;
 }
 
-li + li {
-  border-top: 1px solid var(--borda);
-}
-
-a {
+li a {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid transparent;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.65rem 0.6rem;
+  border-radius: 0.6rem;
   color: inherit;
+  line-height: 1.35;
   overflow-wrap: anywhere;
   text-decoration: none;
 
   &:hover {
     background: var(--principal-suave);
+
+    // O círculo tem a cor deste fundo.
+    app-retrato {
+      box-shadow: 0 0 0 1px var(--borda);
+    }
   }
 
   // O contorno padrão fica do lado de fora, e a lista o cortaria.
@@ -62,25 +81,97 @@ a {
   }
 }
 
-.nao-lida {
-  border-left-color: var(--principal);
+app-retrato {
+  --tamanho: 2.5rem;
 
-  .nome {
-    font-weight: bold;
-  }
+  border-radius: 50%;
 }
 
-.marca {
-  color: var(--principal);
-  font-size: 0.75rem;
-  font-weight: bold;
+.dados {
+  display: grid;
+  gap: 0.1rem;
 }
 
-.data {
+.nome {
+  font-weight: 600;
+}
+
+.imovel,
+time {
   color: var(--texto-suave);
   font-size: 0.875rem;
 }
 
-.vazia {
-  padding: 1rem;
+// Além da cor, o ponto distingue a não lida. Para o leitor de tela, é a marca que o faz.
+li .nao-lida {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  &::after {
+    content: '';
+    align-self: center;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--principal);
+  }
+
+  .nome {
+    font-weight: 700;
+  }
+
+  time {
+    color: var(--principal);
+    font-weight: 600;
+  }
+}
+
+.marca {
+  @include so-leitor;
+}
+
+.todos {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--borda);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--principal-suave);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.aviso {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+
+  p {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  svg {
+    width: 1.5rem;
+    padding: 0.75rem;
+    border-radius: 50%;
+    background: var(--principal-suave);
+    fill: none;
+    stroke: var(--principal);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  .apoio {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+  }
 }

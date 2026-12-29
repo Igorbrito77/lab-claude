@@ -19,6 +19,8 @@ export class SessaoService {
   private readonly atual = signal<Proprietario | null | undefined>(undefined);
   private consulta?: Promise<void>;
   private proxima?: ReturnType<typeof setTimeout>;
+  /** De quem era a sessão que venceu. A tela pode continuar com os dados dessa pessoa. */
+  private vencida?: string;
 
   /** `undefined` enquanto a API não respondeu; `null` para visitante. */
   readonly proprietario = this.atual.asReadonly();
@@ -58,8 +60,14 @@ export class SessaoService {
 
   async sair(): Promise<void> {
     await firstValueFrom(this.apollo.mutate({ mutation: SAIR }));
+    this.vencida = undefined;
     await this.trocar(null);
     await this.router.navigateByUrl('/imoveis');
+  }
+
+  /** Se quem entrou não é a pessoa de antes de a sessão vencer. */
+  mudouDeConta(): boolean {
+    return !!this.vencida && this.vencida !== this.atual()?.id;
   }
 
   /** O proprietário mudou o próprio nome. */
@@ -69,6 +77,7 @@ export class SessaoService {
 
   /** A API avisou que o login não vale mais. */
   async encerrada(irParaLogin = true): Promise<void> {
+    this.vencida = this.atual()?.id ?? this.vencida;
     await this.trocar(null);
     const { url } = this.router;
     // Já no login, por outro pedido recusado: ir de novo apagaria para onde a pessoa vai voltar.

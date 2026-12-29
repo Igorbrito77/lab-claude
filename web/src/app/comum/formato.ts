@@ -34,6 +34,18 @@ export function formatarDataHora(iso: string): string {
   return dataHora.format(new Date(iso));
 }
 
+const hora = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
+
+/** "Hoje, 15:55", "Ontem, 09:05" ou, antes disso, a data completa, no fuso de quem vê. */
+export function formatarQuando(iso: string, agora = new Date()): string {
+  const quando = new Date(iso);
+  const ontem = new Date(agora);
+  ontem.setDate(agora.getDate() - 1);
+  if (quando.toDateString() === agora.toDateString()) return `Hoje, ${hora.format(quando)}`;
+  if (quando.toDateString() === ontem.toDateString()) return `Ontem, ${hora.format(quando)}`;
+  return formatarDataHora(iso);
+}
+
 const mesEAno = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 
 /** "novembro de 2026", no fuso de quem vê. */

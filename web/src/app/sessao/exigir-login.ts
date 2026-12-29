@@ -29,7 +29,7 @@ export const exigirLogin: CanActivateFn = async (_rota, { url }) => {
   return proprietario === null ? router.parseUrl(loginPedidoEm(url)) : true;
 };
 
-/** Para telas que não fazem sentido com login, como o cadastro. */
+/** Para telas que não fazem sentido com login: ele próprio e o cadastro. */
 export const soVisitante: CanActivateFn = async ({ queryParamMap }) => {
   const sessao = inject(SessaoService);
   const router = inject(Router);
