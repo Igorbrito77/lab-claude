@@ -6,6 +6,7 @@ import { Mensagem } from '../src/conversa/mensagem.entity.js';
 import { Foto } from '../src/foto/foto.entity.js';
 import { Imovel } from '../src/imovel/imovel.entity.js';
 import { TipoImovel } from '../src/imovel/tipo-imovel.enum.js';
+import { Interesse } from '../src/interesse/interesse.entity.js';
 import { Proprietario } from '../src/proprietario/proprietario.entity.js';
 import {
   criarDono,
@@ -21,23 +22,35 @@ import {
 } from './apoio.js';
 
 const INICIAR = `mutation ($imovelId: ID!, $texto: String!) {
-  iniciarConversa(imovelId: $imovelId, dados: { texto: $texto })
+  iniciada: iniciarConversaComProprietario(imovelId: $imovelId, dados: { texto: $texto })
+}`;
+const INICIAR_COM_CANDIDATO = `mutation ($candidatoId: ID!, $texto: String!) {
+  iniciada: iniciarConversaComCandidato(candidatoId: $candidatoId, dados: { texto: $texto })
 }`;
 const ENVIAR = `mutation ($id: ID!, $texto: String!) {
   enviarMensagem(conversaId: $id, dados: { texto: $texto })
 }`;
 const CONVERSA = `query ($id: ID!) {
   conversa(id: $id) {
-    id outro { nome foto { url } } imovel { id tipo bairro cidade ativo capa { url } }
+    id outro { nome foto { url } }
   }
 }`;
 const MENSAGENS = `query ($id: ID!, $antesDe: Int, $depoisDe: Int) {
   mensagens(conversaId: $id, antesDe: $antesDe, depoisDe: $depoisDe) { numero texto criadaEm minha }
 }`;
-const SOBRE_IMOVEL = `query ($imovelId: ID!) { conversaSobreImovel(imovelId: $imovelId) }`;
+const COM_PROPRIETARIO = `query ($imovelId: ID!) {
+  inicio: conversaComProprietario(imovelId: $imovelId) { conversaId outro { nome foto { url } } }
+}`;
+const COM_CANDIDATO = `query ($candidatoId: ID!) {
+  inicio: conversaComCandidato(candidatoId: $candidatoId) { conversaId outro { nome foto { url } } }
+}`;
+const REGISTRAR = `mutation ($imovelId: ID!, $dados: DadosInteresseInput!) {
+  registrarInteresse(imovelId: $imovelId, dados: $dados)
+}`;
+const CANDIDATOS = '{ candidatos { itens { id temConta } } }';
 const CONVERSAS = `query ($pagina: Int) {
   conversas(pagina: $pagina) {
-    itens { id naoLidas outro { nome } imovel { tipo bairro } ultimaMensagem { trecho criadaEm minha } }
+    itens { id naoLidas outro { nome } ultimaMensagem { trecho criadaEm minha } }
     total pagina paginas
   }
 }`;
@@ -49,12 +62,16 @@ type MensagemVista = Pick<Mensagem, 'numero' | 'texto' | 'minha'> & {
   criadaEm: string;
 };
 
+interface Inicio {
+  conversaId: string | null;
+  outro: { nome: string; foto: { url: string } | null };
+}
+
 interface Lista {
   itens: {
     id: string;
     naoLidas: number;
     outro: { nome: string };
-    imovel: { bairro: string };
     ultimaMensagem: { trecho: string; minha: boolean };
   }[];
   total: number;
@@ -81,7 +98,7 @@ describe('Conversas (e2e, spec 009)', () => {
       .update([pancho.id, rita.id], { telefone: '31999990000' });
   });
 
-  beforeEach(() => banco.query('TRUNCATE imovel, foto CASCADE'));
+  beforeEach(() => banco.query('TRUNCATE conversa, imovel, foto CASCADE'));
 
   afterAll(() => app?.close());
 
@@ -109,11 +126,16 @@ describe('Conversas (e2e, spec 009)', () => {
     { cookie }: Dono,
     imovelId: string,
     texto = 'Aceita gato?',
+  ) => enviar<{ iniciada: string }>(app, INICIAR, { imovelId, texto }, cookie);
+  const iniciarComCandidato = (
+    { cookie }: Dono,
+    candidatoId: string,
+    texto = 'Vamos marcar uma visita?',
   ) =>
-    enviar<{ iniciarConversa: string }>(
+    enviar<{ iniciada: string }>(
       app,
-      INICIAR,
-      { imovelId, texto },
+      INICIAR_COM_CANDIDATO,
+      { candidatoId, texto },
       cookie,
     );
   const mandar = ({ cookie }: Dono, id: string, texto = 'Oi') =>
@@ -129,15 +151,23 @@ describe('Conversas (e2e, spec 009)', () => {
     );
   const ler = async (quem: Dono, id: string, trecho: object = {}) =>
     (await pedirMensagens(quem, id, trecho)).data!.mensagens;
-  const sobreImovel = async ({ cookie }: Dono, imovelId: string) =>
-    (
-      await enviar<{ conversaSobreImovel: string | null }>(
-        app,
-        SOBRE_IMOVEL,
-        { imovelId },
-        cookie,
-      )
-    ).data!.conversaSobreImovel;
+  const comProprietario = ({ cookie }: Dono, imovelId: string) =>
+    enviar<{ inicio: Inicio }>(app, COM_PROPRIETARIO, { imovelId }, cookie);
+  const comCandidato = ({ cookie }: Dono, candidatoId: string) =>
+    enviar<{ inicio: Inicio }>(app, COM_CANDIDATO, { candidatoId }, cookie);
+  /** Pela API, com login ou sem, e devolve o id do pedido. */
+  async function pedirParaAlugar(
+    imovelId: string,
+    quem?: Dono,
+    email = 'rita@example.com',
+  ): Promise<string> {
+    const dados = { nome: 'Rita Lima', telefone: '31999990000', email };
+    await enviar(app, REGISTRAR, { imovelId, dados }, quem?.cookie);
+    const { id } = await banco
+      .getRepository(Interesse)
+      .findOneByOrFail({ imovelId, email });
+    return id;
+  }
 
   const listar = async ({ cookie }: Dono, pagina?: number) =>
     (await enviar<{ conversas: Lista }>(app, CONVERSAS, { pagina }, cookie))
@@ -161,7 +191,24 @@ describe('Conversas (e2e, spec 009)', () => {
 
   async function criarConversa(quem = rita, imovelId?: string) {
     const { data } = await iniciar(quem, imovelId ?? (await criarImovel()));
-    return data!.iniciarConversa;
+    return data!.iniciada;
+  }
+  /** Entre o Pancho e uma conta nova, que manda a mensagem. Direto no banco, porque é só o cenário. */
+  async function criarConversaComConta(nome: string): Promise<void> {
+    const conta = await banco.getRepository(Proprietario).save({
+      nome,
+      email: `${nome.toLowerCase().replace(' ', '')}@example.com`,
+    });
+    const [primeiraId, segundaId] = [conta.id, pancho.id].sort();
+    const { id } = await banco
+      .getRepository(Conversa)
+      .save({ primeiraId, segundaId, ultimoNumero: 1 });
+    await banco.getRepository(Mensagem).insert({
+      conversaId: id,
+      numero: 1,
+      autorId: conta.id,
+      texto: 'Aceita gato?',
+    });
   }
   /** Direto no banco, porque pela API o limite por minuto impediria. */
   async function encher(id: string, ate: number): Promise<void> {
@@ -191,31 +238,50 @@ describe('Conversas (e2e, spec 009)', () => {
         pagina: 1,
         paginas: 1,
       });
-      expect(await sobreImovel(rita, casa)).toBeNull();
+      expect((await comProprietario(rita, casa)).data).toEqual({
+        inicio: { conversaId: null, outro: { nome: 'Pancho', foto: null } },
+      });
       expect(await banco.getRepository(Conversa).count()).toBe(0);
 
       const id = await criarConversa(rita, casa);
-      expect(await sobreImovel(rita, casa)).toBe(id);
-      expect(await sobreImovel(caio, casa)).toBeNull();
-      expect(await sobreImovel(pancho, casa)).toBeNull();
+      expect((await comProprietario(rita, casa)).data!.inicio.conversaId).toBe(
+        id,
+      );
+      expect(
+        (await comProprietario(caio, casa)).data!.inicio.conversaId,
+      ).toBeNull();
+      expect(recusa(await comProprietario(pancho, casa))?.codigo).toBe(
+        'CONVERSA_NO_PROPRIO_IMOVEL',
+      );
       expect((await listar(pancho)).itens).toMatchObject([
         { id, outro: { nome: 'Rita' } },
       ]);
     });
 
-    it('CA06: começar de novo no mesmo imóvel continua a que já existe', async () => {
+    it('as mesmas duas pessoas têm uma conversa só, por qualquer imóvel e de qualquer lado', async () => {
       const casa = await criarImovel();
       const primeira = await criarConversa(rita, casa);
-      const segunda = await iniciar(rita, casa, 'E cachorro?');
+      const outroDoPancho = await criarImovel(pancho, 'Lapa');
+      const daRita = await criarImovel(rita, 'Trindade');
       const deOutro = await criarConversa(caio, casa);
 
-      expect(segunda.data!.iniciarConversa).toBe(primeira);
       expect(deOutro).not.toBe(primeira);
+      expect(
+        (await iniciar(rita, outroDoPancho, 'E cachorro?')).data!.iniciada,
+      ).toBe(primeira);
+      expect((await iniciar(pancho, daRita, 'Pode')).data!.iniciada).toBe(
+        primeira,
+      );
+      expect(
+        (await comProprietario(pancho, daRita)).data!.inicio.conversaId,
+      ).toBe(primeira);
+      expect((await listar(pancho)).total).toBe(2);
       expect(
         (await ler(rita, primeira)).map(({ numero, texto }) => [numero, texto]),
       ).toEqual([
         [1, 'Aceita gato?'],
         [2, 'E cachorro?'],
+        [3, 'Pode'],
       ]);
     });
 
@@ -224,7 +290,7 @@ describe('Conversas (e2e, spec 009)', () => {
       const respostas = await Promise.all(
         ['a', 'b', 'c', 'd'].map((texto) => iniciar(rita, casa, texto)),
       );
-      const ids = new Set(respostas.map(({ data }) => data?.iniciarConversa));
+      const ids = new Set(respostas.map(({ data }) => data?.iniciada));
 
       expect(ids.size).toBe(1);
       const mensagens = await ler(rita, [...ids][0]!);
@@ -261,6 +327,84 @@ describe('Conversas (e2e, spec 009)', () => {
     });
   });
 
+  describe('do proprietário com o candidato', () => {
+    it('com quem pediu logado, ele começa a conversa, que é a mesma dos dois lados', async () => {
+      const casa = await criarImovel();
+      const retrato = await banco.getRepository(Foto).save({
+        proprietarioId: rita.id,
+        tipo: 'image/jpeg',
+        dePerfil: true,
+      });
+      const candidato = await pedirParaAlugar(casa, rita);
+      expect((await enviar(app, CANDIDATOS, {}, pancho.cookie)).data).toEqual({
+        candidatos: { itens: [{ id: candidato, temConta: true }] },
+      });
+      // O nome é o da conta, e não o que foi digitado no pedido.
+      const outro = {
+        nome: 'Rita',
+        foto: { url: `/fotos/${retrato.id}` },
+      };
+      expect((await comCandidato(pancho, candidato)).data).toEqual({
+        inicio: { conversaId: null, outro },
+      });
+
+      const id = (await iniciarComCandidato(pancho, candidato)).data!.iniciada;
+      expect((await comCandidato(pancho, candidato)).data).toEqual({
+        inicio: { conversaId: id, outro },
+      });
+      expect((await iniciar(rita, casa, 'Vamos')).data!.iniciada).toBe(id);
+      expect((await ler(rita, id)).map(({ minha }) => minha)).toEqual([
+        false,
+        true,
+      ]);
+    });
+
+    it('sem login no pedido não há conversa, mesmo que o e-mail seja o de uma conta', async () => {
+      const candidato = await pedirParaAlugar(
+        await criarImovel(),
+        undefined,
+        rita.email,
+      );
+
+      expect((await enviar(app, CANDIDATOS, {}, pancho.cookie)).data).toEqual({
+        candidatos: { itens: [{ id: candidato, temConta: false }] },
+      });
+      for (const resposta of [
+        await comCandidato(pancho, candidato),
+        await iniciarComCandidato(pancho, candidato),
+      ]) {
+        expect(recusa(resposta)?.codigo).toBe('CANDIDATO_SEM_CONTA');
+      }
+      expect(await banco.getRepository(Conversa).count()).toBe(0);
+    });
+
+    it('o candidato de outro dono é igual a um que não existe', async () => {
+      const candidato = await pedirParaAlugar(await criarImovel(), rita);
+      const tentar = async (id: string) =>
+        [await comCandidato(caio, id), await iniciarComCandidato(caio, id)].map(
+          (resposta) => recusa(resposta),
+        );
+      const alheio = await tentar(candidato);
+
+      expect(alheio.map((erro) => erro?.codigo)).toEqual(
+        Array(2).fill('CANDIDATO_NAO_ENCONTRADO'),
+      );
+      expect(await tentar(INEXISTENTE)).toEqual(alheio);
+      expect(await tentar('abc')).toEqual(alheio);
+      expect(await banco.getRepository(Conversa).count()).toBe(0);
+    });
+
+    it('imóvel inativado não impede a conversa com quem o pediu', async () => {
+      const casa = await criarImovel();
+      const candidato = await pedirParaAlugar(casa, rita);
+      await banco.getRepository(Imovel).update(casa, { ativo: false });
+
+      expect(
+        (await iniciarComCandidato(pancho, candidato)).errors,
+      ).toBeUndefined();
+    });
+  });
+
   describe('conversar', () => {
     it('CA08: os dois veem as mesmas mensagens em ordem, cada um com as suas', async () => {
       const id = await criarConversa();
@@ -287,32 +431,22 @@ describe('Conversas (e2e, spec 009)', () => {
       ]);
     });
 
-    it('CA08, CA25: cada um vê o nome e a foto do outro e o imóvel, sem contato', async () => {
-      const casa = await criarImovel();
-      const fotos = banco.getRepository(Foto);
-      const base = { proprietarioId: pancho.id, tipo: 'image/jpeg' };
-      await fotos.insert({ ...base, imovelId: casa, ordem: 1 });
-      const capa = await fotos.save({ ...base, imovelId: casa, ordem: 0 });
-      const retrato = await fotos.save({ ...base, dePerfil: true });
-      const id = await criarConversa(rita, casa);
-      const imovel = {
-        id: casa,
-        tipo: 'CASA',
-        bairro: 'Campeche',
-        cidade: 'Florianópolis',
-        ativo: true,
-        capa: { url: `/fotos/${capa.id}` },
-      };
+    it('CA08, CA25: cada um vê o nome e a foto do outro, sem contato', async () => {
+      const retrato = await banco.getRepository(Foto).save({
+        proprietarioId: pancho.id,
+        tipo: 'image/jpeg',
+        dePerfil: true,
+      });
+      const id = await criarConversa();
 
       expect((await abrir(rita, id)).data).toEqual({
         conversa: {
           id,
           outro: { nome: 'Pancho', foto: { url: `/fotos/${retrato.id}` } },
-          imovel,
         },
       });
       expect((await abrir(pancho, id)).data).toEqual({
-        conversa: { id, outro: { nome: 'Rita', foto: null }, imovel },
+        conversa: { id, outro: { nome: 'Rita', foto: null } },
       });
     });
 
@@ -333,14 +467,7 @@ describe('Conversas (e2e, spec 009)', () => {
         'numero',
         'texto',
       ]);
-      expect(campos('ImovelDaConversa')).toEqual([
-        'ativo',
-        'bairro',
-        'capa',
-        'cidade',
-        'id',
-        'tipo',
-      ]);
+      expect(campos('InicioDeConversa')).toEqual(['conversaId', 'outro']);
     });
 
     it('CA10: recusa a vazia e a de 1001 caracteres, e grava a de 1000', async () => {
@@ -428,10 +555,12 @@ describe('Conversas (e2e, spec 009)', () => {
       await mandar(pancho, id);
 
       expect(await ler(pancho, id)).toHaveLength(3);
-      expect((await abrir(rita, id)).data).toMatchObject({
-        conversa: { imovel: { ativo: false, bairro: 'Campeche' } },
-      });
-      expect(await sobreImovel(rita, casa)).toBe(id);
+      expect((await comProprietario(rita, casa)).data!.inicio.conversaId).toBe(
+        id,
+      );
+      expect(recusa(await comProprietario(caio, casa))?.codigo).toBe(
+        'IMOVEL_INDISPONIVEL',
+      );
     });
   });
 
@@ -450,11 +579,9 @@ describe('Conversas (e2e, spec 009)', () => {
       expect(await naoLidas(rita)).toMatchObject({ mensagensNaoLidas: 1 });
       expect(await naoLidas(caio)).toMatchObject({ mensagensNaoLidas: 0 });
 
-      await encher(
-        await criarConversa(rita, await criarImovel(pancho, 'Trindade')),
-        193,
-      );
-      expect(await naoLidas(pancho)).toMatchObject({ mensagensNaoLidas: 101 });
+      await banco.query('TRUNCATE mensagem');
+      await encher(daRita, 202);
+      expect(await naoLidas(pancho)).toMatchObject({ mensagensNaoLidas: 100 });
     });
 
     it('CA17: a leitura devolve o que sobra e vale para a conta, em outro login', async () => {
@@ -498,14 +625,10 @@ describe('Conversas (e2e, spec 009)', () => {
   });
 
   describe('lista', () => {
-    it('CA21: junta as dos imóveis e as que começou, 10 por página, da mais nova à mais antiga', async () => {
-      const casa = await criarImovel();
-      const primeira = await criarConversa(rita, casa);
+    it('CA21: junta as que recebeu e as que começou, 10 por página, da mais nova à mais antiga', async () => {
+      const primeira = await criarConversa();
       for (let numero = 1; numero <= 10; numero++) {
-        await criarConversa(
-          rita,
-          await criarImovel(pancho, `Bairro ${numero}`),
-        );
+        await criarConversaComConta(`Conta ${numero}`);
       }
       await criarConversa(pancho, await criarImovel(caio, 'Lapa'));
       const [uma, duas] = [await listar(pancho), await listar(pancho, 2)];
@@ -514,17 +637,15 @@ describe('Conversas (e2e, spec 009)', () => {
       expect([...uma.itens, ...duas.itens]).toMatchObject([
         {
           outro: { nome: 'Caio' },
-          imovel: { bairro: 'Lapa' },
           ultimaMensagem: { trecho: 'Aceita gato?', minha: true },
           naoLidas: 0,
         },
         ...Array.from({ length: 10 }, (_, posicao) => ({
-          outro: { nome: 'Rita' },
-          imovel: { bairro: `Bairro ${10 - posicao}` },
+          outro: { nome: `Conta ${10 - posicao}` },
           ultimaMensagem: { minha: false },
           naoLidas: 1,
         })),
-        { id: primeira, imovel: { bairro: 'Campeche' } },
+        { id: primeira, outro: { nome: 'Rita' } },
       ]);
       expect(uma.itens).toHaveLength(10);
       expect(duas.itens).toHaveLength(2);
@@ -570,8 +691,7 @@ describe('Conversas (e2e, spec 009)', () => {
 
     it('CA26: recusa a 21ª mensagem em um minuto, somando as conversas da conta', async () => {
       const primeira = await criarConversa();
-      const outroImovel = await criarImovel(pancho, 'Lapa');
-      const segunda = await criarConversa(rita, outroImovel);
+      const segunda = await criarConversa(rita, await criarImovel(caio));
       for (let enviadas = 2; enviadas < 20; enviadas++) {
         await mandar(rita, enviadas % 2 ? primeira : segunda);
       }
@@ -629,7 +749,8 @@ describe('Conversas (e2e, spec 009)', () => {
       ]);
 
       expect(respostas.filter(({ errors }) => errors)).toEqual([]);
-      expect(await banco.getRepository(Conversa).count()).toBe(16);
+      expect(await banco.getRepository(Conversa).count()).toBe(1);
+      expect(await contar()).toBe(16);
     });
   });
 });

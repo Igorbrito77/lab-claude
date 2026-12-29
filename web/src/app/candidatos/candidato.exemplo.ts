@@ -46,6 +46,7 @@ export const RITA: CandidatoDaApi = {
   mensagem: null,
   criadoEm: '2026-12-25T14:20:00.000Z',
   novo: false,
+  temConta: false,
   imovel: CASA,
 };
 
@@ -58,6 +59,7 @@ export const JOSE: CandidatoDaApi = {
   mensagem: 'Aceita gato?',
   criadoEm: '2026-12-24T09:05:00.000Z',
   novo: false,
+  temConta: false,
   imovel: CASA,
 };
 

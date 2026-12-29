@@ -1,7 +1,6 @@
-import { Field, ID, Int, ObjectType, PickType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 import { PaginaDe } from '../comum/pagina.js';
 import { Foto } from '../foto/foto.entity.js';
-import { Imovel } from '../imovel/imovel.entity.js';
 
 /** Sem id, e-mail nem telefone de propósito (RN27 da spec 009). */
 @ObjectType({ description: 'A outra pessoa da conversa' })
@@ -13,17 +12,18 @@ export class Participante {
   foto!: Foto | null;
 }
 
-/** O que os dois participantes veem do imóvel, mesmo depois de inativado. */
-@ObjectType()
-export class ImovelDaConversa extends PickType(Imovel, [
-  'id',
-  'tipo',
-  'bairro',
-  'cidade',
-  'ativo',
-] as const) {
-  @Field(() => Foto, { nullable: true })
-  capa!: Foto | null;
+@ObjectType({
+  description: 'A conversa com uma pessoa, que pode ainda não ter começado',
+})
+export class InicioDeConversa {
+  @Field(() => ID, {
+    nullable: true,
+    description: 'Nulo enquanto não houver nenhuma mensagem entre as duas',
+  })
+  conversaId!: string | null;
+
+  @Field(() => Participante)
+  outro!: Participante;
 }
 
 @ObjectType()
@@ -46,9 +46,6 @@ export class ConversaDoParticipante {
 
   @Field(() => Participante)
   outro!: Participante;
-
-  @Field(() => ImovelDaConversa)
-  imovel!: ImovelDaConversa;
 
   @Field(() => UltimaMensagem)
   ultimaMensagem!: UltimaMensagem;

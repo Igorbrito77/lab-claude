@@ -11,6 +11,7 @@ import {
   Unique,
 } from 'typeorm';
 import { Imovel } from '../imovel/imovel.entity.js';
+import { Proprietario } from '../proprietario/proprietario.entity.js';
 
 export const UQ_IMOVEL_EMAIL = 'UQ_interesse_imovel_email';
 
@@ -61,6 +62,20 @@ export class Interesse {
   /** Quando o dono viu o candidato. Nulo é notificação não lida. A API expõe só se é novo. */
   @Column({ name: 'lido_em', type: 'timestamptz', nullable: true })
   lidoEm!: Date | null;
+
+  /**
+   * De quem enviou o pedido com login. Nulo é quem o enviou sem, mesmo que exista uma conta com o e-mail
+   * digitado: ele não é confirmado, e ligar por ele abriria a conversa com a pessoa errada.
+   */
+  @Column({ name: 'conta_id', type: 'uuid', nullable: true })
+  contaId!: string | null;
+
+  @ManyToOne(() => Proprietario, { nullable: true })
+  @JoinColumn({
+    name: 'conta_id',
+    foreignKeyConstraintName: 'FK_interesse_conta',
+  })
+  conta?: Proprietario | null;
 
   /** Não é coluna: depende da visita em que a lista foi pedida. */
   @Field(() => Boolean, {

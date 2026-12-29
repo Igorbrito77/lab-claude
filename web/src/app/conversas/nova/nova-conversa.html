@@ -1,16 +1,23 @@
-<p><a [routerLink]="['/imoveis', id()]">Voltar para o imóvel</a></p>
+<p>
+  @if (com() === 'proprietario') {
+    <a [routerLink]="['/imoveis', id()]">Voltar para o imóvel</a>
+  } @else {
+    <!-- Com o pedido, a lista abre na página dele. -->
+    <a routerLink="/candidatos" [queryParams]="{ pedido: id() }">Voltar para os candidatos</a>
+  }
+</p>
 
 <div #corpo class="corpo" tabindex="-1">
-  @if (indisponivel()) {
-    <h1>Imóvel indisponível</h1>
-    <p role="alert">Este imóvel não está mais disponível para aluguel.</p>
+  @if (recusa(); as recusa) {
+    <h1>{{ recusa.titulo }}</h1>
+    <p role="alert">{{ recusa.mensagem }}</p>
   } @else if (consulta.error() && !consulta.isLoading()) {
     <p role="alert" class="erro">Não foi possível carregar a conversa.</p>
     <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
-  } @else if (assunto(); as assunto) {
-    <app-assunto-da-conversa [assunto]="assunto" />
-    <p class="vazio comeco">Envie a primeira mensagem para começar a conversa sobre este imóvel.</p>
-    <app-escrever [para]="assunto.outro.nome" [enviar]="enviar" [focar]="true" />
+  } @else if (outro(); as outro) {
+    <app-pessoa-da-conversa [pessoa]="outro" />
+    <p class="vazio comeco">Envie a primeira mensagem para começar a conversa.</p>
+    <app-escrever [para]="outro.nome" [enviar]="enviar" [focar]="true" />
   } @else {
     <p>Carregando conversa...</p>
   }

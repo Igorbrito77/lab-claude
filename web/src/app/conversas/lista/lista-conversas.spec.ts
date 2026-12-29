@@ -67,7 +67,7 @@ describe('ListaConversas', () => {
     await passar(0);
   }
 
-  it('CA21: mostra a pessoa, o imóvel, a última mensagem, a hora e as não lidas', async () => {
+  it('CA21: mostra a pessoa, a última mensagem, a hora e as não lidas', async () => {
     expect(texto()).toContain('Carregando conversas...');
     await responder([
       conversa('c1', 'Rita', { naoLidas: 2 }),
@@ -83,8 +83,8 @@ describe('ListaConversas', () => {
       '/conversas/c3',
     ]);
     const partes = itens().map((item) => item.textContent!.replace(/\s+/g, ' ').trim());
-    expect(partes[0]).toMatch(/Rita ?Casa em Campeche ?Aceita gato\? ?24\/12\/2026.* 2 não lidas/);
-    expect(partes[1]).toMatch(/José ?Casa em Campeche ?Você: Até amanhã ?24\/12\/2026/);
+    expect(partes[0]).toMatch(/Rita ?Aceita gato\? ?24\/12\/2026.* 2 não lidas/);
+    expect(partes[1]).toMatch(/José ?Você: Até amanhã ?24\/12\/2026/);
     expect(partes[1]).not.toContain('não lida');
     expect(partes[2]).toContain('99+ não lidas');
     expect(itens().map((item) => item.className)).toEqual(['nao-lida', '', 'nao-lida']);

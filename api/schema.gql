@@ -49,11 +49,15 @@ type Candidato {
 
   """DDD e número, só dígitos"""
   telefone: String!
+
+  """
+  Se enviou o pedido com login. Só então o dono pode abrir uma conversa com ele
+  """
+  temConta: Boolean!
 }
 
 type Conversa {
   id: ID!
-  imovel: ImovelDaConversa!
 
   """As que o outro enviou e quem consulta ainda não viu"""
   naoLidas: Int!
@@ -212,13 +216,11 @@ type ImovelComCandidatos {
   uf: String!
 }
 
-type ImovelDaConversa {
-  ativo: Boolean!
-  bairro: String!
-  capa: Foto
-  cidade: String!
-  id: ID!
-  tipo: TipoImovel!
+"""A conversa com uma pessoa, que pode ainda não ter começado"""
+type InicioDeConversa {
+  """Nulo enquanto não houver nenhuma mensagem entre as duas"""
+  conversaId: ID
+  outro: Participante!
 }
 
 type Mensagem {
@@ -258,9 +260,14 @@ type Mutation {
   inativarImovel(id: ID!): Imovel!
 
   """
-  Devolve o id da conversa. Se já existir uma da mesma pessoa sobre o imóvel, a mensagem entra nela
+  Devolve o id da conversa. Se as duas pessoas já tiverem uma, a mensagem entra nela
   """
-  iniciarConversa(dados: DadosMensagemInput!, imovelId: ID!): ID!
+  iniciarConversaComCandidato(candidatoId: ID!, dados: DadosMensagemInput!): ID!
+
+  """
+  Devolve o id da conversa. Se as duas pessoas já tiverem uma, a mensagem entra nela
+  """
+  iniciarConversaComProprietario(dados: DadosMensagemInput!, imovelId: ID!): ID!
 
   """
   Marca todas até o número informado. Devolve quantas continuam não lidas, em todas as conversas
@@ -431,11 +438,16 @@ type Query {
   candidatosPorImovel: [QuantidadeDeCandidatos!]!
   conversa(id: ID!): Conversa!
 
-  """Id da conversa que a pessoa logada começou sobre o imóvel, ou nulo"""
-  conversaSobreImovel(imovelId: ID!): ID
+  """
+  Com quem pediu para alugar um imóvel da pessoa logada. Só quando o candidato tem conta
+  """
+  conversaComCandidato(candidatoId: ID!): InicioDeConversa!
+
+  """Com quem anuncia o imóvel, que só serve para dizer quem é a pessoa"""
+  conversaComProprietario(imovelId: ID!): InicioDeConversa!
 
   """
-  As dos próprios imóveis e as que a pessoa logada começou, da mensagem mais nova à mais antiga, 10 por página
+  As da pessoa logada, da mensagem mais nova à mais antiga, 10 por página
   """
   conversas(
     """A partir de 1. Depois da última, vem a última"""

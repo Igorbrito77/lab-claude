@@ -16,7 +16,8 @@ cobrança e pagamento, não.
 |---|---|
 | Imóvel | Unidade que pode ser alugada, com endereço e valor anunciado |
 | Conta | Cadastro com e-mail e senha, de quem anuncia ou quer alugar. No código, é `Proprietario` |
-| Conversa | Mensagens entre o dono de um imóvel e outra conta, o interessado, sobre ele. No máximo uma por imóvel e interessado. Não se edita nem se apaga |
+| Candidato | Quem pediu para alugar um imóvel, com login ou sem. No código, é `Interesse`. Só o que pediu com login tem conta ligada; o e-mail digitado NUNCA serve para ligar, porque não é confirmado |
+| Conversa | Mensagens entre duas contas, sem ligação com um imóvel. No máximo uma por par, não importa quem começou. Começa pelo anúncio (com o dono) ou pelo pedido (com o candidato que tem conta). Não se edita nem se apaga |
 | Inquilino | Pessoa que aluga |
 | Contrato | Liga um imóvel a um inquilino por um período, com valor e dia de vencimento |
 | Cobrança | Valor devido de um contrato em uma competência (mês/ano) |

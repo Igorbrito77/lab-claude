@@ -4,8 +4,15 @@ import { PaginaArgs } from '../comum/pagina.js';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { ProprietarioLogado } from '../sessao/sessao.guard.js';
-import { ConversaNaoEncontrada } from './conversa.erros.js';
-import { ConversaDoParticipante, PaginaDeConversas } from './conversa.model.js';
+import {
+  CandidatoNaoEncontrado,
+  ConversaNaoEncontrada,
+} from './conversa.erros.js';
+import {
+  ConversaDoParticipante,
+  InicioDeConversa,
+  PaginaDeConversas,
+} from './conversa.model.js';
 import { ConversaService } from './conversa.service.js';
 import { DadosMensagemInput } from './dto/dados-mensagem.input.js';
 import { TrechoDaConversaArgs } from './dto/trecho-da-conversa.args.js';
@@ -18,6 +25,9 @@ const idDeConversa = new ParseUUIDPipe({
 const idDeImovel = new ParseUUIDPipe({
   exceptionFactory: () => new ImovelIndisponivel(),
 });
+const idDeCandidato = new ParseUUIDPipe({
+  exceptionFactory: () => new CandidatoNaoEncontrado(),
+});
 
 @Resolver(() => ConversaDoParticipante)
 export class ConversaResolver {
@@ -25,7 +35,7 @@ export class ConversaResolver {
 
   @Query(() => PaginaDeConversas, {
     description:
-      'As dos próprios imóveis e as que a pessoa logada começou, da mensagem mais nova à mais antiga, 10 por página',
+      'As da pessoa logada, da mensagem mais nova à mais antiga, 10 por página',
   })
   conversas(
     @ProprietarioLogado() { id: contaId }: Proprietario,
@@ -49,16 +59,26 @@ export class ConversaResolver {
     return this.conversaService.buscar(contaId, id);
   }
 
-  @Query(() => ID, {
-    nullable: true,
+  @Query(() => InicioDeConversa, {
     description:
-      'Id da conversa que a pessoa logada começou sobre o imóvel, ou nulo',
+      'Com quem anuncia o imóvel, que só serve para dizer quem é a pessoa',
   })
-  conversaSobreImovel(
+  conversaComProprietario(
     @ProprietarioLogado() { id: contaId }: Proprietario,
     @Args('imovelId', { type: () => ID }, idDeImovel) imovelId: string,
-  ): Promise<string | null> {
-    return this.conversaService.buscarSobreImovel(contaId, imovelId);
+  ): Promise<InicioDeConversa> {
+    return this.conversaService.buscarComProprietario(contaId, imovelId);
+  }
+
+  @Query(() => InicioDeConversa, {
+    description:
+      'Com quem pediu para alugar um imóvel da pessoa logada. Só quando o candidato tem conta',
+  })
+  conversaComCandidato(
+    @ProprietarioLogado() { id: contaId }: Proprietario,
+    @Args('candidatoId', { type: () => ID }, idDeCandidato) candidatoId: string,
+  ): Promise<InicioDeConversa> {
+    return this.conversaService.buscarComCandidato(contaId, candidatoId);
   }
 
   @Query(() => [Mensagem], {
@@ -75,14 +95,34 @@ export class ConversaResolver {
 
   @Mutation(() => ID, {
     description:
-      'Devolve o id da conversa. Se já existir uma da mesma pessoa sobre o imóvel, a mensagem entra nela',
+      'Devolve o id da conversa. Se as duas pessoas já tiverem uma, a mensagem entra nela',
   })
-  iniciarConversa(
+  iniciarConversaComProprietario(
     @ProprietarioLogado() { id: contaId }: Proprietario,
     @Args('imovelId', { type: () => ID }, idDeImovel) imovelId: string,
     @Args('dados') { texto }: DadosMensagemInput,
   ): Promise<string> {
-    return this.conversaService.iniciar(contaId, imovelId, texto);
+    return this.conversaService.iniciarComProprietario(
+      contaId,
+      imovelId,
+      texto,
+    );
+  }
+
+  @Mutation(() => ID, {
+    description:
+      'Devolve o id da conversa. Se as duas pessoas já tiverem uma, a mensagem entra nela',
+  })
+  iniciarConversaComCandidato(
+    @ProprietarioLogado() { id: contaId }: Proprietario,
+    @Args('candidatoId', { type: () => ID }, idDeCandidato) candidatoId: string,
+    @Args('dados') { texto }: DadosMensagemInput,
+  ): Promise<string> {
+    return this.conversaService.iniciarComCandidato(
+      contaId,
+      candidatoId,
+      texto,
+    );
   }
 
   @Mutation(() => Boolean)

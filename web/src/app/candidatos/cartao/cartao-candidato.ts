@@ -3,13 +3,14 @@ import { linkDoEmail, linkDoTelefone, linkDoWhatsApp } from '../../comum/contato
 import { formatarDataHora, formatarTelefone } from '../../comum/formato';
 import { nomearImovel } from '../../comum/imovel';
 import { Retrato } from '../../comum/retrato';
+import { LinkConversa } from '../../conversas/link/link-conversa';
 import { Candidato } from '../candidatos.query';
 import { ResumoImovel } from '../imovel/resumo-imovel';
 
 /** Um pedido, com os dados do candidato e os caminhos para responder. */
 @Component({
   selector: 'app-cartao-candidato',
-  imports: [ResumoImovel, Retrato],
+  imports: [LinkConversa, ResumoImovel, Retrato],
   templateUrl: './cartao-candidato.html',
   styleUrl: './cartao-candidato.scss',
 })

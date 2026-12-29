@@ -1,5 +1,14 @@
 import { ParseUUIDPipe } from '@nestjs/common';
-import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  ID,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { ImovelIndisponivel } from '../imovel/imovel.erros.js';
 import { Proprietario } from '../proprietario/proprietario.entity.js';
 import { lerToken } from '../sessao/cookie.js';
@@ -70,5 +79,13 @@ export class InteresseResolver {
     @ProprietarioLogado() { id: donoId }: Proprietario,
   ): Promise<QuantidadeDeCandidatos[]> {
     return this.interesseService.contarPorImovel(donoId);
+  }
+
+  @ResolveField(() => Boolean, {
+    description:
+      'Se enviou o pedido com login. Só então o dono pode abrir uma conversa com ele',
+  })
+  temConta(@Parent() { contaId }: Pick<Interesse, 'contaId'>): boolean {
+    return contaId !== null;
   }
 }

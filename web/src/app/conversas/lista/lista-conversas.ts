@@ -6,7 +6,6 @@ import { aCada } from '../../comum/a-cada';
 import { abreviar } from '../../comum/contador/contador';
 import { FiltrosDaUrl } from '../../comum/filtros/filtros-da-url';
 import { formatarDataHora } from '../../comum/formato';
-import { nomearImovel } from '../../comum/imovel';
 import { levarAte } from '../../comum/levar-ate';
 import { manterEnquantoCarrega } from '../../comum/manter-enquanto-carrega';
 import { descreverPosicao, Pagina } from '../../comum/paginacao/pagina';
@@ -20,8 +19,7 @@ import { ConversasService } from '../conversas.service';
 const INTERVALO_EM_MS = 5000;
 
 /**
- * As conversas da pessoa logada, sobre os imóveis dela e sobre os dos outros. Enquanto estiver à vista, a
- * página aberta é buscada de novo. O número de não lidas do cabeçalho não serve de aviso: ele não muda se uma
+ * As conversas da pessoa logada, uma por pessoa. Enquanto estiver à vista, a página aberta é buscada de novo. O número de não lidas do cabeçalho não serve de aviso: ele não muda se uma
  * for lida e outra chegar, nem se a pessoa responder por outro aparelho.
  */
 @Component({
@@ -40,7 +38,6 @@ export class ListaConversas {
 
   protected readonly abreviar = abreviar;
   protected readonly formatarDataHora = formatarDataHora;
-  protected readonly nomearImovel = nomearImovel;
 
   protected readonly consulta = rxResource({
     params: () => this.url.pagina(),

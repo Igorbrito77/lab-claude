@@ -45,9 +45,11 @@ const DO_PROPRIETARIO = {
   mensagensNaoLidas: '{ mensagensNaoLidas }',
   marcarConversaComoLida: `mutation { marcarConversaComoLida(conversaId: ${ID}, ate: 1) }`,
   conversa: `{ conversa(id: ${ID}) { id } }`,
-  conversaSobreImovel: `{ conversaSobreImovel(imovelId: ${ID}) }`,
+  conversaComProprietario: `{ conversaComProprietario(imovelId: ${ID}) { conversaId } }`,
+  conversaComCandidato: `{ conversaComCandidato(candidatoId: ${ID}) { conversaId } }`,
   mensagens: `{ mensagens(conversaId: ${ID}) { numero } }`,
-  iniciarConversa: `mutation { iniciarConversa(imovelId: ${ID}, dados: { texto: "Oi" }) }`,
+  iniciarConversaComProprietario: `mutation { iniciarConversaComProprietario(imovelId: ${ID}, dados: { texto: "Oi" }) }`,
+  iniciarConversaComCandidato: `mutation { iniciarConversaComCandidato(candidatoId: ${ID}, dados: { texto: "Oi" }) }`,
   enviarMensagem: `mutation { enviarMensagem(conversaId: ${ID}, dados: { texto: "Oi" }) }`,
 };
 const PUBLICAS = [

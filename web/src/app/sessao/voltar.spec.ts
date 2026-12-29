@@ -3,12 +3,14 @@ import { lerVoltar } from './voltar';
 const ID = '0b8f1f6e-6a1d-4c57-9b43-6f1f0c9e2a11';
 
 describe('lerVoltar', () => {
-  it.each([`/imoveis/${ID}/conversa`, `/conversas/${ID}`, `/conversas/${ID.toUpperCase()}`])(
-    'aceita %s',
-    (endereco) => {
-      expect(lerVoltar(endereco)).toBe(endereco);
-    },
-  );
+  it.each([
+    `/imoveis/${ID}/conversa`,
+    `/candidatos/${ID}/conversa`,
+    `/conversas/${ID}`,
+    `/conversas/${ID.toUpperCase()}`,
+  ])('aceita %s', (endereco) => {
+    expect(lerVoltar(endereco)).toBe(endereco);
+  });
 
   it.each([
     undefined,
@@ -18,6 +20,8 @@ describe('lerVoltar', () => {
     '/meus-imoveis',
     '/conversas',
     `/imoveis/${ID}`,
+    `/candidatos/${ID}`,
+    `/meus-imoveis/${ID}/conversa`,
     '/conversas/41',
     '/conversas/../sair',
     `/conversas/${ID}/outra`,

@@ -184,7 +184,7 @@ describe('Cadastro', () => {
     });
 
     it('CA02: diz o motivo, cria a conta e volta à conversa', async () => {
-      expect(texto()).toContain('Para conversar sobre um imóvel, é preciso ter uma conta.');
+      expect(texto()).toContain('Para conversar, é preciso ter uma conta.');
       expect(linksDoLogin()).toEqual([voltaAoLogin]);
 
       enviar();

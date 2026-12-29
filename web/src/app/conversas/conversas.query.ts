@@ -1,6 +1,6 @@
 import { gql } from 'apollo-angular';
 import { Pagina } from '../comum/paginacao/pagina';
-import { Foto, TipoImovel } from '../imoveis/imovel.model';
+import { Foto } from '../imoveis/imovel.model';
 
 /** A outra pessoa. A API não informa o e-mail nem o telefone dela. */
 export interface Participante {
@@ -8,24 +8,19 @@ export interface Participante {
   foto: Foto | null;
 }
 
-export interface ImovelDaConversa {
-  id: string;
-  tipo: TipoImovel;
-  bairro: string;
-  cidade: string;
-  ativo: boolean;
-  capa: Foto | null;
-}
+/** De quem a pessoa abre a conversa: quem anuncia um imóvel ou quem pediu para alugar um dela. */
+export type Com = 'proprietario' | 'candidato';
 
-/** Com quem e sobre o que é a conversa. */
-export interface Assunto {
+/** A conversa com uma pessoa, que pode ainda não ter começado. */
+export interface InicioDeConversa {
+  conversaId: string | null;
   outro: Participante;
-  imovel: ImovelDaConversa;
 }
 
 /** Uma conversa na lista. */
-export interface Conversa extends Assunto {
+export interface Conversa {
   id: string;
+  outro: Participante;
   ultimaMensagem: {
     /** O começo do texto. */
     trecho: string;
@@ -47,26 +42,12 @@ export interface Mensagem {
 /** Quantas mensagens a API devolve por vez. */
 export const MENSAGENS_POR_CONSULTA = 30;
 
-const CAMPOS_DO_ASSUNTO = gql`
-  fragment CamposDoAssunto on Conversa {
-    id
-    outro {
-      nome
-      foto {
-        id
-        url
-      }
-    }
-    imovel {
+const CAMPOS_DO_PARTICIPANTE = gql`
+  fragment CamposDoParticipante on Participante {
+    nome
+    foto {
       id
-      tipo
-      bairro
-      cidade
-      ativo
-      capa {
-        id
-        url
-      }
+      url
     }
   }
 `;
@@ -84,7 +65,10 @@ export const CONVERSAS = gql<{ conversas: Pagina<Conversa> }, { pagina: number }
   query Conversas($pagina: Int!) {
     conversas(pagina: $pagina) {
       itens {
-        ...CamposDoAssunto
+        id
+        outro {
+          ...CamposDoParticipante
+        }
         ultimaMensagem {
           trecho
           criadaEm
@@ -97,19 +81,25 @@ export const CONVERSAS = gql<{ conversas: Pagina<Conversa> }, { pagina: number }
       paginas
     }
   }
-  ${CAMPOS_DO_ASSUNTO}
+  ${CAMPOS_DO_PARTICIPANTE}
 `;
 
-export const CONVERSA = gql<{ conversa: Assunto; mensagens: Mensagem[] }, { id: string }>`
+export const CONVERSA = gql<
+  { conversa: Pick<Conversa, 'id' | 'outro'>; mensagens: Mensagem[] },
+  { id: string }
+>`
   query ConversaPorId($id: ID!) {
     conversa(id: $id) {
-      ...CamposDoAssunto
+      id
+      outro {
+        ...CamposDoParticipante
+      }
     }
     mensagens(conversaId: $id) {
       ...CamposDaMensagem
     }
   }
-  ${CAMPOS_DO_ASSUNTO}
+  ${CAMPOS_DO_PARTICIPANTE}
   ${CAMPOS_DA_MENSAGEM}
 `;
 
@@ -126,11 +116,28 @@ export const MENSAGENS = gql<
   ${CAMPOS_DA_MENSAGEM}
 `;
 
-export const CONVERSA_SOBRE_IMOVEL = gql<
-  { conversaSobreImovel: string | null },
-  { imovelId: string }
->`
-  query ConversaSobreImovel($imovelId: ID!) {
-    conversaSobreImovel(imovelId: $imovelId)
-  }
-`;
+/** O `id` é do imóvel ou do pedido do candidato. */
+export const INICIO_DE_CONVERSA = {
+  proprietario: gql<{ inicio: InicioDeConversa }, { id: string }>`
+    query ConversaComProprietario($id: ID!) {
+      inicio: conversaComProprietario(imovelId: $id) {
+        conversaId
+        outro {
+          ...CamposDoParticipante
+        }
+      }
+    }
+    ${CAMPOS_DO_PARTICIPANTE}
+  `,
+  candidato: gql<{ inicio: InicioDeConversa }, { id: string }>`
+    query ConversaComCandidato($id: ID!) {
+      inicio: conversaComCandidato(candidatoId: $id) {
+        conversaId
+        outro {
+          ...CamposDoParticipante
+        }
+      }
+    }
+    ${CAMPOS_DO_PARTICIPANTE}
+  `,
+} satisfies Record<Com, unknown>;

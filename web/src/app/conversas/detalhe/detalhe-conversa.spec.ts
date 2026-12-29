@@ -3,9 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ApolloTestingController, ApolloTestingModule } from 'apollo-angular/testing';
 import { SessaoService } from '../../sessao/sessao.service';
-import { CASA, COM_A_RITA, mensagem, mensagens, recusa } from '../conversa.exemplo';
+import { COM_A_RITA, mensagem, mensagens, recusa } from '../conversa.exemplo';
 import { ENVIAR_MENSAGEM } from '../conversas.mutation';
-import { Assunto, CONVERSA, Mensagem, MENSAGENS } from '../conversas.query';
+import { CONVERSA, Mensagem, MENSAGENS } from '../conversas.query';
 import { DetalheConversa } from './detalhe-conversa';
 
 /** O que a tela faz sozinha, como buscar novas e marcar como lida, está em `conversa-ao-vivo.spec.ts`. */
@@ -47,11 +47,11 @@ describe('DetalheConversa', () => {
     )!;
   const falha = () => new Error('sem conexão');
 
-  async function abrir(lista: Mensagem[], assunto: Partial<Assunto> = {}): Promise<void> {
+  async function abrir(lista: Mensagem[]): Promise<void> {
     await ate(() => {
       const pedido = api.expectOne(CONVERSA);
       expect(pedido.operation.variables).toEqual({ id: 'c1' });
-      pedido.flushData({ conversa: { ...COM_A_RITA, ...assunto }, mensagens: lista });
+      pedido.flushData({ conversa: COM_A_RITA, mensagens: lista });
     });
     await ate(() => expect(itens()).toHaveLength(lista.length));
   }
@@ -74,7 +74,7 @@ describe('DetalheConversa', () => {
     });
   }
 
-  it('CA08: mostra a pessoa, o imóvel e as mensagens em ordem, com quem enviou e quando', async () => {
+  it('CA08: mostra a pessoa e as mensagens em ordem, com quem enviou e quando', async () => {
     expect(texto()).toContain('Carregando conversa...');
     await abrir([
       mensagem(1, { texto: 'Aceita gato?' }),
@@ -82,11 +82,6 @@ describe('DetalheConversa', () => {
     ]);
 
     expect(tela().querySelector('h1')!.textContent).toBe('Rita');
-    const imovel = tela().querySelector('.imovel')!;
-    expect(imovel.textContent).toContain('Casa em Campeche');
-    expect(imovel.textContent).toContain('Florianópolis');
-    expect(imovel.querySelector('a')!.getAttribute('href')).toBe('/imoveis/a1');
-    expect(imovel.querySelector('img')!.getAttribute('src')).toBe('/fotos/f1');
     expect(itens().map((item) => item.querySelector('strong')!.textContent)).toEqual([
       'Rita',
       'Você',
@@ -103,16 +98,6 @@ describe('DetalheConversa', () => {
     const conteudo = itens()[0].querySelector('.texto')!;
     expect(conteudo.textContent).toBe(digitado);
     expect(conteudo.children).toHaveLength(0);
-  });
-
-  it('CA14: o imóvel inativo aparece como tal, sem link, e o envio continua aberto', async () => {
-    await abrir([mensagem(1)], { imovel: { ...CASA, ativo: false, capa: null } });
-
-    const imovel = tela().querySelector('.imovel')!;
-    expect(imovel.textContent).toContain('Inativo');
-    expect(imovel.querySelector('a')).toBeNull();
-    expect(imovel.querySelector('img')!.getAttribute('src')).toBe('/sem-foto.svg');
-    expect(campo().readOnly).toBe(false);
   });
 
   it('CA08: Enter envia, e a tela mostra o que veio depois da última, inclusive do outro', async () => {

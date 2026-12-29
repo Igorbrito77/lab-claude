@@ -1,5 +1,5 @@
 const ID = '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}';
-const CONVERSA = new RegExp(`^/(imoveis/${ID}/conversa|conversas/${ID})$`, 'i');
+const CONVERSA = new RegExp(`^/((imoveis|candidatos)/${ID}/conversa|conversas/${ID})$`, 'i');
 
 /**
  * Para onde ir depois do login, que só pode ser uma conversa. Qualquer outro valor é ignorado, para ninguém

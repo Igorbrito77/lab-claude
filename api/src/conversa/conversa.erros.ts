@@ -24,6 +24,26 @@ export class ConversaNoProprioImovel extends ConflictException {
   }
 }
 
+/** A mesma resposta para o que não existe e para o pedido feito a outro dono. */
+export class CandidatoNaoEncontrado extends NotFoundException {
+  constructor() {
+    super({
+      codigo: 'CANDIDATO_NAO_ENCONTRADO',
+      message: 'Este candidato não existe ou não é de um imóvel seu.',
+    });
+  }
+}
+
+export class CandidatoSemConta extends ConflictException {
+  constructor() {
+    super({
+      codigo: 'CANDIDATO_SEM_CONTA',
+      message:
+        'Este candidato enviou o pedido sem entrar em uma conta. Responda por telefone, WhatsApp ou e-mail.',
+    });
+  }
+}
+
 export class MuitasMensagens extends HttpException {
   constructor() {
     super(

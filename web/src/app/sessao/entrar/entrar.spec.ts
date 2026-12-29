@@ -91,7 +91,7 @@ describe('Entrar', () => {
 
     it('CA02: diz o motivo, leva ao cadastro sem perder a conversa e volta a ela', async () => {
       pedirPor(CONVERSA);
-      expect(texto()).toContain('Para conversar sobre um imóvel, é preciso ter uma conta.');
+      expect(texto()).toContain('Para conversar, é preciso ter uma conta.');
       expect(cadastro().getAttribute('href')).toBe(
         `/cadastro?voltar=${encodeURIComponent(CONVERSA)}`,
       );

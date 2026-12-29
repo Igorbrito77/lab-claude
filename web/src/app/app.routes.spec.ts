@@ -7,9 +7,9 @@ import { ANUNCIO } from './anuncios/anuncios.query';
 import { routes } from './app.routes';
 import { CANDIDATOS } from './candidatos/candidatos.query';
 import { emPagina } from './comum/paginacao/pagina.exemplo';
-import { COM_A_RITA, mensagem } from './conversas/conversa.exemplo';
+import { COM_A_RITA, mensagem, participante, recusa } from './conversas/conversa.exemplo';
 import { INICIAR_CONVERSA } from './conversas/conversas.mutation';
-import { CONVERSA, CONVERSA_SOBRE_IMOVEL } from './conversas/conversas.query';
+import { CONVERSA, INICIO_DE_CONVERSA } from './conversas/conversas.query';
 import { ANUNCIO_ABERTO, IMOVEL } from './imoveis/imovel.exemplo';
 import { MEUS_IMOVEIS } from './imoveis/imoveis.query';
 import { ENTRAR } from './sessao/sessao.mutation';
@@ -166,23 +166,24 @@ describe('rotas', () => {
           .expectOne(ENTRAR)
           .flushData({ entrar: { __typename: 'Proprietario', id: 'p2', nome } as never }),
       );
-      await ate(() =>
-        api().expectOne(CONVERSA_SOBRE_IMOVEL).flushData({ conversaSobreImovel: null }),
-      );
     }
 
     it('CA02 e CA05: do imóvel ao login, à conversa e, ao voltar, ao imóvel', async () => {
       await pedirConversa();
-      expect(tela().textContent).toContain('Para conversar sobre um imóvel');
+      expect(tela().textContent).toContain('Para conversar, é preciso ter uma conta.');
       await entrar('Rita');
-      await responderAnuncio();
+      await ate(() =>
+        api()
+          .expectOne(INICIO_DE_CONVERSA.proprietario)
+          .flushData({ inicio: { conversaId: null, outro: participante('Pancho') } }),
+      );
       await ate(() => expect(tela().querySelector('textarea')).not.toBeNull());
       expect(url()).toBe(`/imoveis/${IMOVEL_ID}/conversa`);
 
       preencher('textarea', 'Aceita gato?');
       tela().querySelector<HTMLButtonElement>('button[type=submit]')!.click();
       await ate(() =>
-        api().expectOne(INICIAR_CONVERSA).flushData({ iniciarConversa: CONVERSA_ID }),
+        api().expectOne(INICIAR_CONVERSA.proprietario).flushData({ iniciada: CONVERSA_ID }),
       );
       await ate(() =>
         api()
@@ -197,10 +198,32 @@ describe('rotas', () => {
       await ate(() => expect(url()).toBe(`/imoveis/${IMOVEL_ID}`));
     });
 
+    it('do pedido do candidato à conversa com ele', async () => {
+      navegador = await RouterTestingHarness.create();
+      const navegacao = navegador.navigateByUrl(`/candidatos/${IMOVEL_ID}/conversa`);
+      const eu = { __typename: 'Proprietario', id: 'p1', nome: 'Pancho' };
+      await vi.waitFor(() => api().expectOne(EU).flushData({ eu }));
+      await navegacao;
+      await ate(() => {
+        const pedido = api().expectOne(INICIO_DE_CONVERSA.candidato);
+        expect(pedido.operation.variables).toEqual({ id: IMOVEL_ID });
+        pedido.flushData({ inicio: { conversaId: null, outro: participante('Rita') } });
+      });
+
+      await ate(() => expect(tela().querySelector('h1')!.textContent).toBe('Rita'));
+      expect(tela().querySelector('a')!.getAttribute('href')).toBe(
+        `/candidatos?pedido=${IMOVEL_ID}`,
+      );
+    });
+
     it('CA03: o dono que entra chega à tela do imóvel dele', async () => {
       await pedirConversa();
       await entrar('Pancho');
-      await responderAnuncio(true);
+      await ate(() =>
+        api()
+          .expectOne(INICIO_DE_CONVERSA.proprietario)
+          .flush(recusa('CONVERSA_NO_PROPRIO_IMOVEL', 'Este imóvel é seu.')),
+      );
       await ate(() => expect(url()).toBe(`/imoveis/${IMOVEL_ID}`));
       await responderAnuncio(true);
 

@@ -23,6 +23,7 @@ export const routes: Routes = [
   },
   {
     path: 'imoveis/:id/conversa',
+    data: { com: 'proprietario' },
     canActivate: [exigirLogin],
     loadComponent: () => import('./conversas/nova/nova-conversa').then((m) => m.NovaConversa),
   },
@@ -41,6 +42,12 @@ export const routes: Routes = [
     path: 'candidatos',
     canActivate: [exigirLogin],
     loadComponent: () => import('./candidatos/candidatos').then((m) => m.Candidatos),
+  },
+  {
+    path: 'candidatos/:id/conversa',
+    data: { com: 'candidato' },
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./conversas/nova/nova-conversa').then((m) => m.NovaConversa),
   },
   {
     path: 'meu-perfil',

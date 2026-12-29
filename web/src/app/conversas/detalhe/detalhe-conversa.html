@@ -10,7 +10,7 @@
     <p role="alert" class="erro">Não foi possível carregar a conversa.</p>
     <button type="button" class="botao" (click)="tentarDeNovo()">Tentar de novo</button>
   } @else if (consulta.value(); as conversa) {
-    <app-assunto-da-conversa [assunto]="conversa" />
+    <app-pessoa-da-conversa [pessoa]="conversa.outro" />
     <app-historico
       [mensagens]="mensagens()"
       [outro]="conversa.outro.nome"

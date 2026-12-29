@@ -210,6 +210,7 @@ describe('DetalheAnuncio', () => {
       [...tela().querySelectorAll('a')].find(
         (link) => link.textContent!.trim() === 'Conversar com o proprietário',
       );
+    const icone = () => tela().querySelector('app-secao-proprietario app-link-conversa a');
 
     it('CA01: quem não é o dono conversa ao lado de "Alugar", tenha ou não enviado interesse', async () => {
       await abrir();
@@ -228,6 +229,22 @@ describe('DetalheAnuncio', () => {
     it('CA01: o dono não conversa consigo mesmo', async () => {
       await abrir({ meu: true });
       expect(conversar()).toBeUndefined();
+      expect(icone()).toBeNull();
+    });
+
+    it('o ícone depois do telefone do proprietário abre a mesma conversa', async () => {
+      await abrir({ proprietario: { ...PROPRIETARIO, telefone: '31999990000' } });
+      expect(icone()!.getAttribute('href')).toBe('/imoveis/a1/conversa');
+      expect(icone()!.getAttribute('aria-label')).toBe(`Conversar com ${PROPRIETARIO.nome}`);
+      const [telefone, depois] = tela().querySelectorAll('app-secao-proprietario a');
+      expect(telefone.getAttribute('href')).toMatch(/^tel:/);
+      expect(depois).toBe(icone());
+    });
+
+    it('sem telefone, o ícone continua', async () => {
+      await abrir({ proprietario: { ...PROPRIETARIO, telefone: null } });
+      expect(texto()).not.toContain('Telefone:');
+      expect(icone()).not.toBeNull();
     });
   });
 

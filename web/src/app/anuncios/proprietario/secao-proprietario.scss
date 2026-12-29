@@ -48,11 +48,24 @@ ul {
   list-style: none;
 }
 
-p {
-  margin: 0.75rem 0 0;
+.contatos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+
+  &:empty {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+  }
 }
 
 // Mantém as quebras de linha que o proprietário digitou.
 .apresentacao {
+  margin: 0.75rem 0 0;
   white-space: pre-line;
 }

@@ -31,7 +31,10 @@ export class InteresseService {
     private readonly interesses: Repository<Interesse>,
   ) {}
 
-  /** `logadoId` é o proprietário logado, se houver: ele não aluga o próprio imóvel (RN36). */
+  /**
+   * `logadoId` é a conta logada, se houver: ela não aluga o próprio imóvel (RN36) e fica no pedido, para o
+   * dono poder conversar com ela.
+   */
   async registrar(
     imovelId: string,
     dados: DadosInteresseInput,
@@ -69,6 +72,7 @@ export class InteresseService {
         telefone: dados.telefone,
         email: dados.email.toLowerCase(),
         mensagem: dados.mensagem ?? null,
+        contaId: logadoId ?? null,
       });
     });
   }

@@ -1,23 +1,14 @@
-import { FOTO } from '../imoveis/imovel.exemplo';
-import { Assunto, Conversa, Mensagem } from './conversas.query';
+import { Conversa, Mensagem, Participante } from './conversas.query';
 
 /** Usados nos testes, como a API devolve. */
-export const CASA = {
-  __typename: 'ImovelDaConversa',
-  id: 'a1',
-  tipo: 'CASA' as const,
-  bairro: 'Campeche',
-  cidade: 'Florianópolis',
-  ativo: true,
-  capa: FOTO,
-};
+export const participante = (nome: string): Participante =>
+  ({ __typename: 'Participante', nome, foto: null }) as Participante;
 
-/** A conversa sobre a casa, vista pelo Pancho, dono dela. */
-export const COM_A_RITA: Assunto & { __typename: string; id: string } = {
+/** A conversa vista pelo Pancho, que está do outro lado. */
+export const COM_A_RITA: Pick<Conversa, 'id' | 'outro'> & { __typename: string } = {
   __typename: 'Conversa',
   id: 'c1',
-  outro: { __typename: 'Participante', nome: 'Rita', foto: null } as Assunto['outro'],
-  imovel: CASA,
+  outro: participante('Rita'),
 };
 
 /** Uma linha da lista, já lida a não ser que a mudança diga outra coisa. */
@@ -25,7 +16,7 @@ export function conversa(id: string, nome: string, mudanca: Partial<Conversa> = 
   return {
     ...COM_A_RITA,
     id,
-    outro: { ...COM_A_RITA.outro, nome },
+    outro: participante(nome),
     ultimaMensagem: {
       __typename: 'UltimaMensagem',
       trecho: 'Aceita gato?',

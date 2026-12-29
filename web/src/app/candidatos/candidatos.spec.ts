@@ -564,6 +564,17 @@ describe('Candidatos', () => {
     );
   });
 
+  it('só o candidato com conta tem o ícone de conversa, antes do WhatsApp', async () => {
+    await abrirComLista([{ ...RITA, temConta: true }, RITA_NO_APARTAMENTO]);
+    const [comConta, semConta] = cartoes();
+
+    const [conversa, whatsapp] = comConta.querySelectorAll('.contatos a');
+    expect(conversa.getAttribute('href')).toBe('/candidatos/rita-casa/conversa');
+    expect(conversa.getAttribute('aria-label')).toBe('Conversar com Rita Lima');
+    expect(whatsapp.textContent).toContain('WhatsApp');
+    expect(semConta.querySelector('app-link-conversa')).toBeNull();
+  });
+
   describe('sem resultado', () => {
     it('CA13: quem não tem nenhum candidato vê isso, mesmo com a busca preenchida', async () => {
       await abrir([], '/candidatos', {}, []);

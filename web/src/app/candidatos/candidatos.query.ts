@@ -28,6 +28,8 @@ export interface Candidato {
   criadoEm: string;
   /** Se o proprietário ainda não o tinha visto quando a visita começou. */
   novo: boolean;
+  /** Se enviou o pedido com login. Sem conta, não há com quem abrir a conversa. */
+  temConta: boolean;
   imovel: ImovelDoCandidato;
 }
 
@@ -102,6 +104,7 @@ export const CANDIDATOS = gql<{ candidatos: PaginaDeCandidatos }, ConsultaDeCand
         mensagem
         criadoEm
         novo
+        temConta
         imovel {
           id
           tipo

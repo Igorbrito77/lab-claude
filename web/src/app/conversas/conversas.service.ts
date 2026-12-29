@@ -5,11 +5,12 @@ import { Pagina } from '../comum/paginacao/pagina';
 import { EM_SEGUNDO_PLANO } from '../sessao/sessao-encerrada';
 import { ENVIAR_MENSAGEM, INICIAR_CONVERSA, MARCAR_CONVERSA_COMO_LIDA } from './conversas.mutation';
 import {
-  Assunto,
+  Com,
   Conversa,
   CONVERSA,
-  CONVERSA_SOBRE_IMOVEL,
   CONVERSAS,
+  INICIO_DE_CONVERSA,
+  InicioDeConversa,
   Mensagem,
   MENSAGENS,
 } from './conversas.query';
@@ -20,7 +21,7 @@ const ESPERA_MAXIMA_EM_MS = 10_000;
 /** Sozinha, a tela não leva ninguém ao login. O Apollo juntaria a consulta a uma igual sem resposta. */
 const VERIFICACAO = { ...EM_SEGUNDO_PLANO, queryDeduplication: false };
 
-export interface ConversaAberta extends Assunto {
+export interface ConversaAberta extends Pick<Conversa, 'id' | 'outro'> {
   /** As mais novas, da mais antiga à mais nova. */
   mensagens: Mensagem[];
 }
@@ -60,11 +61,11 @@ export class ConversasService {
       .pipe(map(({ data }) => ({ ...data!.conversa, mensagens: data!.mensagens })));
   }
 
-  /** O id da que a pessoa já começou sobre o imóvel. */
-  buscarSobreImovel(imovelId: string): Observable<string | null> {
+  /** A conversa com quem anuncia o imóvel ou com quem fez o pedido deste id, que talvez não tenha começado. */
+  procurar(com: Com, id: string): Observable<InicioDeConversa> {
     return this.apollo
-      .query({ query: CONVERSA_SOBRE_IMOVEL, variables: { imovelId }, fetchPolicy: 'no-cache' })
-      .pipe(map(({ data }) => data!.conversaSobreImovel));
+      .query({ query: INICIO_DE_CONVERSA[com], variables: { id }, fetchPolicy: 'no-cache' })
+      .pipe(map(({ data }) => data!.inicio));
   }
 
   /** É a pessoa quem pede, mas ir ao login apagaria o que ela está escrevendo (RN30 da spec 009). */
@@ -109,10 +110,10 @@ export class ConversasService {
   }
 
   /** Envia a primeira mensagem e devolve o id da conversa. */
-  iniciar(imovelId: string, texto: string): Observable<string> {
+  iniciar(com: Com, id: string, texto: string): Observable<string> {
     return this.apollo
-      .mutate({ mutation: INICIAR_CONVERSA, variables: { imovelId, dados: { texto } } })
-      .pipe(map(({ data }) => data!.iniciarConversa));
+      .mutate({ mutation: INICIAR_CONVERSA[com], variables: { id, dados: { texto } } })
+      .pipe(map(({ data }) => data!.iniciada));
   }
 
   enviar(conversaId: string, texto: string): Observable<unknown> {

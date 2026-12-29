@@ -9,12 +9,17 @@
         <li>Anuncia desde {{ desde() }}</li>
         <li>{{ quantidade() }}</li>
       </ul>
-      @if (dono.telefone) {
-        <p>
-          Telefone:
-          <a [href]="'tel:+55' + dono.telefone">{{ formatarTelefone(dono.telefone) }}</a>
-        </p>
-      }
+      <div class="contatos">
+        @if (dono.telefone) {
+          <p>
+            Telefone:
+            <a [href]="'tel:+55' + dono.telefone">{{ formatarTelefone(dono.telefone) }}</a>
+          </p>
+        }
+        @if (conversarPor(); as imovelId) {
+          <app-link-conversa com="proprietario" [id]="imovelId" [nome]="dono.nome" />
+        }
+      </div>
       @if (dono.apresentacao) {
         <p class="apresentacao">{{ dono.apresentacao }}</p>
       }

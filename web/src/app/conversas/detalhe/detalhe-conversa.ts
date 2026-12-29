@@ -31,12 +31,12 @@ import { aCada } from '../../comum/a-cada';
 import { lerErro } from '../../comum/erro-api';
 import { ContagensService } from '../../contagens/contagens.service';
 import { SessaoService } from '../../sessao/sessao.service';
-import { AssuntoDaConversa } from '../assunto/assunto-da-conversa';
 import { CONVERSA_INICIADA } from '../conversa-iniciada';
 import { Mensagem, MENSAGENS_POR_CONSULTA } from '../conversas.query';
 import { ConversasService } from '../conversas.service';
 import { Escrever } from '../escrever/escrever';
 import { Historico } from '../historico/historico';
+import { PessoaDaConversa } from '../pessoa/pessoa-da-conversa';
 
 /** Sobra tempo de resposta para o prazo de 5 segundos da RN18. */
 const INTERVALO_EM_MS = 3000;
@@ -48,7 +48,7 @@ const INTERVALO_EM_MS = 3000;
  */
 @Component({
   selector: 'app-detalhe-conversa',
-  imports: [AssuntoDaConversa, Escrever, Historico, RouterLink],
+  imports: [Escrever, Historico, PessoaDaConversa, RouterLink],
   templateUrl: './detalhe-conversa.html',
   styleUrl: '../conversa.scss',
 })
