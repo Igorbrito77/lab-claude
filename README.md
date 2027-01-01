@@ -1,252 +1,259 @@
-# Lab de aluguel de imóveis
+# Property rental lab
 
-Aplicação web para anunciar e alugar imóveis, construída do zero **com o Claude Code**. É um projeto de estudo com dois
-objetivos: ter um sistema que funciona e praticar um jeito organizado de desenvolver com IA, em que cada feature passa
-por especificação, plano, execução e verificação.
+**English** · [Português](README.pt-BR.md)
 
-![Listagem de imóveis no computador e tela de um imóvel no celular](docs/prints/capa.webp)
+Web application for listing and renting properties, built from scratch **with Claude Code**. It is a study project with two
+goals: to have a system that works, and to practice an organized way of developing with AI, in which every feature goes
+through a spec, a plan, execution and verification.
 
-**Neste README:** [Como foi feito com o Claude Code](#como-foi-feito-com-o-claude-code) ·
-[A aplicação](#a-aplicação) · [Tecnologias](#tecnologias) · [Como rodar](#como-rodar) ·
-[Próximas features](#próximas-features)
+![Property listing on a computer and a property page on a phone](docs/prints/capa.webp)
 
-## Como foi feito com o Claude Code
+The interface, the specs and the files that guide Claude are in Portuguese.
 
-A IA escreve o código, mas não decide sozinha o que construir. O repositório guarda o que ela precisa saber, o caminho
-que toda feature segue e os limites do que ela pode fazer.
+**In this README:** [How it was built with Claude Code](#how-it-was-built-with-claude-code) ·
+[The application](#the-application) · [Technologies](#technologies) · [Running the project](#running-the-project) ·
+[Upcoming features](#upcoming-features)
 
-### O fluxo de uma feature
+## How it was built with Claude Code
+
+The AI writes the code, but it does not decide on its own what to build. The repository holds what it needs to know, the
+path every feature follows and the limits on what it can do.
+
+### The path of a feature
 
 ```mermaid
 flowchart LR
-    A["Spec<br/>o que fazer"] -->|dev aprova| B["Plano<br/>como fazer"]
-    B -->|dev aprova| C["Execução<br/>uma fase por vez"]
-    C --> D["Verificação<br/>check.sh e revisores"]
-    D -->|próxima fase| C
-    D --> E["Colheita<br/>o aprendizado<br/>vai para as skills"]
-    E -.->|próxima feature| A
+    A["Spec<br/>what to do"] -->|dev approves| B["Plan<br/>how to do it"]
+    B -->|dev approves| C["Execution<br/>one phase at a time"]
+    C --> D["Verification<br/>check.sh and reviewers"]
+    D -->|next phase| C
+    D --> E["Harvest<br/>lessons learned<br/>go into the skills"]
+    E -.->|next feature| A
 ```
 
-1. **Spec:** regras de negócio numeradas (`RN`) e critérios de aceite (`CA`). O que está ambíguo vira pergunta, não
-   suposição.
-2. **Plano:** impacto no banco, na API e no front, decisões técnicas e fases. Cada fase diz quais regras atende.
-3. **Execução:** uma fase por vez, com os testes junto.
-4. **Verificação:** `./scripts/check.sh` verde ao fim de cada fase. No fim da feature, o Claude oferece os agentes
-   revisores.
-5. **Colheita:** o agente `colhedor` guarda nas skills o que vale para as próximas features.
+1. **Spec:** numbered business rules (`RN`, from *regra de negócio*) and acceptance criteria (`CA`, from *critério de
+   aceite*). Anything ambiguous becomes a question, not an assumption.
+2. **Plan:** impact on the database, the API and the front end, technical decisions and phases. Each phase says which
+   rules it covers.
+3. **Execution:** one phase at a time, with its tests.
+4. **Verification:** `./scripts/check.sh` must pass at the end of each phase. At the end of the feature, Claude offers to
+   run the reviewer agents.
+5. **Harvest:** the `colhedor` (harvester) agent saves in the skills whatever is useful for future features.
 
-### As peças
+### The pieces
 
-| Peça | Onde | Papel |
+| Piece | Where | Role |
 |---|---|---|
-| **Instruções** | [`CLAUDE.md`](CLAUDE.md) | O que o Claude lê em toda sessão: estrutura, comandos, fluxo e regras. É curto de propósito |
-| **Skills** | [`.claude/skills/`](.claude/skills) | Conhecimento por assunto, carregado só quando ele aparece |
-| **Specs e planos** | [`specai/`](specai) | Uma pasta por feature, a partir de [modelos](specai/_templates) |
-| **Agentes** | [`.claude/agents/`](.claude/agents) | Revisão e colheita, cada um com um papel e só as ferramentas de que precisa |
-| **Hook** | [`.claude/hooks/`](.claude/hooks) | Bloqueia o `git push` feito pelo Claude. Publicar é sempre decisão do dev |
-| **Permissões** | [`.claude/settings.json`](.claude/settings.json) | Libera os comandos do dia a dia e impede a leitura do `.env` |
-| **Verificação** | [`scripts/check.sh`](scripts/check.sh) | Um comando para formatação, lint, tipos, build e testes. Sem ele verde, nada está pronto |
+| **Instructions** | [`CLAUDE.md`](CLAUDE.md) | What Claude reads in every session: structure, commands, workflow and rules. It is short on purpose |
+| **Skills** | [`.claude/skills/`](.claude/skills) | Knowledge by subject, loaded only when the subject comes up |
+| **Specs and plans** | [`specai/`](specai) | One folder per feature, based on [templates](specai/_templates) |
+| **Agents** | [`.claude/agents/`](.claude/agents) | Review and harvest, each with one role and only the tools it needs |
+| **Hook** | [`.claude/hooks/`](.claude/hooks) | Blocks any `git push` made by Claude. Publishing is always the developer's decision |
+| **Permissions** | [`.claude/settings.json`](.claude/settings.json) | Allows everyday commands and prevents reading the `.env` |
+| **Verification** | [`scripts/check.sh`](scripts/check.sh) | One command for formatting, lint, types, build and tests. Nothing is done until it passes |
 
 **Skills**
 
-| Skill | O que ensina |
+| Skill | What it teaches |
 |---|---|
-| [`aluguel`](.claude/skills/aluguel/SKILL.md) | Regras de negócio. Exemplo: um imóvel nunca tem dois contratos com períodos sobrepostos |
-| [`backend`](.claude/skills/backend/SKILL.md) | Convenções da API: organização, migrations, segredos e testes |
-| [`frontend`](.claude/skills/frontend/SKILL.md) | Convenções do Angular: componentes, estado e consultas GraphQL |
-| [`visual`](.claude/skills/visual/SKILL.md) | Padrão visual: cores, peças prontas, textos de interface e acessibilidade |
+| [`aluguel`](.claude/skills/aluguel/SKILL.md) (rental) | Business rules. Example: a property never has two contracts with overlapping periods |
+| [`backend`](.claude/skills/backend/SKILL.md) | API conventions: organization, migrations, secrets and tests |
+| [`frontend`](.claude/skills/frontend/SKILL.md) | Angular conventions: components, state and GraphQL queries |
+| [`visual`](.claude/skills/visual/SKILL.md) | Visual standard: colors, ready-made pieces, interface text and accessibility |
 
-Cada skill separa **invariantes**, que nunca podem ser quebradas, de **armadilhas**, que são erros fáceis de cometer.
+Each skill separates **invariants**, which can never be broken, from **pitfalls**, which are easy mistakes to make.
 
-**Agentes**
+**Agents**
 
-| Agente | Pergunta que responde |
+| Agent | Question it answers |
 |---|---|
-| [`revisor-aceite`](.claude/agents/revisor-aceite.md) | A feature faz o que a spec pediu? Confere na aplicação em execução, e não lendo o código |
-| [`revisor-invariantes`](.claude/agents/revisor-invariantes.md) | A mudança quebra alguma regra das skills? Só aponta com o número da regra e a linha do código |
-| [`colhedor`](.claude/agents/colhedor.md) | O que esta feature ensinou que vale guardar? Só escreve nas skills |
+| [`revisor-aceite`](.claude/agents/revisor-aceite.md) (acceptance reviewer) | Does the feature do what the spec asked for? It checks the running application, not the code |
+| [`revisor-invariantes`](.claude/agents/revisor-invariantes.md) (invariant reviewer) | Does the change break any rule in the skills? It only reports an issue with the rule number and the line of code |
+| [`colhedor`](.claude/agents/colhedor.md) (harvester) | What did this feature teach that is worth keeping? It only writes to the skills |
 
-### Da regra ao teste
+### From rule to test
 
-O número da regra acompanha a feature do começo ao fim. Um exemplo da
-[feature 007](specai/007-central-candidatos/spec.md):
+The rule number follows the feature from start to finish. An example from
+[feature 007](specai/007-central-candidatos/spec.md), translated:
 
-| Etapa | O que está escrito |
+| Stage | What is written |
 |---|---|
-| Regra, na spec | **RN05:** os dados de um candidato nunca são devolvidos a quem não é dono do imóvel que ele pediu |
-| Critério, na spec | **CA01 (RN01, RN05):** acesso |
-| Fase, no [plano](specai/007-central-candidatos/plan.md) | Fase 1, "Consultas na API". Atende: RN01, RN02, RN03, **RN05**, RN17 |
-| [Teste e2e](api/test/interesse.e2e-spec.ts) | `CA01: outro proprietário não recebe nada do Pancho` |
+| Rule, in the spec | **RN05:** an applicant's data is never returned to anyone who does not own the property they asked about |
+| Criterion, in the spec | **CA01 (RN01, RN05):** access |
+| Phase, in the [plan](specai/007-central-candidatos/plan.md) | Phase 1, "API queries". Covers: RN01, RN02, RN03, **RN05**, RN17 |
+| [e2e test](api/test/interesse.e2e-spec.ts) | `CA01: another owner gets nothing from Pancho` |
 
-### Features entregues
+### Features delivered
 
-São 9 features, com 204 regras de negócio e 186 critérios de aceite, e mais de 800 testes automatizados.
+There are 9 features, with 204 business rules and 186 acceptance criteria, and more than 800 automated tests.
 
-| # | Feature | Regras | Critérios | Documentos |
+| # | Feature | Rules | Criteria | Documents |
 |---|---|---|---|---|
-| 001 | Cadastro de imóveis | 13 | 16 | [spec](specai/001-cadastro-imoveis/spec.md) · [plano](specai/001-cadastro-imoveis/plan.md) |
-| 002 | Anúncio, com login, fotos e interesse em alugar | 38 | 35 | [spec](specai/002-anuncio-imoveis/spec.md) · [plano](specai/002-anuncio-imoveis/plan.md) |
-| 003 | Notificações do proprietário | 15 | 16 | [spec](specai/003-notificacoes/spec.md) · [plano](specai/003-notificacoes/plan.md) |
-| 004 | Endereço pelo CEP e mapa | 20 | 19 | [spec](specai/004-localizacao-imoveis/spec.md) · [plano](specai/004-localizacao-imoveis/plan.md) |
-| 005 | Filtros nas listagens | 22 | 19 | [spec](specai/005-filtros-imoveis/spec.md) · [plano](specai/005-filtros-imoveis/plan.md) |
-| 006 | Cadastro e perfil do proprietário | 19 | 17 | [spec](specai/006-cadastro-proprietario/spec.md) · [plano](specai/006-cadastro-proprietario/plan.md) |
-| 007 | Candidatos em um lugar só | 21 | 16 | [spec](specai/007-central-candidatos/spec.md) · [plano](specai/007-central-candidatos/plan.md) |
-| 008 | Paginação das listagens e dos candidatos | 25 | 20 | [spec](specai/008-paginacao/spec.md) · [plano](specai/008-paginacao/plan.md) |
-| 009 | Conversa com o proprietário | 31 | 28 | [spec](specai/009-chat/spec.md) · [plano](specai/009-chat/plan.md) |
+| 001 | Property registration | 13 | 16 | [spec](specai/001-cadastro-imoveis/spec.md) · [plan](specai/001-cadastro-imoveis/plan.md) |
+| 002 | Listings, with login, photos and interest in renting | 38 | 35 | [spec](specai/002-anuncio-imoveis/spec.md) · [plan](specai/002-anuncio-imoveis/plan.md) |
+| 003 | Owner notifications | 15 | 16 | [spec](specai/003-notificacoes/spec.md) · [plan](specai/003-notificacoes/plan.md) |
+| 004 | Address from the postal code and map | 20 | 19 | [spec](specai/004-localizacao-imoveis/spec.md) · [plan](specai/004-localizacao-imoveis/plan.md) |
+| 005 | Listing filters | 22 | 19 | [spec](specai/005-filtros-imoveis/spec.md) · [plan](specai/005-filtros-imoveis/plan.md) |
+| 006 | Owner sign-up and profile | 19 | 17 | [spec](specai/006-cadastro-proprietario/spec.md) · [plan](specai/006-cadastro-proprietario/plan.md) |
+| 007 | All applicants in one place | 21 | 16 | [spec](specai/007-central-candidatos/spec.md) · [plan](specai/007-central-candidatos/plan.md) |
+| 008 | Pagination of listings and applicants | 25 | 20 | [spec](specai/008-paginacao/spec.md) · [plan](specai/008-paginacao/plan.md) |
+| 009 | Chat with the owner | 31 | 28 | [spec](specai/009-chat/spec.md) · [plan](specai/009-chat/plan.md) |
 
-## A aplicação
+## The application
 
-O sistema aproxima quem tem imóvel de quem quer alugar. O visitante procura e demonstra interesse **sem criar conta**. O
-proprietário entra com login, cuida dos anúncios e responde aos candidatos. Para conversar por dentro do sistema, os dois
-usam o mesmo tipo de conta.
+The system brings together people who have a property and people who want to rent one. Visitors search and show interest
+**without creating an account**. Owners log in, manage their listings and reply to applicants. To chat inside the system,
+both use the same type of account.
 
-### Para quem procura
+### For people looking for a property
 
-- Listagem com filtros por município, bairro, tipo, quartos e preço, que ficam no endereço da página.
-- Tela do imóvel com galeria de fotos, mapa, detalhes e quem é o proprietário.
-- Botão "Alugar", que envia nome, contato e mensagem direto ao proprietário. Quem tem conta pode entrar ali mesmo, em uma
-  janela, para o proprietário também responder pela conversa.
-- Conversa com o proprietário, para quem tem conta, pelo botão da tela ou pelo ícone ao lado do telefone dele. O login
-  também é feito em uma janela.
+- Listing with filters by city, neighborhood, type, bedrooms and price, which are kept in the page address.
+- Property page with a photo gallery, map, details and information about the owner.
+- An "Alugar" (Rent) button, which sends a name, contact details and a message straight to the owner. People who have an
+  account can log in right there, in a dialog, so the owner can also reply in the chat.
+- Chat with the owner, for people who have an account, from the button on the page or the icon next to the owner's phone
+  number. Logging in also happens in a dialog.
 
-![Tela de um imóvel, com galeria, mapa, detalhes e proprietário](docs/prints/imovel.webp)
+![Property page, with gallery, map, details and owner](docs/prints/imovel.webp)
 
-### Para quem anuncia
+### For people listing a property
 
-**Candidatos:** os pedidos de todos os imóveis em uma tela, com filtro, busca e contato por WhatsApp, telefone ou
-e-mail. O ícone de conversa funciona para quem enviou o pedido com login.
+**Applicants:** requests for every property on one screen, with a filter, search and contact by WhatsApp, phone or email.
+The chat icon works for people who were logged in when they sent the request.
 
-![Tela de candidatos, com filtro por imóvel, busca e botões de contato](docs/prints/candidatos.webp)
+![Applicants screen, with a property filter, search and contact buttons](docs/prints/candidatos.webp)
 
-**Conversas:** uma por pessoa, sem ligação com um imóvel. O ícone do cabeçalho mostra quantas mensagens não foram lidas,
-e a conversa aberta se atualiza sozinha.
+**Chats:** one per person, not tied to a property. The header icon shows how many messages are unread, and the open chat
+updates by itself.
 
-**Meus imóveis e notificações:** cada anúncio mostra quantos candidatos tem, e o sino avisa quando chega um novo.
+**My properties and notifications:** each listing shows how many applicants it has, and the bell lets the owner know when
+a new one arrives.
 
-![Tela "Meus imóveis" com a lista de notificações aberta](docs/prints/meus-imoveis.webp)
+!["My properties" screen with the notification list open](docs/prints/meus-imoveis.webp)
 
-**Cadastro de imóvel:** o CEP preenche o endereço, e o mapa acompanha o que foi digitado.
+**Property registration:** the postal code fills in the address, and the map follows what is typed.
 
-![Formulário de cadastro de imóvel com endereço preenchido e mapa](docs/prints/cadastro.webp)
+![Property registration form with the address filled in and the map](docs/prints/cadastro.webp)
 
-### No celular
+### On mobile
 
-![Listagem, tela do imóvel e candidatos no celular](docs/prints/celular.webp)
+![Listing, property page and applicants on a phone](docs/prints/celular.webp)
 
-<sub>As pessoas, os contatos e os anúncios dos prints são fictícios. Os créditos das fotos dos imóveis estão em
+<sub>The people, contacts and listings in the screenshots are fictional. Credits for the property photos are in
 [api/exemplos/CREDITOS.md](api/exemplos/CREDITOS.md).</sub>
 
-## Tecnologias
+## Technologies
 
-| Camada | O que usa |
+| Layer | What it uses |
 |---|---|
-| **API** | Node 24, NestJS 12, GraphQL *code first* com Apollo Server 5, TypeORM 1 |
-| **Front** | Angular 22, com Standalone Components e signals, Apollo Client 4 e SCSS |
-| **Banco** | PostgreSQL 17, com toda mudança feita por migration |
-| **Linguagem** | TypeScript 6 nos dois lados |
-| **Qualidade** | Vitest 5, Supertest, Oxlint e Prettier |
-| **Ambiente** | Docker Compose. Node e Postgres rodam só em container |
-| **Serviços externos** | ViaCEP (endereço), IBGE (municípios) e Google Maps (mapa, opcional) |
+| **API** | Node 24, NestJS 12, *code first* GraphQL with Apollo Server 5, TypeORM 1 |
+| **Front end** | Angular 22, with Standalone Components and signals, Apollo Client 4 and SCSS |
+| **Database** | PostgreSQL 17, with every change made through a migration |
+| **Language** | TypeScript 6 on both sides |
+| **Quality** | Vitest 5, Supertest, Oxlint and Prettier |
+| **Environment** | Docker Compose. Node and Postgres run only in containers |
+| **External services** | ViaCEP (address), IBGE (cities) and Google Maps (map, optional) |
 
-Algumas escolhas:
+Some of the choices:
 
-- **Contrato entre API e front:** o [`api/schema.gql`](api/schema.gql) é gerado pelo código e versionado, e as consultas
-  do front seguem o que está nele.
-- **Dinheiro:** é `numeric(12,2)` no banco e trafega como texto, sem passar por ponto flutuante.
-- **Login:** a sessão fica em cookie `httpOnly`, e a senha é guardada com `scrypt`.
+- **Contract between the API and the front end:** [`api/schema.gql`](api/schema.gql) is generated from the code and
+  versioned, and the front end's queries follow it.
+- **Money:** it is `numeric(12,2)` in the database and travels as text, never as floating point.
+- **Login:** the session is kept in an `httpOnly` cookie, and the password is stored with `scrypt`.
 
 ```
-api/        API em NestJS, uma pasta por domínio em src/ e testes e2e em test/
-web/        Front em Angular, uma pasta por domínio em src/app/
-specai/     Spec e plano de cada feature
-.claude/    Skills, agentes, hook e permissões do Claude Code
-docker/     Arquivos de apoio do banco e do pgAdmin
-scripts/    Verificação completa
+api/        NestJS API, one folder per domain in src/ and e2e tests in test/
+web/        Angular front end, one folder per domain in src/app/
+specai/     Spec and plan for each feature
+.claude/    Claude Code skills, agents, hook and permissions
+docker/     Support files for the database and pgAdmin
+scripts/    Full verification
 ```
 
-## Como rodar
+## Running the project
 
-Você só precisa do Docker com o Compose.
+All you need is Docker with Compose.
 
 ```bash
-cp .env.example .env    # só na primeira vez; troque a SENHA_PANCHO
+cp .env.example .env    # only the first time; change SENHA_PANCHO
 docker compose up -d
 ```
 
-| Serviço | Endereço |
+| Service | Address |
 |---|---|
-| Front | http://localhost:4300, que abre no login |
+| Front end | http://localhost:4300, which opens on the login page |
 | API (GraphiQL) | http://localhost:3100/graphql |
-| Postgres | `localhost:5433`, usuário e banco `aluguel`, senha `DB_PASSWORD` do `.env` |
+| Postgres | `localhost:5433`, user and database `aluguel`, password `DB_PASSWORD` from the `.env` |
 
-Na primeira vez, a instalação das dependências leva cerca de um minuto. Senhas, chaves e portas ficam no `.env`, que não
-vai para o git. Variável nova entra também no `.env.example`, com valor fictício.
+The first time, installing the dependencies takes about a minute. Passwords, keys and ports are in the `.env`, which is
+not committed to git. Any new variable also goes in `.env.example`, with a made-up value.
 
-### Acesso
+### Access
 
-Quem procura imóvel só precisa de login para conversar com o proprietário: na tela de login, use "veja os imóveis". Três proprietários de exemplo já vêm prontos, todos com a `SENHA_PANCHO` do
-seu `.env`:
+People looking for a property only need to log in to chat with the owner: on the login screen, use "veja os imóveis" (see
+the properties). Three sample owners are ready to use, all with the `SENHA_PANCHO` password from your `.env`:
 
-| E-mail | Imóveis | Candidatos |
+| Email | Properties | Applicants |
 |---|---|---|
-| `pancho@example.com` | 5 | nenhum |
-| `marina@example.com` | 18 | 24, sendo 12 ainda não vistos |
-| `tobias@example.com` | 6 | 4, sendo 1 ainda não visto |
+| `pancho@example.com` | 5 | none |
+| `marina@example.com` | 18 | 24, of which 12 have not been seen yet |
+| `tobias@example.com` | 6 | 4, of which 1 has not been seen yet |
 
-A senha vale quando cada um é criado, na primeira vez que a API sobe; trocar a variável depois não muda a de quem já
-existe.
+The password is set when each owner is created, the first time the API starts. Changing the variable later does not change
+the password of owners that already exist.
 
-Para anunciar como outro proprietário ou conversar com um deles, crie uma conta em "Cadastre-se", no cabeçalho. O sistema não envia e-mail, então o
-endereço não é confirmado e não há como recuperar nem trocar a senha: quem a esquecer precisa criar outra conta, com
-outro e-mail.
+To list properties as another owner or chat with one of them, create an account under "Cadastre-se" (Sign up), in the
+header. The system does not send emails, so the address is not confirmed and the password cannot be recovered or changed:
+anyone who forgets it needs to create another account, with another email.
 
-### Verificar
+### Verification
 
 ```bash
-./scripts/check.sh        # tudo
-./scripts/check.sh api    # só a API; use "web" para só o front
+./scripts/check.sh        # everything
+./scripts/check.sh api    # only the API; use "web" for the front end only
 ```
 
-Roda formatação, lint, tipos, build, testes unitários e e2e.
+It runs formatting, lint, types, build, unit tests and e2e tests.
 
 <details>
-<summary><strong>Mapa dos imóveis (opcional)</strong></summary>
+<summary><strong>Property map (optional)</strong></summary>
 
-O mapa é do Google. Sem chave, o lugar dele mostra "Mapa indisponível no momento", e o resto funciona. Para ver o mapa:
+The map comes from Google. Without a key, its place shows "Mapa indisponível no momento" (Map unavailable at the moment),
+and everything else works. To see the map:
 
-1. Crie uma [Maps Demo Key](https://developers.google.com/maps/demo-key), gratuita e sem cartão.
-2. Preencha `CHAVE_GOOGLE_MAPS` no `.env` e rode `docker compose up -d`, que recria o front com a chave.
+1. Create a [Maps Demo Key](https://developers.google.com/maps/demo-key), which is free and needs no credit card.
+2. Fill in `CHAVE_GOOGLE_MAPS` in the `.env` and run `docker compose up -d`, which recreates the front end with the key.
 
-São 100 pedidos por dia para cada API do Google, e abrir a tela de um imóvel gasta 1 mapa e de 1 a 3 buscas de endereço.
-A chave é só para testes: para publicar o sistema, seria preciso outra. Os imóveis de exemplo têm ruas fictícias, então
-aparecem com "Localização aproximada", sem marcador.
+There is a limit of 100 requests a day for each Google API, and opening a property page uses 1 map and 1 to 3 address
+searches. The key is only for testing: publishing the system would require a different one. The sample properties have
+made-up streets, so they appear with "Localização aproximada" (Approximate location), without a marker.
 
-O preenchimento do endereço pelo CEP usa o ViaCEP e não precisa de chave.
+Filling in the address from the postal code uses ViaCEP and needs no key.
 
 </details>
 
 <details>
-<summary><strong>Fotos enviadas</strong></summary>
+<summary><strong>Uploaded photos</strong></summary>
 
-Ficam em `api/arquivos/fotos/`, pasta ignorada pelo git. Se apagar o banco, apague essa pasta também: sem o banco, os
-arquivos não têm mais uso.
+They are kept in `api/arquivos/fotos/`, a folder ignored by git. If you delete the database, delete this folder too:
+without the database, the files are no longer used.
 
 </details>
 
 <details>
-<summary><strong>Ver o banco no pgAdmin</strong></summary>
+<summary><strong>Viewing the database in pgAdmin</strong></summary>
 
-Rode `docker compose up -d pgadmin` e abra http://localhost:5054. O servidor "Lab aluguel" já vem cadastrado, sem login.
-Para parar, rode `docker compose stop pgadmin`: o `stop` e o `down` sem nome de serviço não incluem o pgAdmin.
+Run `docker compose up -d pgadmin` and open http://localhost:5054. The "Lab aluguel" server is already set up, with no
+login. To stop it, run `docker compose stop pgadmin`: `stop` and `down` without a service name do not include pgAdmin.
 
 </details>
 
-## Próximas features
+## Upcoming features
 
-As regras centrais de contrato, cobrança e pagamento já estão na skill [`aluguel`](.claude/skills/aluguel/SKILL.md), à
-espera das specs:
+The main rules for contracts, charges and payments are already in the [`aluguel`](.claude/skills/aluguel/SKILL.md) skill,
+waiting for their specs:
 
-- [ ] Cadastro de inquilinos
-- [ ] Contrato de aluguel, com bloqueio de períodos sobrepostos
-- [ ] Geração das cobranças mensais
-- [ ] Pagamento e atraso
+- [ ] Tenant registration
+- [ ] Rental contract, blocking overlapping periods
+- [ ] Monthly charge generation
+- [ ] Payments and late payments

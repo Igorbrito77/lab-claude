@@ -33,4 +33,5 @@ Correção pequena, ajuste de texto ou de estilo não precisa de spec: faça e v
 - Regra de negócio nova ou alterada vem com teste.
 - As invariantes da skill `aluguel` só mudam com autorização explícita. Se o pedido conflitar com uma delas, pare e avise.
 - Mudança de banco é sempre por migration. `synchronize` fica desligado.
+- O README tem duas versões, `README.md` em inglês e `README.pt-BR.md` em português. Mudou uma, atualize a outra.
 - Commit só quando for pedido. O push é sempre manual, e um hook bloqueia.
